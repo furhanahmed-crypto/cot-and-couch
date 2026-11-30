@@ -3,9 +3,11 @@ import { ChevronLeft } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { NewOrderForm } from "@/components/admin/orders/new-order-form";
 import { ROUTES } from "@/constants/routes";
+import { requireStaffPage } from "@/services/auth/require-staff";
 import { listPublishedProductOptions } from "@/services/products/filter-options";
 
 export default async function NewOrderPage() {
+  await requireStaffPage();
   const products = await listPublishedProductOptions();
 
   return (

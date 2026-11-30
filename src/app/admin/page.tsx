@@ -9,10 +9,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { readChoice } from "@/lib/list-params";
 import { cn } from "@/lib/utils";
+import { requireStaffPage } from "@/services/auth/require-staff";
 import { getDashboardStats, listHotLeads, listRecentOrders } from "@/services/dashboard/queries";
 import { DASHBOARD_RANGES } from "@/types/dashboard";
 
 export default async function DashboardPage({ searchParams }: PageProps<"/admin">) {
+  await requireStaffPage();
   const range = readChoice((await searchParams).range, DASHBOARD_RANGES, "7d");
   const rangeText = range === "7d" ? "last 7 days" : "last 30 days";
   const [stats, recentOrders, hotLeads] = await Promise.all([

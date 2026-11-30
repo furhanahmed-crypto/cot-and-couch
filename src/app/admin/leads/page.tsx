@@ -10,7 +10,7 @@ import { LeadsToolbar } from "@/components/admin/leads/leads-toolbar";
 import { LEAD_INTENT_LABELS, LEAD_INTENT_TONES } from "@/constants/leads";
 import { formatDate, formatPhone } from "@/lib/format";
 import { parseLeadAdminFilters, parseOpenLeadId } from "@/lib/lead-admin-params";
-import { getStaffProfile, isAdmin } from "@/services/auth/require-staff";
+import { isAdmin, requireStaffPage } from "@/services/auth/require-staff";
 import { getLeadForAdmin, listLeadsForAdmin } from "@/services/leads/admin-queries";
 import { listStaffOptions } from "@/services/users/staff-queries";
 import type { LeadAdminRow } from "@/types/admin-leads";
@@ -30,11 +30,11 @@ const COLUMNS: DataTableColumn<LeadAdminRow>[] = [
 ];
 
 export default async function LeadsPage({ searchParams }: PageProps<"/admin/leads">) {
+  const profile = await requireStaffPage();
   const params = await searchParams;
   const filters = parseLeadAdminFilters(params);
   const openLeadId = parseOpenLeadId(params);
-  const [profile, result, staff, openLead] = await Promise.all([
-    getStaffProfile(),
+  const [result, staff, openLead] = await Promise.all([
     listLeadsForAdmin(filters),
     listStaffOptions(),
     openLeadId ? getLeadForAdmin(openLeadId) : Promise.resolve(null),
@@ -58,7 +58,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
         }
       />
       <TablePagination page={result.page} pageSize={result.pageSize} total={result.total} />
-      {openLead ? <LeadSheet key={openLead.id} lead={openLead} staff={staff} canDelete={profile ? isAdmin(profile) : false} /> : null}
+      {openLead ? <LeadSheet key={openLead.id} lead={openLead} staff={staff} canDelete={isAdmin(profile)} /> : null}
     </div>
   );
 }

@@ -35,10 +35,19 @@ export async function requireStaff(role: StaffRole = "team"): Promise<ProfileRow
   return profile;
 }
 
-/** For admin-only pages: team users are sent to the dashboard. */
-export async function requireAdminPage(): Promise<ProfileRow> {
+/**
+ * First line of every staff page: customers are sent to the shop. The admin
+ * layout alone is not enough, because pages render independently of layouts.
+ */
+export async function requireStaffPage(): Promise<ProfileRow> {
   const profile = await getStaffProfile();
   if (!profile) redirect(ROUTES.home);
+  return profile;
+}
+
+/** For admin-only pages: team users are sent to the dashboard. */
+export async function requireAdminPage(): Promise<ProfileRow> {
+  const profile = await requireStaffPage();
   if (!isAdmin(profile)) redirect(ROUTES.admin.root);
   return profile;
 }

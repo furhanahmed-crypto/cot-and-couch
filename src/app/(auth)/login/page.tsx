@@ -12,6 +12,12 @@ import { signInWithEmail } from "./actions";
 export default function LoginPage() {
   const [state, formAction, pending] = useActionState(signInWithEmail, null);
 
+  // This screen is also shown at protected URLs (see proxy.ts): remember which one.
+  function signIn(formData: FormData) {
+    formData.set("returnTo", `${window.location.pathname}${window.location.search}`);
+    formAction(formData);
+  }
+
   return (
     <div className="fade-up space-y-6 rounded-2xl bg-card/80 p-6 shadow-sm ring-1 ring-border backdrop-blur md:p-8">
       <div className="space-y-2">
@@ -21,7 +27,7 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <form action={formAction} className="space-y-4">
+      <form action={signIn} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input

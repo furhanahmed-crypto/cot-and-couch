@@ -13,7 +13,7 @@ import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from "@/constants/product
 import { ROUTES } from "@/constants/routes";
 import { formatDate, formatPrice } from "@/lib/format";
 import { parseProductAdminFilters } from "@/lib/product-admin-params";
-import { getStaffProfile, isAdmin } from "@/services/auth/require-staff";
+import { isAdmin, requireStaffPage } from "@/services/auth/require-staff";
 import { getProductFilterOptions } from "@/services/products/filter-options";
 import { listProductsForAdmin } from "@/services/products/list-queries";
 import type { ProductAdminRow } from "@/types/admin-products";
@@ -60,9 +60,9 @@ function buildColumns(canDelete: boolean): DataTableColumn<ProductAdminRow>[] {
 }
 
 export default async function ProductsPage({ searchParams }: PageProps<"/admin/products">) {
+  const profile = await requireStaffPage();
   const filters = parseProductAdminFilters(await searchParams);
-  const [profile, result, options] = await Promise.all([
-    getStaffProfile(),
+  const [result, options] = await Promise.all([
     listProductsForAdmin(filters),
     getProductFilterOptions(filters.categoryId),
   ]);
@@ -81,7 +81,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
       />
       <ProductsToolbar options={options} />
       <DataTable
-        columns={buildColumns(profile ? isAdmin(profile) : false)}
+        columns={buildColumns(isAdmin(profile))}
         rows={result.items}
         getRowKey={(row) => row.id}
         emptyState={

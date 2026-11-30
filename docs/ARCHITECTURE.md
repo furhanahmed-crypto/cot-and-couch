@@ -67,6 +67,8 @@ docs/           see docs/README.md
 ## Auth and roles
 
 - One login page, `/login`, for customers and staff.
+- A guest on a protected URL sees the login screen at that URL (`proxy.ts` rewrites instead of redirecting) and lands there after signing in. `safeReturnTo()` only allows paths inside the app.
+- Every staff page calls `requireStaffPage()` or `requireAdminPage()` first: the admin layout alone does not stop a page from rendering.
 - `profiles.role` is `admin`, `team` or `customer`.
 - `/admin` checks the role on the server (`getStaffProfile()` in `services/auth/require-staff.ts`) and redirects everyone else to `/`.
 - Team users do not see Categories, Colours, Collections, Store or Team in the sidebar; those pages call `requireAdminPage()` and admin-only actions call `requireStaff("admin")`.

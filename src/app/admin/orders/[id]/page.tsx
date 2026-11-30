@@ -11,10 +11,12 @@ import { OrderTimeline } from "@/components/admin/orders/order-timeline";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_TONES } from "@/constants/orders";
 import { ROUTES } from "@/constants/routes";
 import { formatDate, formatPhone } from "@/lib/format";
+import { requireStaffPage } from "@/services/auth/require-staff";
 import { getOrderForAdmin } from "@/services/orders/admin-queries";
 import { idSchema } from "@/validation/common";
 
 export default async function OrderDetailPage({ params }: PageProps<"/admin/orders/[id]">) {
+  await requireStaffPage();
   const { id } = await params;
   if (!idSchema.safeParse(id).success) notFound();
   const order = await getOrderForAdmin(id);

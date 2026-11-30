@@ -14,14 +14,15 @@ import { getVariantFields, hasProductAddons } from "@/constants/categories";
 import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from "@/constants/products";
 import { ROUTES } from "@/constants/routes";
 import { formatDate } from "@/lib/format";
-import { getStaffProfile, isAdmin } from "@/services/auth/require-staff";
+import { isAdmin, requireStaffPage } from "@/services/auth/require-staff";
 import { getProductEditorData } from "@/services/products/editor-queries";
 import { idSchema } from "@/validation/common";
 
 export default async function ProductEditorPage({ params }: PageProps<"/admin/products/[id]">) {
+  const profile = await requireStaffPage();
   const { id } = await params;
   if (!idSchema.safeParse(id).success) notFound();
-  const [data, profile] = await Promise.all([getProductEditorData(id), getStaffProfile()]);
+  const data = await getProductEditorData(id);
   if (!data) notFound();
   const { product, category } = data;
   const context = {
@@ -29,7 +30,7 @@ export default async function ProductEditorPage({ params }: PageProps<"/admin/pr
     fields: getVariantFields(category.slug),
     qualities: data.qualities,
     colours: data.colours,
-    canDelete: profile ? isAdmin(profile) : false,
+    canDelete: isAdmin(profile),
   };
 
   const tabs = [

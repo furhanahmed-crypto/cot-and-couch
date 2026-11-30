@@ -1,9 +1,15 @@
+import type { NextRequest } from "next/server";
+import { showLoginInPlace } from "@/lib/auth/login-in-place";
 import { auth } from "@/lib/auth/server";
 
-/** Next.js 16 proxy — redirects guests to /login for matched routes. */
-export default auth.middleware({
+const requireSession = auth.middleware({
   loginUrl: "/login",
 });
+
+/** Next.js 16 proxy — guests see the login screen at the URL they asked for. */
+export default async function proxy(request: NextRequest) {
+  return showLoginInPlace(request, await requireSession(request));
+}
 
 export const config = {
   matcher: [

@@ -11,6 +11,7 @@ import { ORDER_STATUS_LABELS, ORDER_STATUS_TONES } from "@/constants/orders";
 import { ROUTES } from "@/constants/routes";
 import { formatDate, formatPhone, formatPrice } from "@/lib/format";
 import { parseOrderAdminFilters } from "@/lib/order-admin-params";
+import { requireStaffPage } from "@/services/auth/require-staff";
 import { listOrdersForAdmin } from "@/services/orders/admin-queries";
 import type { OrderAdminRow } from "@/types/admin-orders";
 
@@ -38,6 +39,7 @@ const COLUMNS: DataTableColumn<OrderAdminRow>[] = [
 ];
 
 export default async function OrdersPage({ searchParams }: PageProps<"/admin/orders">) {
+  await requireStaffPage();
   const filters = parseOrderAdminFilters(await searchParams);
   const result = await listOrdersForAdmin(filters);
   const hasFilters = Boolean(filters.q || filters.status || filters.range !== "all");

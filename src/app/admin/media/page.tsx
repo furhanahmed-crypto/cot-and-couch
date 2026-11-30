@@ -1,10 +1,12 @@
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { UrlTabs } from "@/components/admin/common/url-tabs";
 import { GalleryGrid, ReelsGrid } from "@/components/admin/media/media-grids";
+import { requireStaffPage } from "@/services/auth/require-staff";
 import { listMediaForAdmin } from "@/services/media/admin-queries";
 import { listPublishedProductOptions } from "@/services/products/filter-options";
 
 export default async function MediaPage() {
+  await requireStaffPage();
   const [photos, reels, products] = await Promise.all([listMediaForAdmin("gallery"), listMediaForAdmin("reel"), listPublishedProductOptions()]);
 
   return (

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { ensureProfile } from "@/lib/auth/profile";
-import { ROUTES } from "@/constants/routes";
+import { safeReturnTo } from "@/lib/auth/return-to";
 import { recordLeadEvent } from "@/services/leads/mutations";
 
 export async function signInWithEmail(
@@ -32,5 +32,5 @@ export async function signInWithEmail(
     await recordLeadEvent({ profile, type: "login" });
   }
 
-  redirect(ROUTES.home);
+  redirect(safeReturnTo(formData.get("returnTo")));
 }

@@ -3,10 +3,12 @@ import { ChevronLeft } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { ProductBasicsForm } from "@/components/admin/products/product-basics-form";
 import { ROUTES } from "@/constants/routes";
+import { requireStaffPage } from "@/services/auth/require-staff";
 import { getNewProductChoices } from "@/services/products/filter-options";
 
 /** Step 1: basics. After saving, the editor opens on Variants & prices. */
 export default async function NewProductPage() {
+  await requireStaffPage();
   const choices = await getNewProductChoices();
 
   return (
