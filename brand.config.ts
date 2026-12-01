@@ -33,6 +33,15 @@ export const BRAND = {
     height: 754,
   },
 
+  /** The client's original square logo (house + CC + tagline), transparent PNGs. Used on the sign-in screens. */
+  originalLogo: {
+    light: "/images/logo/original-logo.png",
+    /** Same logo in a lighter tone for dark backgrounds. */
+    dark: "/images/logo/original-logo-dark.png",
+    width: 700,
+    height: 629,
+  },
+
   icons: {
     /** /favicon.ico is src/app/favicon.ico. */
     faviconLight: "/images/brand/favicon-light.png",

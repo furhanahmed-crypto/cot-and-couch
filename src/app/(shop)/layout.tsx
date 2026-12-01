@@ -6,12 +6,13 @@ import { ShopHeaderSkeleton } from "@/components/shop/shop-skeletons";
 import { ShopStoreLoader } from "@/components/shop/shop-store-loader";
 import { tagShopCache } from "@/lib/cache-tags";
 import { listCategories } from "@/services/catalogue/category-queries";
+import { getStoreInfo } from "@/services/settings/queries";
 
 async function ShopHeaderSlot() {
   "use cache";
   tagShopCache();
-  const categories = await listCategories();
-  return <ShopHeader categories={categories} />;
+  const [categories, store] = await Promise.all([listCategories(), getStoreInfo()]);
+  return <ShopHeader categories={categories} phone={store.phone} />;
 }
 
 export default function ShopLayout({

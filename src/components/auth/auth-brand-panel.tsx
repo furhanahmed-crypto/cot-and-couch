@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { BrandMark } from "@/components/shared/brand-mark";
 import { BRAND } from "@/constants/brand";
 
 const PANEL_PHOTO = "/images/sofas/cover.jpg";
@@ -7,11 +6,10 @@ const PANEL_PHOTO = "/images/sofas/cover.jpg";
 /** Left half of the sign-in screens on large displays: photo, promise and what the shop offers. */
 export function AuthBrandPanel() {
   return (
-    <aside className="relative hidden overflow-hidden bg-ink text-stone lg:flex lg:flex-col lg:justify-between lg:p-12">
+    <aside className="relative hidden overflow-hidden bg-ink text-stone lg:flex lg:flex-col lg:justify-end lg:p-12">
       <Image src={PANEL_PHOTO} alt="" fill priority sizes="50vw" className="object-cover" />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
       <div aria-hidden className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink/60 to-transparent" />
-      <BrandMark tone="white" className="fade-up relative" />
 
       <div className="fade-up relative max-w-md space-y-8">
         <div className="space-y-3">

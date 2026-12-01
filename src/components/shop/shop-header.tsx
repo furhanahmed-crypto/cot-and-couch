@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Heart, Search, ShoppingCart } from "lucide-react";
+import { Heart, Phone, Search, ShoppingCart } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { ShopAccountMenu } from "@/components/shop/shop-account-menu";
@@ -10,6 +10,7 @@ import { ShopMobileMenu } from "@/components/shop/shop-mobile-menu";
 import { ShopNavLink } from "@/components/shop/shop-nav-link";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
+import { formatPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useShopStore } from "@/stores/shop-store";
 import type { CategoryItem } from "@/types/catalogue";
@@ -32,7 +33,13 @@ function IconLink({ href, label, count = 0, className, children }: IconLinkProps
   );
 }
 
-export function ShopHeader({ categories }: { categories: CategoryItem[] }) {
+type ShopHeaderProps = {
+  categories: CategoryItem[];
+  /** Showroom phone from store settings; "" hides the call link. */
+  phone: string;
+};
+
+export function ShopHeader({ categories, phone }: ShopHeaderProps) {
   const shortlistCount = useShopStore((state) => state.shortlistIds.length);
   const cartCount = useShopStore((state) => state.cartCount);
 
@@ -53,6 +60,17 @@ export function ShopHeader({ categories }: { categories: CategoryItem[] }) {
           ))}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+          {phone ? (
+            // Number shown from sm up; phones get the icon only, so the bar never overflows.
+            <a
+              href={`tel:${phone}`}
+              aria-label={`Call the showroom: ${formatPhone(phone)}`}
+              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "gap-1.5 tabular-nums max-sm:size-9 max-sm:px-0")}
+            >
+              <Phone className="size-4" />
+              <span className="max-sm:hidden">{formatPhone(phone)}</span>
+            </a>
+          ) : null}
           {/* Very small phones: search and the theme switch move into the menu (ShopMobileMenu). */}
           <IconLink href={ROUTES.search} label="Search" className="max-[359px]:hidden">
             <Search className="size-4" />
