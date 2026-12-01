@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { AdminBreadcrumbs } from "@/components/admin/common/admin-breadcrumbs";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { ProductBasicsForm } from "@/components/admin/products/product-basics-form";
 import { ROUTES } from "@/constants/routes";
@@ -13,9 +12,7 @@ export default async function NewProductPage() {
 
   return (
     <div className="space-y-6">
-      <Link href={ROUTES.admin.products} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4" /> Products
-      </Link>
+      <AdminBreadcrumbs items={[{ label: "Products", href: ROUTES.admin.products }, { label: "Add product" }]} />
       <AdminPageHeader title="Add product" description="Start with the basics. Variants, prices and images come next." />
       <ProductBasicsForm
         initial={{

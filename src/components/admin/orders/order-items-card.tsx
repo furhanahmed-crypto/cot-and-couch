@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { SectionCard } from "@/components/admin/common/section-card";
+import { ROUTES } from "@/constants/routes";
 import { formatPrice } from "@/lib/format";
 import type { OrderDetail, OrderDetailItem } from "@/types/admin-orders";
 
@@ -24,7 +26,15 @@ export function OrderItemsCard({ order }: { order: OrderDetail }) {
         {order.items.map((item) => (
           <li key={item.id} className="flex justify-between gap-4 py-3 first:pt-0">
             <div className="min-w-0 space-y-1">
-              <p className="font-medium">{item.productName}</p>
+              <p className="font-medium">
+                {item.productId ? (
+                  <Link href={ROUTES.admin.product(item.productId)} className="hover:underline hover:underline-offset-4">
+                    {item.productName}
+                  </Link>
+                ) : (
+                  item.productName
+                )}
+              </p>
               <p className="text-xs text-muted-foreground">{describeItem(item)}</p>
               <p className="text-xs text-muted-foreground">{item.sku}</p>
               {item.addons.map((addon) => (

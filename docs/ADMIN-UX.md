@@ -33,6 +33,7 @@ Used by every screen. URL changes go through `hooks/use-url-params.ts` (changing
 | Component | Built on | Job |
 |---|---|---|
 | `AdminPageHeader` | — | Title, description, primary action slot |
+| `AdminBreadcrumbs` | — | Trail above a detail page title (Products › Mattresses › Wake Fit › product). Every item but the last is a link. Replaces "‹ Back" links |
 | `DirectoryTable` | plain `<table>` | Every admin list. Takes `columns` (`key`, `header`, `cell`, `align`, `isPrimary`, `hideBelow`), `rows`, optional `actions` (the ⋯ menu per row). The primary column takes the spare width, the rest fit their content. Renders the empty state when no rows. No sorting logic inside: sort comes from the URL |
 | `TableToolbar` | — | Row with search + filters + "Clear filters" |
 | `SearchInput` | shadcn `Input` | Debounced (300 ms), writes `?q=` to the URL |
@@ -50,7 +51,7 @@ Used by every screen. URL changes go through `hooks/use-url-params.ts` (changing
 | `SaveBar` | — | Sticky bottom bar on editors: "Unsaved changes" + Save; the browser warns before closing or reloading the tab. In-app links are not blocked (Next has no route-change guard) |
 | `TableSkeleton`, `FormSkeleton` | shadcn `Skeleton` | `loading.tsx` states (`skeletons.tsx`) |
 
-Shell: `components/admin/admin-shell.tsx` + `admin-sidebar.tsx`, nav from `constants/admin-nav.ts`. `app/admin/error.tsx` is the error boundary with a retry button.
+Shell: `components/admin/admin-shell.tsx` + `admin-sidebar.tsx`, nav from `constants/admin-nav.ts`. `app/admin/error.tsx` is the error boundary with a retry button. The top bar shows Home › section; on a detail page the section is a link back to its list.
 
 TanStack Table is **not** added: server-side filters and pagination through the URL keep the table a plain component.
 
@@ -74,6 +75,17 @@ Settings      Store · Team                                         (admin only)
 ```
 
 Team role: Dashboard, Products (no delete), Orders, Leads, Media. Admin: everything.
+
+**Moving between related things.** Detail pages have breadcrumbs (`AdminBreadcrumbs`). Related lists open as filtered URLs built by `ROUTES.admin.productsIn({ category, brand?, quality? })` and `ROUTES.admin.ordersMatching(text)`:
+
+| From | Link to |
+|---|---|
+| Categories list | Product count → that category's products; row menu → each tab, View products |
+| Category page | "View products" button; Brands tab: brand name, product count and row menu → that brand's products; Qualities tab: product count and row menu → that quality's products |
+| Product editor | Breadcrumb Products › category › brand › product (each step opens the filtered list) |
+| Order detail | Breadcrumb Orders › order; item name → product editor (if the product still exists); "Orders from this phone"; "Open lead" (when the order is linked to an account with a lead) |
+| Lead sheet | "Orders from this phone"; products in the activity → product editor |
+| Dashboard | Stat cards → lists; recent orders and hot leads → their detail |
 
 ## 6. Screens
 

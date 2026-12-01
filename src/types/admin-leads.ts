@@ -29,6 +29,7 @@ export type LeadAdminRow = {
 export type LeadEventEntry = {
   id: string;
   type: LeadEventType;
+  productId: string | null;
   productName: string | null;
   details: Record<string, string>;
   occurredAt: string;

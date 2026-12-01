@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { ReceiptText } from "lucide-react";
 import { deleteLeadAction } from "@/app/admin/leads/actions";
 import { StatusBadge } from "@/components/admin/common/status-badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { LEAD_INTENT_LABELS, LEAD_INTENT_TONES } from "@/constants/leads";
+import { ROUTES } from "@/constants/routes";
 import { useActionToast } from "@/hooks/use-action-toast";
 import { useUrlParams } from "@/hooks/use-url-params";
 import { formatDate, formatPhone } from "@/lib/format";
@@ -56,6 +59,11 @@ export function LeadSheet({ lead, staff, canDelete }: LeadSheetProps) {
             <Detail label="First seen">{formatDate(lead.firstSeenAt)}</Detail>
             <Detail label="WhatsApp offers">{lead.wantsWhatsappOffers ? "Yes" : "No"}</Detail>
           </dl>
+          {lead.phone ? (
+            <Link href={ROUTES.admin.ordersMatching(lead.phone)} className={buttonVariants({ variant: "outline", size: "sm", className: "w-full" })}>
+              <ReceiptText className="size-3.5" /> Orders from this phone
+            </Link>
+          ) : null}
           <section className="space-y-3">
             <h3 className="text-sm font-semibold">Follow-up</h3>
             <LeadEditForm key={`${lead.intent}-${lead.assignedToId}-${lead.followUpDone}`} lead={lead} staff={staff} />

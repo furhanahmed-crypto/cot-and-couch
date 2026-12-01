@@ -19,16 +19,15 @@ export function TableToolbar({ children, paramNames }: TableToolbarProps) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
       {children}
-      {hasFilters ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => setParams(Object.fromEntries(paramNames.map((name) => [name, null])))}
-        >
-          <X className="size-4" /> Clear filters
-        </Button>
-      ) : null}
+      {/* Always shown (disabled when nothing is filtered) so it never appears or jumps around. */}
+      <Button
+        type="button"
+        variant="outline"
+        disabled={!hasFilters}
+        onClick={() => setParams(Object.fromEntries(paramNames.map((name) => [name, null])))}
+      >
+        <X className="size-4" /> Clear filters
+      </Button>
     </div>
   );
 }

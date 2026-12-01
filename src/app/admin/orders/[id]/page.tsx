@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ReceiptText, UserRound } from "lucide-react";
+import { AdminBreadcrumbs } from "@/components/admin/common/admin-breadcrumbs";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { SectionCard } from "@/components/admin/common/section-card";
 import { StatusBadge } from "@/components/admin/common/status-badge";
@@ -9,6 +10,7 @@ import { OrderItemsCard } from "@/components/admin/orders/order-items-card";
 import { OrderStatusCard } from "@/components/admin/orders/order-status-card";
 import { OrderTimeline } from "@/components/admin/orders/order-timeline";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_TONES } from "@/constants/orders";
+import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { formatDate, formatPhone } from "@/lib/format";
 import { requireStaffPage } from "@/services/auth/require-staff";
@@ -24,9 +26,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
 
   return (
     <div className="space-y-6">
-      <Link href={ROUTES.admin.orders} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4" /> Orders
-      </Link>
+      <AdminBreadcrumbs items={[{ label: "Orders", href: ROUTES.admin.orders }, { label: order.orderNumber }]} />
       <AdminPageHeader
         title={order.orderNumber}
         description={`Created ${formatDate(order.createdAt)}${order.salespersonName ? ` by ${order.salespersonName}` : ""}`}
@@ -52,6 +52,16 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
               </div>
             </dl>
             {order.hasAccount ? <p className="text-xs text-muted-foreground">Linked to the customer&apos;s account: they see this order in My orders.</p> : null}
+            <div className="flex flex-wrap gap-2">
+              <Link href={ROUTES.admin.ordersMatching(order.customerPhone)} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                <ReceiptText className="size-3.5" /> Orders from this phone
+              </Link>
+              {order.leadId ? (
+                <Link href={ROUTES.admin.lead(order.leadId)} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  <UserRound className="size-3.5" /> Open lead
+                </Link>
+              ) : null}
+            </div>
           </SectionCard>
           <OrderItemsCard order={order} />
         </div>

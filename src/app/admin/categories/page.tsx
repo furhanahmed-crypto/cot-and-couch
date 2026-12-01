@@ -21,7 +21,16 @@ const COLUMNS: DirectoryColumn<CategoryAdminRow>[] = [
       </Link>
     ),
   },
-  { key: "products", header: "Products", align: "right", cell: (category) => category.productCount },
+  {
+    key: "products",
+    header: "Products",
+    align: "right",
+    cell: (category) => (
+      <Link href={ROUTES.admin.productsIn({ category: category.id })} className="hover:underline hover:underline-offset-4" aria-label={`${category.productCount} products in ${category.name}`}>
+        {category.productCount}
+      </Link>
+    ),
+  },
   {
     key: "status",
     header: "Status",
@@ -39,7 +48,7 @@ function CategoryActions(category: CategoryAdminRow) {
         { label: "Brands", href: ROUTES.admin.category(category.id, "brands") },
         { label: "Add-ons", href: ROUTES.admin.category(category.id, "addons") },
         ...(getVariantFields(category.slug).colour ? [{ label: "Colours", href: ROUTES.admin.category(category.id, "colours") }] : []),
-        { label: "View products", href: `${ROUTES.admin.products}?category=${category.id}` },
+        { label: "View products", href: ROUTES.admin.productsIn({ category: category.id }) },
       ]}
     />
   );

@@ -54,7 +54,7 @@ export async function listLeadsForAdmin(filters: LeadAdminFilters): Promise<Page
 
 async function listLeadEvents(leadId: string) {
   const rows = await db
-    .select({ id: leadEvents.id, type: leadEvents.type, details: leadEvents.details, occurredAt: leadEvents.occurredAt, productName: products.name })
+    .select({ id: leadEvents.id, type: leadEvents.type, details: leadEvents.details, occurredAt: leadEvents.occurredAt, productId: products.id, productName: products.name })
     .from(leadEvents)
     .leftJoin(products, eq(products.id, leadEvents.productId))
     .where(eq(leadEvents.leadId, leadId))

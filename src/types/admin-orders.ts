@@ -26,6 +26,8 @@ export type OrderAdminRow = {
 
 export type OrderDetailItem = {
   id: string;
+  /** Null when the product was deleted after the sale. */
+  productId: string | null;
   productName: string;
   sku: string;
   sizeLabel: string;
@@ -56,6 +58,8 @@ export type OrderDetail = {
   customerPhone: string;
   address: string;
   hasAccount: boolean;
+  /** The customer's lead (one per account), if they have one. */
+  leadId: string | null;
   salespersonName: string | null;
   subtotal: number;
   advancePaid: number;

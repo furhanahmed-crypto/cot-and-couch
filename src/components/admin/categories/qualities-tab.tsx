@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Award } from "lucide-react";
 import { deleteQualityAction } from "@/app/admin/categories/actions";
 import { AddButton } from "@/components/admin/common/add-button";
@@ -9,6 +10,7 @@ import { EmptyState } from "@/components/admin/common/empty-state";
 import { RowActions } from "@/components/admin/common/row-actions";
 import { StatusBadge } from "@/components/admin/common/status-badge";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
+import { ROUTES } from "@/constants/routes";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { QualityAdminRow } from "@/types/admin-catalogue";
 import { QualityFormDialog } from "./quality-form-dialog";
@@ -32,6 +34,7 @@ function QualityRowActions({ quality }: { quality: QualityAdminRow }) {
         label={quality.name}
         actions={[
           { label: "Edit", onSelect: () => setIsEditing(true) },
+          { label: "View products", href: ROUTES.admin.productsIn({ category: quality.categoryId, quality: quality.id }) },
           { label: "Delete", onSelect: () => setIsConfirmingDelete(true), isDestructive: true },
         ]}
       />
@@ -61,7 +64,20 @@ const COLUMNS: DirectoryColumn<QualityAdminRow>[] = [
     ),
   },
   { key: "warranty", header: "Warranty", cell: (quality) => (quality.warrantyYears ? `${quality.warrantyYears} years` : "—") },
-  { key: "products", header: "Products", align: "right", cell: (quality) => quality.productCount },
+  {
+    key: "products",
+    header: "Products",
+    align: "right",
+    cell: (quality) => (
+      <Link
+        href={ROUTES.admin.productsIn({ category: quality.categoryId, quality: quality.id })}
+        className="hover:underline hover:underline-offset-4"
+        aria-label={`${quality.productCount} products for ${quality.name}`}
+      >
+        {quality.productCount}
+      </Link>
+    ),
+  },
   {
     key: "status",
     header: "Status",

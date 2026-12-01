@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { AddonsTab } from "@/components/admin/addons/addons-tab";
+import { AdminBreadcrumbs, type BreadcrumbItem } from "@/components/admin/common/admin-breadcrumbs";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { ProductEditorLayout } from "@/components/admin/products/product-editor-layout";
 import { StatusBadge } from "@/components/admin/common/status-badge";
@@ -59,14 +60,21 @@ export default async function ProductEditorPage({ params }: PageProps<"/admin/pr
     });
   }
 
+  const brand = data.brands.find((item) => item.id === product.brandId) ?? null;
+  // Products › Mattresses › Wake Fit › this product: each step opens the products list filtered to it.
+  const breadcrumbs: BreadcrumbItem[] = [
+    { label: "Products", href: ROUTES.admin.products },
+    { label: category.name, href: ROUTES.admin.productsIn({ category: category.id }) },
+    ...(brand ? [{ label: brand.name, href: ROUTES.admin.productsIn({ category: category.id, brand: brand.id }) }] : []),
+    { label: product.name },
+  ];
+
   const header = (
     <>
-      <Link href={ROUTES.admin.products} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4" /> Products
-      </Link>
+      <AdminBreadcrumbs items={breadcrumbs} />
       <AdminPageHeader
         title={product.name}
-        description={`${category.name} · Last updated ${formatDate(product.updatedAt)}`}
+        description={[category.name, brand?.name, `Last updated ${formatDate(product.updatedAt)}`].filter(Boolean).join(" · ")}
         action={
           <>
             <StatusBadge label={PRODUCT_STATUS_LABELS[product.status]} tone={PRODUCT_STATUS_TONES[product.status]} />

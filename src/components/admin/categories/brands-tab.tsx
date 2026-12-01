@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Tag } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Tag } from "lucide-react";
 import { deleteBrandAction } from "@/app/admin/categories/brand-actions";
 import { AddButton } from "@/components/admin/common/add-button";
 import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
@@ -9,6 +10,7 @@ import { EmptyState } from "@/components/admin/common/empty-state";
 import { RowActions } from "@/components/admin/common/row-actions";
 import { StatusBadge } from "@/components/admin/common/status-badge";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
+import { ROUTES } from "@/constants/routes";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { BrandAdminRow } from "@/types/admin-catalogue";
 import { BrandFormDialog } from "./brand-form-dialog";
@@ -32,6 +34,7 @@ function BrandRowActions({ brand }: { brand: BrandAdminRow }) {
         label={brand.name}
         actions={[
           { label: "Edit", onSelect: () => setIsEditing(true) },
+          { label: "View products", href: ROUTES.admin.productsIn({ category: brand.categoryId, brand: brand.id }) },
           { label: "Delete", onSelect: () => setIsConfirmingDelete(true), isDestructive: true },
         ]}
       />
@@ -50,8 +53,33 @@ function BrandRowActions({ brand }: { brand: BrandAdminRow }) {
 }
 
 const COLUMNS: DirectoryColumn<BrandAdminRow>[] = [
-  { key: "name", header: "Brand", cell: (brand) => <span className="font-medium">{brand.name}</span> },
-  { key: "products", header: "Products", align: "right", cell: (brand) => brand.productCount },
+  {
+    key: "name",
+    header: "Brand",
+    cell: (brand) => (
+      <Link
+        href={ROUTES.admin.productsIn({ category: brand.categoryId, brand: brand.id })}
+        className="group inline-flex items-center gap-1 font-medium hover:underline hover:underline-offset-4"
+      >
+        {brand.name}
+        <ChevronRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+      </Link>
+    ),
+  },
+  {
+    key: "products",
+    header: "Products",
+    align: "right",
+    cell: (brand) => (
+      <Link
+        href={ROUTES.admin.productsIn({ category: brand.categoryId, brand: brand.id })}
+        className="hover:underline hover:underline-offset-4"
+        aria-label={`${brand.productCount} products for ${brand.name}`}
+      >
+        {brand.productCount}
+      </Link>
+    ),
+  },
   {
     key: "status",
     header: "Status",

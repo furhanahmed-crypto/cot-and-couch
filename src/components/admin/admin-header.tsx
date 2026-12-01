@@ -8,16 +8,19 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { getAdminNav, isNavItemActive } from "@/constants/admin-nav";
 import { ROUTES } from "@/constants/routes";
 
-/** Label of the sidebar item that matches the URL, e.g. "Products" on /admin/products/123. */
-function currentLabel(pathname: string): string {
+/** The sidebar item that matches the URL, e.g. Products on /admin/products/123. */
+function currentSection(pathname: string): { label: string; href: string } | null {
   const items = getAdminNav(true).flatMap((section) => section.items);
-  return items.find((item) => isNavItemActive(item.href, pathname))?.label ?? "Admin";
+  return items.find((item) => isNavItemActive(item.href, pathname)) ?? null;
 }
 
 /** Top bar: menu button (phones), Home › page breadcrumb, then shop link and theme switch. */
 export function AdminHeader({ onMobileMenuClick }: { onMobileMenuClick: () => void }) {
   const pathname = usePathname();
   const isDashboard = pathname === ROUTES.admin.root;
+  const section = currentSection(pathname);
+  // On a section's own page the label is plain text; deeper (a product, an order) it links back to the list.
+  const isSectionPage = section?.href === pathname;
 
   return (
     <header className="z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-card/75 px-4 shadow-[0_8px_24px_-18px_rgb(62_39_35/0.35)] backdrop-blur-xl sm:px-6">
@@ -32,7 +35,13 @@ export function AdminHeader({ onMobileMenuClick }: { onMobileMenuClick: () => vo
           {isDashboard ? null : (
             <>
               <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/60" aria-hidden />
-              <span className="truncate font-medium" aria-current="page">{currentLabel(pathname)}</span>
+              {section && !isSectionPage ? (
+                <Link href={section.href} className="truncate font-medium text-muted-foreground hover:text-foreground hover:underline hover:underline-offset-4">
+                  {section.label}
+                </Link>
+              ) : (
+                <span className="truncate font-medium" aria-current="page">{section?.label ?? "Admin"}</span>
+              )}
             </>
           )}
         </nav>
