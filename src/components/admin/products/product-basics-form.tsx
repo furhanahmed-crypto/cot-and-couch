@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useProductDraft } from "./product-draft-context";
 import { createProductAction, updateProductBasicsAction } from "@/app/admin/products/actions";
 import { ActiveSwitchField } from "@/components/admin/common/active-switch-field";
 import { FormField } from "@/components/admin/common/form-field";
@@ -53,8 +54,12 @@ export function ProductBasicsForm({ productId, initial, categories, brandsByCate
   const brands = brandsByCategory[form.categoryId] ?? [];
   const isDirty = JSON.stringify(form) !== JSON.stringify(saved);
 
+  const draftContext = useProductDraft();
+
   function update(changes: Partial<ProductBasicsValues>) {
-    setForm({ ...form, ...changes });
+    const next = { ...form, ...changes };
+    setForm(next);
+    draftContext?.setDraft({ name: next.name, slug: next.slug, description: next.description, brandId: next.brandId });
   }
 
   function save() {

@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Boxes, ImageOff, Plus } from "lucide-react";
+import { Boxes, Plus } from "lucide-react";
+import { ProductPhoto } from "@/components/shared/product-image";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
@@ -31,7 +31,7 @@ function buildColumns(): DirectoryColumn<ProductAdminRow>[] {
       header: "",
       cell: (row) => (
         <span className="relative block size-10 overflow-hidden rounded-md bg-muted">
-          {row.imageUrl ? <Image src={row.imageUrl} alt="" fill className="object-cover" sizes="40px" /> : <ImageOff className="m-3 size-4 text-muted-foreground/50" />}
+          <ProductPhoto url={row.imageUrl} alt="" sizes="40px" compact />
         </span>
       ),
     },

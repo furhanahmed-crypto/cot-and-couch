@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ImageOff } from "lucide-react";
+import { ProductPhoto } from "@/components/shared/product-image";
 import { cn } from "@/lib/utils";
 
 type PdpGalleryProps = { images: string[]; alt: string; className?: string };
@@ -14,14 +14,7 @@ export function PdpGallery({ images, alt, className }: PdpGalleryProps) {
   return (
     <div className={cn("space-y-3", className)}>
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
-        {main ? (
-          <Image key={main} src={main} alt={alt} fill className="object-cover" sizes="(max-width:1024px) 100vw, 55vw" priority />
-        ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-2 px-6 text-center text-muted-foreground">
-            <ImageOff className="size-10 opacity-50" />
-            <span className="text-sm">Photos coming soon. Visit the showroom to see it in person.</span>
-          </div>
-        )}
+        <ProductPhoto key={main} url={main} alt={alt} sizes="(max-width:1024px) 100vw, 55vw" priority />
       </div>
       {images.length > 1 ? (
         <div className="flex gap-2 overflow-x-auto pb-1">

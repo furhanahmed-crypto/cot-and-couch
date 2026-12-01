@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { AddonsTab } from "@/components/admin/addons/addons-tab";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
+import { ProductEditorLayout } from "@/components/admin/products/product-editor-layout";
 import { StatusBadge } from "@/components/admin/common/status-badge";
 import { UrlTabs } from "@/components/admin/common/url-tabs";
 import { ProductBasicsForm } from "@/components/admin/products/product-basics-form";
@@ -59,8 +60,8 @@ export default async function ProductEditorPage({ params }: PageProps<"/admin/pr
     });
   }
 
-  return (
-    <div className="space-y-6">
+  const header = (
+    <>
       <Link href={ROUTES.admin.products} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ChevronLeft className="size-4" /> Products
       </Link>
@@ -78,7 +79,16 @@ export default async function ProductEditorPage({ params }: PageProps<"/admin/pr
           </>
         }
       />
+    </>
+  );
+
+  return (
+    <ProductEditorLayout
+      initialDraft={{ name: product.name, slug: product.slug, description: product.description ?? "", brandId: product.brandId ?? "" }}
+      preview={{ imageUrl: data.images[0]?.url ?? null, brands: data.brands, colours: data.colours, variants: data.variants }}
+      header={header}
+    >
       <UrlTabs tabs={tabs} />
-    </div>
+    </ProductEditorLayout>
   );
 }

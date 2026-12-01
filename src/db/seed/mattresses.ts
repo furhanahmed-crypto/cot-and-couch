@@ -91,13 +91,6 @@ export async function seedMattresses(categoryId: string): Promise<SeededCategory
         })),
       ),
     ),
-    db.insert(schema.productImages).values(
-      products.map((product) => ({
-        productId: product.id,
-        url: `/images/mattresses/${product.brandSlug}/${product.model.slug}.jpg`,
-        alt: product.name,
-      })),
-    ),
     db.insert(schema.productVariants).values(variants.map((variant, index) => toVariantRow(variant, index + 1))),
   ]);
 

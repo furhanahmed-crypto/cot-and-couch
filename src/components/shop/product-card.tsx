@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ImageOff } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { ProductPhoto } from "@/components/shared/product-image";
 import { ShortlistButton } from "@/components/shop/shortlist-button";
 import { ROUTES } from "@/constants/routes";
 import { formatPrice } from "@/lib/format";
@@ -19,6 +19,8 @@ type ProductCardProps = {
   qualityId?: string | null;
   className?: string;
   refreshOnShortlistChange?: boolean;
+  /** Admin preview: same look, but no links or shortlist button. */
+  isPreview?: boolean;
 };
 
 function ColourSwatches({ colours }: { colours: ProductCardItem["colours"] }) {
@@ -35,7 +37,7 @@ function ColourSwatches({ colours }: { colours: ProductCardItem["colours"] }) {
 }
 
 /** The whole card opens the product (the title link stretches over it); only the heart sits above. */
-export function ProductCard({ card, price, qualityId, className, refreshOnShortlistChange }: ProductCardProps) {
+export function ProductCard({ card, price, qualityId, className, refreshOnShortlistChange, isPreview = false }: ProductCardProps) {
   const shown = price ?? getCardPrice(card, EMPTY_FILTERS);
 
   return (
@@ -46,34 +48,27 @@ export function ProductCard({ card, price, qualityId, className, refreshOnShortl
       )}
     >
       <div className="relative aspect-square overflow-hidden bg-muted">
-        {card.imageUrl ? (
-          <Image
-            src={card.imageUrl}
-            alt={card.name}
-            fill
-            className="object-cover transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
-            sizes="(max-width:768px) 50vw, (max-width:1280px) 33vw, 25vw"
-          />
-        ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-1.5 text-xs text-muted-foreground">
-            <ImageOff className="size-6 opacity-50" aria-hidden />
-            Photo coming soon
-          </div>
-        )}
+        <ProductPhoto url={card.imageUrl} alt={card.name} sizes="(max-width:768px) 50vw, (max-width:1280px) 33vw, 25vw" />
         {shown && shown.discount >= MIN_BADGE_DISCOUNT ? (
           <span className="absolute left-2 top-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium text-foreground backdrop-blur">
             Up to {shown.discount}% off
           </span>
         ) : null}
       </div>
-      <ShortlistButton productId={card.id} className="absolute right-2 top-2 z-10 size-8 bg-background/90 backdrop-blur" refreshOnChange={refreshOnShortlistChange} />
+      {isPreview ? null : (
+        <ShortlistButton productId={card.id} className="absolute right-2 top-2 z-10 size-8 bg-background/90 backdrop-blur" refreshOnChange={refreshOnShortlistChange} />
+      )}
 
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
         {card.brandName ? <p className="truncate text-xs uppercase tracking-wide text-muted-foreground">{card.brandName}</p> : null}
         <h3 className="line-clamp-2 font-medium leading-snug">
-          <Link href={ROUTES.product(card.slug, qualityId)} prefetch={false} className="outline-none after:absolute after:inset-0">
-            {card.name}
-          </Link>
+          {isPreview ? (
+            card.name
+          ) : (
+            <Link href={ROUTES.product(card.slug, qualityId)} prefetch={false} className="outline-none after:absolute after:inset-0">
+              {card.name}
+            </Link>
+          )}
         </h3>
         {card.description ? <p className="line-clamp-2 text-sm text-muted-foreground max-sm:hidden">{card.description}</p> : null}
 

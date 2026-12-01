@@ -1,6 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ImageOff } from "lucide-react";
+import { ProductPhoto } from "@/components/shared/product-image";
 import { CartQuantityControls } from "@/components/shop/cart-quantity-controls";
 import { CartRemoveButton } from "@/components/shop/cart-remove-button";
 import { ROUTES } from "@/constants/routes";
@@ -23,11 +22,7 @@ export function CartLineCard({ line }: { line: CartLine }) {
   return (
     <article className="flex gap-3 rounded-xl bg-card p-3 ring-1 ring-border/70 sm:gap-4 sm:p-4">
       <Link href={href} className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-muted min-[360px]:size-24 sm:size-28">
-        {line.imageUrl ? (
-          <Image src={line.imageUrl} alt={line.productName} fill className="object-cover" sizes="112px" />
-        ) : (
-          <ImageOff className="absolute left-1/2 top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 text-muted-foreground/50" />
-        )}
+        <ProductPhoto url={line.imageUrl} alt={line.productName} sizes="112px" compact />
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
