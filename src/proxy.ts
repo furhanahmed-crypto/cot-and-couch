@@ -15,8 +15,8 @@ export const config = {
   matcher: [
     /*
      * Protect shop + admin app.
-     * Leave auth pages, privacy, Neon Auth API, and static assets public.
+     * Leave auth pages, privacy, Neon Auth API, static assets, robots and the web manifest public.
      */
-    "/((?!login|register|privacy|verify|api/auth|_next/static|_next/image|favicon.ico|images).*)",
+    "/((?!login|register|privacy|api/auth|_next/static|_next/image|favicon.ico|images|robots.txt|manifest.webmanifest).*)",
   ],
 };

@@ -1,5 +1,6 @@
 import * as schema from "@/db/schema";
 import { MATTRESS_BRANDS, MATTRESS_MODELS, MATTRESS_PRICES, MATTRESS_SIZES } from "./data/mattresses";
+import { MATTRESS_DESCRIPTIONS } from "./data/descriptions";
 import { db } from "./db";
 import { lowestPriceOf, newId, rankByLowestPrice, toMoney, toMoneyOrNull, toSkuPart } from "./helpers";
 import type { SeededCategory, SeededVariant } from "./types";
@@ -78,6 +79,7 @@ export async function seedMattresses(categoryId: string): Promise<SeededCategory
     db.insert(schema.products).values(
       products.map((product, index) => ({
         id: product.id, categoryId, brandId: product.brandId, name: product.name, slug: product.slug,
+        description: MATTRESS_DESCRIPTIONS[product.model.slug] ?? null,
         status: "published" as const, sortOrder: sortOrders[index],
         isFeatured: sortOrders[index] === 1, // demo: the cheapest product of each category is featured
       })),

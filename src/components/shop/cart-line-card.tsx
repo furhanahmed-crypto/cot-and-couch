@@ -21,8 +21,8 @@ export function CartLineCard({ line }: { line: CartLine }) {
   const href = ROUTES.product(line.productSlug, line.qualityId);
 
   return (
-    <article className="flex gap-3 rounded-xl bg-card p-3 ring-1 ring-border/60 sm:gap-4 sm:p-4">
-      <Link href={href} className="relative size-24 shrink-0 overflow-hidden rounded-lg bg-muted sm:size-28">
+    <article className="flex gap-3 rounded-xl bg-card p-3 ring-1 ring-border/70 sm:gap-4 sm:p-4">
+      <Link href={href} className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-muted min-[360px]:size-24 sm:size-28">
         {line.imageUrl ? (
           <Image src={line.imageUrl} alt={line.productName} fill className="object-cover" sizes="112px" />
         ) : (
@@ -33,7 +33,7 @@ export function CartLineCard({ line }: { line: CartLine }) {
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0 space-y-1">
-            <Link href={href} className="font-heading text-lg leading-snug hover:text-brass">
+            <Link href={href} className="font-heading text-lg leading-snug break-words hover:underline hover:underline-offset-4">
               {line.productName}
             </Link>
             <p className="text-sm text-muted-foreground">{describeLine(line)}</p>
@@ -47,17 +47,16 @@ export function CartLineCard({ line }: { line: CartLine }) {
               </ul>
             ) : null}
             {line.removedAddonNames.length ? (
-              <p className="text-xs text-destructive">No longer offered, not counted: {line.removedAddonNames.join(", ")}</p>
+              <p className="text-xs text-destructive">No longer offered, so not included: {line.removedAddonNames.join(", ")}</p>
             ) : null}
-            <p className="text-xs text-muted-foreground">SKU {line.sku}</p>
           </div>
           {line.isAvailable ? (
-            <div className="text-right">
+            <div className="sm:text-right">
               <p className="font-semibold">{formatPrice(line.lineTotal)}</p>
               <p className="text-xs text-muted-foreground">{formatPrice(line.unitTotal)} each</p>
             </div>
           ) : (
-            <p className="text-sm font-medium text-destructive">No longer available</p>
+            <p className="text-sm font-medium text-destructive">No longer available. Remove it to continue.</p>
           )}
         </div>
         {line.isAvailable ? (

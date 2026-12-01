@@ -2,14 +2,14 @@ import { Layers } from "lucide-react";
 import { AddCollectionButton } from "@/components/admin/collections/add-collection-button";
 import { CollectionRowActions } from "@/components/admin/collections/collection-row-actions";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
-import { DataTable, type DataTableColumn } from "@/components/admin/common/data-table";
+import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
 import { StatusBadge } from "@/components/admin/common/status-badge";
 import { requireAdminPage } from "@/services/auth/require-staff";
 import { listCollectionsForAdmin } from "@/services/collections/admin";
 import type { CollectionAdminRow } from "@/types/admin-catalogue";
 
-const COLUMNS: DataTableColumn<CollectionAdminRow>[] = [
+const COLUMNS: DirectoryColumn<CollectionAdminRow>[] = [
   {
     key: "name",
     header: "Collection",
@@ -31,7 +31,6 @@ const COLUMNS: DataTableColumn<CollectionAdminRow>[] = [
     header: "Status",
     cell: (collection) => <StatusBadge label={collection.isActive ? "Active" : "Inactive"} tone={collection.isActive ? "strong" : "neutral"} />,
   },
-  { key: "actions", header: "", align: "right", cell: (collection) => <CollectionRowActions collection={collection} /> },
 ];
 
 export default async function CollectionsPage() {
@@ -41,7 +40,8 @@ export default async function CollectionsPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader title="Collections" description="Groups of products for the home page and shop filters." action={<AddCollectionButton />} />
-      <DataTable
+      <DirectoryTable
+        actions={(collection) => <CollectionRowActions collection={collection} />}
         columns={COLUMNS}
         rows={collections}
         getRowKey={(collection) => collection.id}

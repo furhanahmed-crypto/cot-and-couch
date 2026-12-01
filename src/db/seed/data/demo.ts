@@ -1,11 +1,9 @@
 // Dummy data for trying the app. Names are clearly fake on purpose.
+import { BRAND } from "@/constants/brand";
 import type { LeadIntent } from "@/constants/leads";
 
-/** Neon Auth users with these emails get an admin profile. Override with SEED_STAFF_EMAILS. */
-export const DEFAULT_STAFF_EMAILS = ["test@cotandcouch.com"];
-
 export const STORE_SETTINGS = {
-  name: "Cot & Couch",
+  name: BRAND.name,
   address: "Shop 12, Main Road, Lingampally, Hyderabad, Telangana 500019",
   mapUrl: "https://maps.google.com/?q=Lingampally+Hyderabad",
   timings: "Mon–Sun · 10:00 AM – 9:00 PM",
@@ -23,11 +21,6 @@ export const DEMO_CUSTOMERS: { name: string; phone: string; area: string; intent
 ];
 
 export const WALK_IN_CUSTOMER = { name: "Test Walk-in Customer", phone: "9000000009" };
-
-export const DEMO_COLLECTIONS = [
-  { name: "Demo Collection 1", slug: "demo-collection-1", description: "Sample collection for testing.", isFeatured: true },
-  { name: "Demo Collection 2", slug: "demo-collection-2", description: "Sample collection for testing.", isFeatured: false },
-];
 
 export const DEMO_GALLERY = [
   { imageUrl: "/images/mattresses/wake-fit/ortho-support.jpg", area: "Miyapur", deliveryMonth: "Sep 2026" },

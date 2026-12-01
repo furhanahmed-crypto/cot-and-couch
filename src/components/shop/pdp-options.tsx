@@ -29,8 +29,9 @@ function formatSizeLabel(variant: Pick<VariantOption, "sizeLabel" | "lengthIn" |
 
 function chipClass(isSelected: boolean): string {
   return cn(
-    "rounded-md border px-3 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through",
-    isSelected ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40",
+    "cursor-pointer rounded-lg px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through",
+    // Same elevated look as the buttons (globals.css): espresso when chosen, raised white otherwise.
+    isSelected ? "btn-elevated btn-primary" : "btn-elevated btn-outline",
   );
 }
 
@@ -41,7 +42,18 @@ export function PdpOptions({ variants, selected, qualities, colours, onSelect, s
 
   function renderChips(axis: VariantAxis, title: string, getLabel: (variant: VariantOption) => string) {
     const values = listAxisValues(variants, axis);
-    if (values.length < 2) return null;
+    if (!values.length) return null;
+    // One choice: name it instead of showing one button (a lone quality is the product itself, so skip it).
+    if (values.length === 1) {
+      if (axis === "quality") return null;
+      const label = getLabel(values[0].variant);
+      return label ? (
+        <p className="text-sm">
+          <span className="text-muted-foreground">{title}: </span>
+          <span className="font-medium">{label}</span>
+        </p>
+      ) : null;
+    }
     return (
       <div className="space-y-2">
         <Label>{title}</Label>

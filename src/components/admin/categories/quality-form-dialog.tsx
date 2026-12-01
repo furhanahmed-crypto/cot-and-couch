@@ -45,7 +45,7 @@ export function QualityFormDialog({ open, onOpenChange, categoryId, quality }: Q
       open={open}
       onOpenChange={onOpenChange}
       title={quality ? "Edit quality" : "Add quality"}
-      description="The client's quality name, e.g. Ideal Range or Premium."
+      description="The range name, as on the price list (e.g. Ideal Range)."
       submitLabel={quality ? "Save quality" : "Add quality"}
       isPending={isPending}
       onSubmit={save}

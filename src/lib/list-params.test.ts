@@ -53,7 +53,7 @@ describe("admin nav", () => {
   });
 
   test("admins see every screen", () => {
-    expect(getAdminNav(true).flatMap((section) => section.items)).toHaveLength(10);
+    expect(getAdminNav(true).flatMap((section) => section.items)).toHaveLength(9); // Colours live on the category page now
   });
 
   test("dashboard is active only on /admin; other items also on sub-pages", () => {

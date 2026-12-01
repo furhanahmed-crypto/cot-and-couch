@@ -31,11 +31,12 @@ Loaded with `next/font/google` in the root layout as `--font-display` and `--fon
 
 - Content width `max-w-7xl`, centered.
 - Shop grid: 2 columns on mobile, 3–4 on desktop.
-- Admin: espresso sidebar, content on cream or white, actions right-aligned in tables.
+- Admin: light sidebar (white fading to sand) with the current page as an elevated espresso pill; content on cream; lists use `DirectoryTable` with a ⋯ menu per row.
 
 ## Components and motion
 
 - Use shadcn primitives from `src/components/ui/`.
+- Buttons, tabs and option chips are "elevated" (`btn-elevated` + `btn-primary` / `btn-secondary` / `btn-outline` / `btn-destructive` in `globals.css`): a soft gradient face, a slightly darker border, an inner highlight and a low shadow. Inputs, textareas and select triggers keep the plain shadcn style; menus use `surface-overlay`. Active tabs and segmented switches use the primary button look.
 - Icons: `lucide-react`, 16–20px.
 - Light hover motion only (scale ≤ 1.02). Respect `prefers-reduced-motion`.
 - Product images need alt text (product name).

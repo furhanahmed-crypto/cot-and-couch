@@ -1,18 +1,26 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { MessageCircle, ShoppingCart } from "lucide-react";
 import { CartClearButton } from "@/components/shop/cart-clear-button";
 import { CartLineCard } from "@/components/shop/cart-line-card";
+import { ShopEmptyState } from "@/components/shop/shop-empty-state";
+import { SHOP_PAGE_CLASS, ShopPageHeader } from "@/components/shop/shop-page-header";
 import { ShortlistPageSkeleton } from "@/components/shop/shop-page-skeletons";
 import { buttonVariants } from "@/components/ui/button";
+import { BRAND } from "@/constants/brand";
 import { ROUTES } from "@/constants/routes";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth/profile";
 import { getCartSubtotal, listCartLines } from "@/services/cart/queries";
 import { getStoreInfo } from "@/services/settings/queries";
+
+export const metadata: Metadata = { title: "Cart" };
+
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 async function CartContent() {
   await connection();
@@ -25,68 +33,46 @@ async function CartContent() {
   const subtotal = getCartSubtotal(lines);
 
   const whatsappText = encodeURIComponent(
-    `Hi Cot & Couch, I'd like help with items in my cart (${lineCount} product${lineCount === 1 ? "" : "s"}).`,
+    `Hi ${BRAND.name}, I'd like help with the ${plural(lineCount, "product")} in my cart.`,
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-brass">Cart</p>
-          <h1 className="font-heading text-3xl">My cart</h1>
-          <p className="text-sm text-muted-foreground">
-            {lineCount} product{lineCount === 1 ? "" : "s"}
-            {unitCount !== lineCount ? ` · ${unitCount} units` : ""} in cart
-          </p>
-        </div>
-        {lines.length > 0 ? <CartClearButton /> : null}
-      </div>
-
-      {lines.length === 0 ? (
-        <div className="rounded-xl border border-dashed p-12 text-center">
-          <ShoppingCart className="mx-auto mb-3 size-10 text-muted-foreground" />
-          <p className="text-muted-foreground">Your cart is empty.</p>
-          <Link
-            href={ROUTES.catalogue}
-            prefetch
-            className={cn(
-              buttonVariants(),
-              "mt-4 inline-flex bg-primary text-primary-foreground hover:bg-primary/90",
-            )}
-          >
-            Browse catalogue
-          </Link>
-        </div>
+    <div className={SHOP_PAGE_CLASS}>
+      <ShopPageHeader
+        title="Cart"
+        description={lineCount ? `${plural(lineCount, "product")}${unitCount !== lineCount ? ` · ${plural(unitCount, "item")}` : ""}` : undefined}
+        action={lineCount > 0 ? <CartClearButton /> : null}
+      />
+      {lineCount === 0 ? (
+        <ShopEmptyState
+          icon={ShoppingCart}
+          title="Your cart is empty"
+          description="Choose a size and finish on any product page, then add it here."
+          action={{ label: "Browse the catalogue", href: ROUTES.catalogue }}
+        />
       ) : (
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_0.8fr]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
           <div className="space-y-3">
             {lines.map((line) => (
               <CartLineCard key={line.id} line={line} />
             ))}
           </div>
 
-          <aside className="h-fit space-y-4 rounded-xl bg-card p-5 ring-1 ring-border/60">
-            <h2 className="font-heading text-xl">Order summary</h2>
+          <aside className="h-fit space-y-4 rounded-xl bg-card p-5 ring-1 ring-border/70 lg:sticky lg:top-24">
+            <h2 className="font-heading text-xl">Summary</h2>
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Subtotal</span>
               <span className="font-semibold">{formatPrice(subtotal)}</span>
             </div>
             <p className="text-sm text-muted-foreground">
-              No online checkout yet. Keep items here and contact the showroom
-              when you are ready.
+              We don&apos;t take payments online. Send us your cart on WhatsApp and we&apos;ll confirm prices and delivery.
             </p>
-            <a
-              href={`https://wa.me/${storeInfo.whatsapp}?text=${whatsappText}`}
-              target="_blank"
-              rel="noreferrer"
-              className={cn(
-                buttonVariants(),
-                "w-full bg-[#25D366] text-white hover:bg-[#25D366]/90",
-              )}
-            >
-              <MessageCircle className="size-4" />
-              WhatsApp about my cart
-            </a>
+            {storeInfo.whatsapp ? (
+              <a href={`https://wa.me/${storeInfo.whatsapp}?text=${whatsappText}`} target="_blank" rel="noreferrer" className={cn(buttonVariants({ size: "lg" }), "w-full")}>
+                <MessageCircle className="size-4" />
+                Send cart on WhatsApp
+              </a>
+            ) : null}
             <Link
               href={ROUTES.catalogue}
               prefetch

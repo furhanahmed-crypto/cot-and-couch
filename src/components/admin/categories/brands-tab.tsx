@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Tag } from "lucide-react";
 import { deleteBrandAction } from "@/app/admin/categories/brand-actions";
 import { AddButton } from "@/components/admin/common/add-button";
-import { DataTable, type DataTableColumn } from "@/components/admin/common/data-table";
+import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
 import { RowActions } from "@/components/admin/common/row-actions";
 import { StatusBadge } from "@/components/admin/common/status-badge";
@@ -49,7 +49,7 @@ function BrandRowActions({ brand }: { brand: BrandAdminRow }) {
   );
 }
 
-const COLUMNS: DataTableColumn<BrandAdminRow>[] = [
+const COLUMNS: DirectoryColumn<BrandAdminRow>[] = [
   { key: "name", header: "Brand", cell: (brand) => <span className="font-medium">{brand.name}</span> },
   { key: "products", header: "Products", align: "right", cell: (brand) => brand.productCount },
   {
@@ -57,7 +57,6 @@ const COLUMNS: DataTableColumn<BrandAdminRow>[] = [
     header: "Status",
     cell: (brand) => <StatusBadge label={brand.isActive ? "Active" : "Inactive"} tone={brand.isActive ? "strong" : "neutral"} />,
   },
-  { key: "actions", header: "", align: "right", cell: (brand) => <BrandRowActions brand={brand} /> },
 ];
 
 export function BrandsTab({ categoryId, brands }: { categoryId: string; brands: BrandAdminRow[] }) {
@@ -70,7 +69,8 @@ export function BrandsTab({ categoryId, brands }: { categoryId: string; brands: 
           renderDialog={(open, onOpenChange) => <BrandFormDialog open={open} onOpenChange={onOpenChange} categoryId={categoryId} />}
         />
       </div>
-      <DataTable
+      <DirectoryTable
+        actions={(brand) => <BrandRowActions brand={brand} />}
         columns={COLUMNS}
         rows={brands}
         getRowKey={(brand) => brand.id}

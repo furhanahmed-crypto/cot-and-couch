@@ -1,14 +1,15 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { HomeContinueBrowse } from "@/components/shop/home-continue-browse";
-import { HomeHero } from "@/components/shop/home-hero";
+import { FaqSection } from "@/components/shop/home/faq-section";
+import { HomeHero } from "@/components/shop/home/home-hero";
+import { ReviewsSection } from "@/components/shop/home/reviews-section";
+import { VisitSection } from "@/components/shop/home/visit-section";
 import { HomeRecentSections } from "@/components/shop/home-recent-sections";
-import { ProductCard } from "@/components/shop/product-card";
+import { ProductCard, PRODUCT_GRID_CLASS } from "@/components/shop/product-card";
 import { ReelsStrip } from "@/components/shop/reels-strip";
 import { HomePageSkeleton } from "@/components/shop/shop-skeletons";
 import { ReelsStripSkeleton } from "@/components/shop/shop-page-skeletons";
-import { StoreBlock } from "@/components/shop/store-block";
 import { ROUTES } from "@/constants/routes";
 import { listCategories } from "@/services/catalogue/category-queries";
 import { listFeaturedProductCards, listProductCardsByCollection } from "@/services/catalogue/product-card-queries";
@@ -25,15 +26,12 @@ async function CollectionSection({ collection }: { collection: CollectionItem })
   return (
     <section>
       <div className="mb-4 flex items-end justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-brass">Collection</p>
-          <h2 className="font-heading text-2xl">{collection.name}</h2>
-        </div>
-        <Link href={ROUTES.collection(collection.slug)} className="text-sm text-muted-foreground hover:text-foreground">
-          Explore
+        <h2 className="font-heading text-2xl">{collection.name}</h2>
+        <Link href={ROUTES.collection(collection.slug)} className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          View all
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className={PRODUCT_GRID_CLASS}>
         {cards.map((card) => (
           <ProductCard key={card.id} card={card} />
         ))}
@@ -53,17 +51,16 @@ async function HomeContent() {
 
   return (
     <div>
-      <HomeHero photos={gallery} />
-      <div className="mx-auto max-w-7xl space-y-10 px-3 py-8 sm:px-4 sm:py-10 md:space-y-12 md:px-6 md:py-14">
-        <HomeContinueBrowse />
+      <HomeHero photos={gallery} categories={categories} />
+      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 md:space-y-24 md:px-6 md:py-16">
         <section>
           <h2 className="mb-4 font-heading text-2xl">Shop by category</h2>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
             {categories.map((category) => (
-              <Link key={category.id} href={ROUTES.category(category.slug)} className="group relative aspect-[5/4] overflow-hidden rounded-2xl bg-muted">
-                <Image src={category.coverImage} alt={category.name} fill className="object-cover transition duration-500 group-hover:scale-105" sizes="33vw" />
+              <Link key={category.id} href={ROUTES.category(category.slug)} className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
+                <Image src={category.coverImage} alt={category.name} fill className="object-cover transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" sizes="(max-width:768px) 50vw, 33vw" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                <span className="absolute bottom-3 left-3 font-heading text-lg text-white">{category.name}</span>
+                <span className="absolute bottom-3 left-4 font-heading text-lg text-white md:text-2xl">{category.name}</span>
               </Link>
             ))}
           </div>
@@ -72,7 +69,7 @@ async function HomeContent() {
         {featuredCards.length ? (
           <section>
             <h2 className="mb-4 font-heading text-2xl">Featured</h2>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className={PRODUCT_GRID_CLASS}>
               {featuredCards.map((card) => (
                 <ProductCard key={card.id} card={card} />
               ))}
@@ -87,8 +84,10 @@ async function HomeContent() {
         <Suspense fallback={<ReelsStripSkeleton />}>
           <ReelsStrip tag="home" />
         </Suspense>
+        <ReviewsSection />
+        <FaqSection />
         <Suspense fallback={null}>
-          <StoreBlock />
+          <VisitSection />
         </Suspense>
       </div>
     </div>

@@ -5,44 +5,46 @@ import { auth } from "@/lib/auth/server";
 import { ensureProfile } from "@/lib/auth/profile";
 import { ROUTES } from "@/constants/routes";
 
-export async function signUpWithEmail(
-  _prev: { error: string } | null,
-  formData: FormData,
-): Promise<{ error: string } | null> {
-  const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
+export type RegisterValues = { name: string; email: string; area: string };
+/** `values` refill the form: React clears a form after its action runs. */
+type RegisterState = { error: string; values: RegisterValues } | null;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD_LENGTH = 8;
+
+function validate(values: RegisterValues, password: string, hasAcceptedPrivacy: boolean): string | null {
+  if (values.name.length < 2) return "Enter your name.";
+  if (!EMAIL_PATTERN.test(values.email)) return "Enter a valid email address.";
+  if (password.length < MIN_PASSWORD_LENGTH) return `Use at least ${MIN_PASSWORD_LENGTH} characters for your password.`;
+  if (!hasAcceptedPrivacy) return "Please accept the privacy notice to continue.";
+  return null;
+}
+
+export async function signUpWithEmail(_prev: RegisterState, formData: FormData): Promise<RegisterState> {
+  const values: RegisterValues = {
+    name: String(formData.get("name") ?? "").trim(),
+    email: String(formData.get("email") ?? "").trim(),
+    area: String(formData.get("area") ?? "").trim(),
+  };
   const password = String(formData.get("password") ?? "");
-  const privacy = formData.get("privacy") === "on";
-  const area = String(formData.get("area") ?? "").trim();
 
-  if (!name || name.length < 2) {
-    return { error: "Please enter your name." };
-  }
-  if (!email || !password) {
-    return { error: "Email and password are required." };
-  }
-  if (password.length < 8) {
-    return { error: "Password must be at least 8 characters." };
-  }
-  if (!privacy) {
-    return { error: "Please accept the privacy notice to continue." };
-  }
+  const invalid = validate(values, password, formData.get("privacy") === "on");
+  if (invalid) return { error: invalid, values };
 
-  const { error } = await auth.signUp.email({ email, password, name });
+  const { error } = await auth.signUp.email({ email: values.email, password, name: values.name });
   if (error) {
-    return { error: error.message || "Could not create account." };
+    console.error("Sign-up failed:", error.message);
+    return { error: error.message || "We couldn't create your account. Please try again.", values };
   }
 
   const { data: session } = await auth.getSession();
-  if (!session?.user) {
-    return { error: "Account created — please sign in." };
-  }
+  if (!session?.user) redirect(ROUTES.login);
 
   await ensureProfile({
     authUserId: session.user.id,
     email: session.user.email,
-    name,
-    address: area || null,
+    name: values.name,
+    address: values.area || null,
   });
 
   redirect(ROUTES.home);

@@ -11,7 +11,8 @@ import { colourFormSchema, type ColourFormInput } from "@/validation/catalogue";
 import { idSchema } from "@/validation/common";
 
 function refresh() {
-  revalidatePath(ROUTES.admin.colours);
+  // Colours are managed on the category page of every category that uses them.
+  revalidatePath(ROUTES.admin.categories, "layout");
   revalidateShopCache();
 }
 

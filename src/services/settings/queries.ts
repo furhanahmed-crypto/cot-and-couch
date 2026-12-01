@@ -1,3 +1,4 @@
+import { BRAND } from "@/constants/brand";
 import { db } from "@/db";
 import { storeSettings } from "@/db/schema";
 import { tagShopCache } from "@/lib/cache-tags";
@@ -5,7 +6,7 @@ import type { StoreInfo } from "@/types/shop";
 
 /** Shown until staff fill in store settings, so pages never break. */
 const EMPTY_STORE_INFO: StoreInfo = {
-  name: "Cot & Couch",
+  name: BRAND.name,
   address: "",
   mapUrl: "",
   timings: "",

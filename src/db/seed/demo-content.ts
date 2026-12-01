@@ -1,23 +1,12 @@
 import * as schema from "@/db/schema";
-import { DEMO_COLLECTIONS, DEMO_GALLERY, DEMO_REELS, STORE_SETTINGS } from "./data/demo";
+import { DEMO_GALLERY, DEMO_REELS, STORE_SETTINGS } from "./data/demo";
 import { db } from "./db";
-import { newId } from "./helpers";
 
-/** Store details, two demo collections and published gallery photos / reels. */
-export async function seedDemoContent(collectionProductIds: string[][]) {
-  const collections = DEMO_COLLECTIONS.map((collection, index) => ({
-    ...collection,
-    id: newId(),
-    sortOrder: index + 1,
-  }));
-  const memberships = collections.flatMap((collection, index) =>
-    (collectionProductIds[index] ?? []).map((productId) => ({ productId, collectionId: collection.id })),
-  );
+/** Store details and published gallery photos / reels. No collections: staff create their own. */
+export async function seedDemoContent() {
 
   await db.batch([
     db.insert(schema.storeSettings).values(STORE_SETTINGS),
-    db.insert(schema.collections).values(collections),
-    db.insert(schema.productCollections).values(memberships),
     db.insert(schema.media).values([
       ...DEMO_GALLERY.map((photo, index) => ({
         ...photo, type: "gallery" as const, isPublished: true, sortOrder: index + 1,

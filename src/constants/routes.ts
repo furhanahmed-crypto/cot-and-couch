@@ -1,7 +1,6 @@
 export const ROUTES = {
   home: "/",
   login: "/login",
-  verify: "/verify",
   register: "/register",
   catalogue: "/catalogue",
   category: (slug: string) => `/catalogue/${slug}`,
@@ -21,7 +20,6 @@ export const ROUTES = {
     product: (id: string, tab?: string) => (tab ? `/admin/products/${id}?tab=${tab}` : `/admin/products/${id}`),
     categories: "/admin/categories",
     category: (id: string, tab?: string) => (tab ? `/admin/categories/${id}?tab=${tab}` : `/admin/categories/${id}`),
-    colours: "/admin/colours",
     collections: "/admin/collections",
     orders: "/admin/orders",
     newOrder: "/admin/orders/new",
@@ -37,5 +35,4 @@ export const ROUTES = {
 
 export const STORAGE_KEYS = {
   recentlyViewed: "cc_recently_viewed",
-  lastBrowse: "cc_last_browse",
 } as const;

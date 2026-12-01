@@ -1,16 +1,12 @@
 import { sql } from "drizzle-orm";
 import * as schema from "@/db/schema";
-import { DEFAULT_STAFF_EMAILS, DEMO_CUSTOMERS } from "./data/demo";
+import { getSeedStaffEmails } from "@/lib/auth/admin-login";
+import { DEMO_CUSTOMERS } from "./data/demo";
 import { db } from "./db";
 import { newId } from "./helpers";
 
 export type SeededPerson = { id: string; name: string; phone: string | null };
 type AuthUser = { id: string; email: string; name: string | null };
-
-function getStaffEmails(): string[] {
-  const fromEnv = process.env.SEED_STAFF_EMAILS?.split(",").map((email) => email.trim()).filter(Boolean);
-  return fromEnv?.length ? fromEnv : DEFAULT_STAFF_EMAILS;
-}
 
 /** Staff must already have a Neon Auth account (sign up once in the app). */
 async function findAuthUsers(emails: string[]): Promise<AuthUser[]> {
@@ -20,8 +16,9 @@ async function findAuthUsers(emails: string[]): Promise<AuthUser[]> {
 }
 
 export async function seedPeople() {
-  const emails = getStaffEmails();
-  const authUsers = await findAuthUsers(emails);
+  const emails = getSeedStaffEmails();
+  if (!emails.length) console.warn("No staff emails: set ADMIN_EMAIL or SEED_STAFF_EMAILS in .env.local.");
+  const authUsers = emails.length ? await findAuthUsers(emails) : [];
   const missing = emails.filter((email) => !authUsers.some((user) => user.email === email));
   if (missing.length) console.warn(`No Neon Auth account for: ${missing.join(", ")} (skipped)`);
 

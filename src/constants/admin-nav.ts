@@ -4,7 +4,6 @@ import {
   Images,
   LayoutDashboard,
   Layers,
-  Palette,
   ReceiptText,
   Settings,
   UserRound,
@@ -31,7 +30,6 @@ const ADMIN_NAV: AdminNavSection[] = [
     items: [
       { label: "Products", href: ROUTES.admin.products, icon: Boxes },
       { label: "Categories", href: ROUTES.admin.categories, icon: FolderTree, isAdminOnly: true },
-      { label: "Colours", href: ROUTES.admin.colours, icon: Palette, isAdminOnly: true },
       { label: "Collections", href: ROUTES.admin.collections, icon: Layers, isAdminOnly: true },
     ],
   },

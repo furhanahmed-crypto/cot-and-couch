@@ -1,10 +1,15 @@
 import { Suspense } from "react";
-import { Search } from "lucide-react";
-import { ProductCard } from "@/components/shop/product-card";
+import type { Metadata } from "next";
+import { Search, SearchX } from "lucide-react";
+import { ProductCard, PRODUCT_GRID_CLASS } from "@/components/shop/product-card";
+import { ShopEmptyState } from "@/components/shop/shop-empty-state";
+import { SHOP_PAGE_CLASS, ShopPageHeader } from "@/components/shop/shop-page-header";
 import { ProductGridSkeleton } from "@/components/shop/shop-skeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { searchProductCards } from "@/services/catalogue/product-card-queries";
+
+export const metadata: Metadata = { title: "Search" };
 
 type SearchParams = Promise<{ q?: string | string[] }>;
 
@@ -17,24 +22,24 @@ async function SearchForm({ searchParams }: { searchParams: SearchParams }) {
   const query = await readQuery(searchParams);
   return (
     <form action="" className="relative mb-8 flex max-w-xl gap-2" role="search">
-      <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input name="q" defaultValue={query} placeholder="Try Wake Fit, Prime Range, Teak Sofa…" className="pl-9" aria-label="Search products" autoFocus />
-      <Button type="submit">Search</Button>
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+      <Input name="q" type="search" defaultValue={query} maxLength={80} placeholder="Try Sleepwell, Prime Range, Teak Sofa…" className="h-10 pl-9" aria-label="Search products" autoFocus />
+      <Button type="submit" size="lg">Search</Button>
     </form>
   );
 }
 
 async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   const query = await readQuery(searchParams);
-  if (!query) return <p className="text-sm text-muted-foreground">Type a product or brand name and press Search.</p>;
+  if (!query) return <p className="text-sm text-muted-foreground">Search by product, range or brand name.</p>;
   const cards = await searchProductCards(query);
   if (!cards.length) {
-    return <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">No products match “{query}”.</div>;
+    return <ShopEmptyState icon={SearchX} title={`Nothing matches “${query}”`} description="Check the spelling or try a shorter name, like a brand or range." />;
   }
   return (
     <>
-      <p className="mb-4 text-sm text-muted-foreground">{cards.length} results</p>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <p className="mb-4 text-sm text-muted-foreground">{cards.length} {cards.length === 1 ? "result" : "results"}</p>
+      <div className={PRODUCT_GRID_CLASS}>
         {cards.map((card) => (
           <ProductCard key={card.id} card={card} />
         ))}
@@ -46,9 +51,8 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
 /** The query lives in the URL (?q=), so results can be shared and the back button works. */
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
-      <h1 className="mb-2 font-heading text-3xl">Search</h1>
-      <p className="mb-6 text-sm text-muted-foreground">Find mattresses, beds and sofas across the catalogue.</p>
+    <div className={SHOP_PAGE_CLASS}>
+      <ShopPageHeader title="Search" description="Find beds, sofas and mattresses across the catalogue." />
       <Suspense fallback={null}>
         <SearchForm searchParams={searchParams} />
       </Suspense>

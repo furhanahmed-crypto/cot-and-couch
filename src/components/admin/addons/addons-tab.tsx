@@ -4,7 +4,7 @@ import { useState } from "react";
 import { PackagePlus } from "lucide-react";
 import { deleteAddonAction } from "@/app/admin/categories/addon-actions";
 import { AddButton } from "@/components/admin/common/add-button";
-import { DataTable, type DataTableColumn } from "@/components/admin/common/data-table";
+import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
 import { RowActions } from "@/components/admin/common/row-actions";
 import { StatusBadge } from "@/components/admin/common/status-badge";
@@ -54,7 +54,7 @@ type AddonsTabProps = { addons: AddonAdminRow[]; qualities: QualityAdminRow[]; s
 
 /** Add-on list plus the price grid. Used for category add-ons (cots) and product add-ons (sofas). */
 export function AddonsTab({ addons, qualities, scope }: AddonsTabProps) {
-  const columns: DataTableColumn<AddonAdminRow>[] = [
+  const columns: DirectoryColumn<AddonAdminRow>[] = [
     { key: "name", header: "Add-on", cell: (addon) => <span className="font-medium">{addon.name}</span> },
     { key: "kind", header: "Shown as", cell: (addon) => (addon.kind === "recliner" ? "Recliner" : "Additional option") },
     { key: "size", header: "Size", cell: (addon) => addon.sizeLabel ?? "All sizes" },
@@ -64,7 +64,6 @@ export function AddonsTab({ addons, qualities, scope }: AddonsTabProps) {
       header: "Status",
       cell: (addon) => <StatusBadge label={addon.isActive ? "Active" : "Inactive"} tone={addon.isActive ? "strong" : "neutral"} />,
     },
-    { key: "actions", header: "", align: "right", cell: (addon) => <AddonRowActions addon={addon} scope={scope} /> },
   ];
 
   return (
@@ -72,7 +71,8 @@ export function AddonsTab({ addons, qualities, scope }: AddonsTabProps) {
       <div className="flex justify-end">
         <AddButton label="Add add-on" variant="outline" renderDialog={(open, onOpenChange) => <AddonFormDialog open={open} onOpenChange={onOpenChange} scope={scope} />} />
       </div>
-      <DataTable
+      <DirectoryTable
+        actions={(addon) => <AddonRowActions addon={addon} scope={scope} />}
         columns={columns}
         rows={addons}
         getRowKey={(addon) => addon.id}

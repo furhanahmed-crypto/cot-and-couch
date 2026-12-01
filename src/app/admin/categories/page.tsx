@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { FolderTree } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
-import { DataTable, type DataTableColumn } from "@/components/admin/common/data-table";
+import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
+import { RowActions } from "@/components/admin/common/row-actions";
 import { StatusBadge } from "@/components/admin/common/status-badge";
+import { getVariantFields } from "@/constants/categories";
 import { ROUTES } from "@/constants/routes";
 import { requireAdminPage } from "@/services/auth/require-staff";
 import { listCategoriesForAdmin } from "@/services/categories/queries";
 import type { CategoryAdminRow } from "@/types/admin-catalogue";
 
-const COLUMNS: DataTableColumn<CategoryAdminRow>[] = [
+const COLUMNS: DirectoryColumn<CategoryAdminRow>[] = [
   {
     key: "name",
     header: "Category",
     cell: (category) => (
-      <Link href={ROUTES.admin.category(category.id)} className="font-medium hover:text-brass">
+      <Link href={ROUTES.admin.category(category.id)} className="font-medium hover:underline hover:underline-offset-4">
         {category.name}
       </Link>
     ),
@@ -25,17 +27,23 @@ const COLUMNS: DataTableColumn<CategoryAdminRow>[] = [
     header: "Status",
     cell: (category) => <StatusBadge label={category.isActive ? "Active" : "Inactive"} tone={category.isActive ? "strong" : "neutral"} />,
   },
-  {
-    key: "manage",
-    header: "",
-    align: "right",
-    cell: (category) => (
-      <Link href={ROUTES.admin.category(category.id)} className="text-sm text-muted-foreground hover:text-foreground">
-        Manage
-      </Link>
-    ),
-  },
 ];
+
+function CategoryActions(category: CategoryAdminRow) {
+  return (
+    <RowActions
+      label={category.name}
+      actions={[
+        { label: "Edit details", href: ROUTES.admin.category(category.id) },
+        { label: "Qualities", href: ROUTES.admin.category(category.id, "qualities") },
+        { label: "Brands", href: ROUTES.admin.category(category.id, "brands") },
+        { label: "Add-ons", href: ROUTES.admin.category(category.id, "addons") },
+        ...(getVariantFields(category.slug).colour ? [{ label: "Colours", href: ROUTES.admin.category(category.id, "colours") }] : []),
+        { label: "View products", href: `${ROUTES.admin.products}?category=${category.id}` },
+      ]}
+    />
+  );
+}
 
 export default async function CategoriesPage() {
   await requireAdminPage();
@@ -43,12 +51,14 @@ export default async function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Categories" description="Qualities, brands and add-ons of each category." />
-      <DataTable
+      <AdminPageHeader title="Categories" description="Qualities, brands, add-ons and colours of each category." />
+      <DirectoryTable
         columns={COLUMNS}
+        actions={CategoryActions}
+        label="Categories"
         rows={categories}
         getRowKey={(category) => category.id}
-        emptyState={<EmptyState icon={FolderTree} title="No categories" description="Run the database seed to create Mattresses, Cots and Sofas." />}
+        emptyState={<EmptyState icon={FolderTree} title="No categories" description="Categories are created with the database. Ask your developer to add them." />}
       />
     </div>
   );

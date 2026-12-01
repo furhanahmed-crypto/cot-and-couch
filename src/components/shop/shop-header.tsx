@@ -16,12 +16,12 @@ import type { CategoryItem } from "@/types/catalogue";
 
 const MAX_BADGE = 99;
 
-type IconLinkProps = { href: string; label: string; count?: number; children: ReactNode };
+type IconLinkProps = { href: string; label: string; count?: number; className?: string; children: ReactNode };
 
 /** Header icon button, with a count bubble when `count` > 0. */
-function IconLink({ href, label, count = 0, children }: IconLinkProps) {
+function IconLink({ href, label, count = 0, className, children }: IconLinkProps) {
   return (
-    <Link href={href} prefetch className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative")} aria-label={label}>
+    <Link href={href} prefetch className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative", className)} aria-label={label}>
       {children}
       {count > 0 ? (
         <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
@@ -53,7 +53,8 @@ export function ShopHeader({ categories }: { categories: CategoryItem[] }) {
           ))}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
-          <IconLink href={ROUTES.search} label="Search">
+          {/* Very small phones: search and the theme switch move into the menu (ShopMobileMenu). */}
+          <IconLink href={ROUTES.search} label="Search" className="max-[359px]:hidden">
             <Search className="size-4" />
           </IconLink>
           <IconLink href={ROUTES.shortlist} label="Shortlist" count={shortlistCount}>
@@ -62,7 +63,7 @@ export function ShopHeader({ categories }: { categories: CategoryItem[] }) {
           <IconLink href={ROUTES.cart} label={`Shopping cart with ${cartCount} items`} count={cartCount}>
             <ShoppingCart className="size-4" />
           </IconLink>
-          <ThemeToggle />
+          <ThemeToggle className="max-sm:hidden" />
           <ShopAccountMenu />
         </div>
       </div>

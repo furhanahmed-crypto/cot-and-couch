@@ -1,10 +1,13 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CategoryPlp } from "@/components/shop/category-plp";
 import { ReelsStrip } from "@/components/shop/reels-strip";
 import { CategoryPageSkeleton } from "@/components/shop/shop-skeletons";
 import { ReelsStripSkeleton } from "@/components/shop/shop-page-skeletons";
+import { BRAND } from "@/constants/brand";
 import { CATEGORY_SLUGS } from "@/constants/categories";
+import { ROUTES } from "@/constants/routes";
 import { getCategoryBySlug, getCategoryFacets } from "@/services/catalogue/category-queries";
 import { listProductCardsByCategory } from "@/services/catalogue/product-card-queries";
 import { listCollections } from "@/services/collections/queries";
@@ -12,6 +15,16 @@ import { listCollections } from "@/services/collections/queries";
 // Category slugs are fixed, so the build does not need the database.
 export function generateStaticParams() {
   return Object.values(CATEGORY_SLUGS).map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/catalogue/[slug]">): Promise<Metadata> {
+  const category = await getCategoryBySlug((await params).slug);
+  if (!category) return { title: "Category not found" };
+  return {
+    title: category.name,
+    description: `${category.name} from our ${BRAND.locality} showroom: every range, size and price in one place.`,
+    alternates: { canonical: ROUTES.category(category.slug) },
+  };
 }
 
 async function CategoryContent({ params }: { params: Promise<{ slug: string }> }) {

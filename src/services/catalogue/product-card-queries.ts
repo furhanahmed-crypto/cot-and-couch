@@ -21,7 +21,7 @@ const SEARCH_LIMIT = 40;
 function selectPublishedProducts(where?: SQL) {
   return db
     .select({
-      id: products.id, slug: products.slug, name: products.name, isFeatured: products.isFeatured,
+      id: products.id, slug: products.slug, name: products.name, description: products.description, isFeatured: products.isFeatured,
       sortOrder: products.sortOrder, createdAt: products.createdAt, brandId: products.brandId,
       brandName: brands.name, categorySlug: categories.slug,
     })

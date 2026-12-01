@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import Link from "next/link";
+import { Menu, Search } from "lucide-react";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { ShopNavLink } from "@/components/shop/shop-nav-link";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -18,7 +20,7 @@ export function ShopMobileMenu({ categories }: { categories: CategoryItem[] }) {
       <SheetTrigger className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "shrink-0 lg:hidden")} aria-label="Open menu">
         <Menu className="size-5" />
       </SheetTrigger>
-      <SheetContent side="left" className="w-[min(100%,20rem)] p-0">
+      <SheetContent side="left" className="flex w-[min(100%,20rem)] flex-col p-0">
         <SheetHeader className="border-b border-border px-4 py-4 text-left">
           <SheetTitle className="font-heading">Browse</SheetTitle>
         </SheetHeader>
@@ -33,7 +35,14 @@ export function ShopMobileMenu({ categories }: { categories: CategoryItem[] }) {
               {category.name}
             </ShopNavLink>
           ))}
+          <Link href={ROUTES.search} onClick={() => setOpen(false)} className="mt-2 flex items-center gap-2 rounded-lg border-t border-border px-3 pt-4 pb-2.5 text-sm hover:bg-muted">
+            <Search className="size-4" aria-hidden /> Search the catalogue
+          </Link>
         </nav>
+        <div className="mt-auto flex items-center justify-between border-t border-border px-6 py-3 text-sm text-muted-foreground">
+          Appearance
+          <ThemeToggle />
+        </div>
       </SheetContent>
     </Sheet>
   );

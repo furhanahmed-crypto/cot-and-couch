@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BRAND, LOGOS } from "@/constants/brand";
+import { BRAND } from "@/constants/brand";
 import { cn } from "@/lib/utils";
+
+const { logos: LOGOS } = BRAND;
 
 type BrandMarkProps = {
   href?: string;
@@ -33,8 +35,8 @@ export function BrandMark({
         <Image
           src={LOGOS.white}
           alt={BRAND.name}
-          width={2086}
-          height={754}
+          width={LOGOS.width}
+          height={LOGOS.height}
           priority
           unoptimized
           className={imgClass}
@@ -45,8 +47,8 @@ export function BrandMark({
             <Image
               src={LOGOS.light}
               alt={BRAND.name}
-              width={2086}
-              height={754}
+              width={LOGOS.width}
+              height={LOGOS.height}
               priority
               unoptimized
               className={cn(imgClass, tone === "auto" && "dark:hidden")}
@@ -56,8 +58,8 @@ export function BrandMark({
             <Image
               src={LOGOS.dark}
               alt={BRAND.name}
-              width={2086}
-              height={754}
+              width={LOGOS.width}
+              height={LOGOS.height}
               priority
               unoptimized
               className={cn(imgClass, tone === "auto" && "hidden dark:block")}

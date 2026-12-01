@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Ruler } from "lucide-react";
 import { AddButton } from "@/components/admin/common/add-button";
-import { DataTable, type DataTableColumn } from "@/components/admin/common/data-table";
+import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
 import { OptionSelect } from "@/components/admin/common/option-select";
 import type { VariantFields } from "@/constants/categories";
@@ -22,9 +22,9 @@ export type VariantEditorContext = {
   canDelete: boolean;
 };
 
-function buildColumns(context: VariantEditorContext): DataTableColumn<VariantAdminRow>[] {
+function buildColumns(context: VariantEditorContext): DirectoryColumn<VariantAdminRow>[] {
   const nameOf = (items: OptionItem[], id: string | null) => items.find((item) => item.id === id)?.name ?? "—";
-  const columns: (DataTableColumn<VariantAdminRow> | null)[] = [
+  const columns: (DirectoryColumn<VariantAdminRow> | null)[] = [
     {
       key: "size",
       header: "Size",
@@ -43,9 +43,8 @@ function buildColumns(context: VariantEditorContext): DataTableColumn<VariantAdm
     { key: "mrp", header: "MRP", align: "right", cell: (variant) => (variant.mrp ? formatPrice(variant.mrp) : "—") },
     { key: "price", header: "Price", align: "right", cell: (variant) => <span className="font-medium">{formatPrice(variant.price)}</span> },
     { key: "active", header: "Active", cell: (variant) => <VariantActiveSwitch variant={variant} /> },
-    { key: "actions", header: "", align: "right", cell: (variant) => <VariantRowActions variant={variant} context={context} /> },
   ];
-  return columns.filter((column): column is DataTableColumn<VariantAdminRow> => column !== null);
+  return columns.filter((column): column is DirectoryColumn<VariantAdminRow> => column !== null);
 }
 
 /** All variants with their prices. Filter by quality or size to find rows in long lists (cots). */
@@ -74,7 +73,8 @@ export function VariantsTab({ variants, context }: { variants: VariantAdminRow[]
           <AddButton label="Add variant" renderDialog={(open, onOpenChange) => <VariantFormDialog open={open} onOpenChange={onOpenChange} context={context} />} />
         </div>
       </div>
-      <DataTable
+      <DirectoryTable
+        actions={(variant) => <VariantRowActions variant={variant} context={context} />}
         columns={buildColumns(context)}
         rows={shown}
         getRowKey={(variant) => variant.id}

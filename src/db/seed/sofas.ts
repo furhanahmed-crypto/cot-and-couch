@@ -1,5 +1,6 @@
 import * as schema from "@/db/schema";
 import { SOFA_PRODUCTS, type SofaProductSeed } from "./data/sofas";
+import { SOFA_DESCRIPTIONS } from "./data/descriptions";
 import { db } from "./db";
 import { lowestPriceOf, newId, rankByLowestPrice, toMoney, toSkuPart } from "./helpers";
 import type { SeededAddon, SeededCategory, SeededVariant } from "./types";
@@ -49,7 +50,7 @@ export async function seedSofas(categoryId: string): Promise<SeededCategory> {
     ),
     db.insert(schema.products).values(
       ranges.map((range, index) => ({
-        id: range.productId, categoryId, name: range.name, slug: range.slug,
+        id: range.productId, categoryId, name: range.name, slug: range.slug, description: SOFA_DESCRIPTIONS[range.slug] ?? null,
         status: "published" as const, sortOrder: sortOrders[index],
         isFeatured: sortOrders[index] === 1, // demo: the cheapest product of each category is featured
       })),

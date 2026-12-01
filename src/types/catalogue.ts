@@ -40,6 +40,7 @@ export type ProductCardItem = {
   id: string;
   slug: string;
   name: string;
+  description: string | null;
   categorySlug: string;
   brandId: string | null;
   brandName: string | null;

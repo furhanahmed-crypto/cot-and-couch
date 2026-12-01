@@ -24,7 +24,8 @@ async function findPublishedProduct(slug: string) {
     .from(products)
     .innerJoin(categories, eq(categories.id, products.categoryId))
     .leftJoin(brands, eq(brands.id, products.brandId))
-    .where(and(eq(products.slug, slug), eq(products.status, "published")))
+    // Same rule as the cards: a hidden category hides its products too.
+    .where(and(eq(products.slug, slug), eq(products.status, "published"), eq(categories.isActive, true)))
     .limit(1);
   return row ?? null;
 }

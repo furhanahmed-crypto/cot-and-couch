@@ -19,7 +19,7 @@ This page describes the code as it is. How it got here (the 2026 refactor, Phase
 ```
 src/
   app/          (shop) pages + actions.ts, (auth) login/register, admin/<screen>/ page.tsx + actions.ts
-                (dashboard, products, categories, colours, collections, orders, leads, media, settings, team)
+                (dashboard, products, categories (+ colours tab), collections, orders, leads, media, settings, team)
   components/   ui/ (shadcn), shop/, admin/ (shell, common/, one folder per screen), shared/
   services/     one folder per area: queries.ts / mutations.ts for the shop, admin-queries.ts / admin-mutations.ts
                 for the admin (catalogue, cart, shortlist, orders, leads, products, categories, addons, colours,
@@ -79,7 +79,11 @@ docs/           see docs/README.md
 ## Environment variables
 
 `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `NEON_AUTH_JWKS_URL`, `NEON_BRANCH`, `NEXT_PUBLIC_DEV_MODE`.
-Optional: `SEED_STAFF_EMAILS` (comma-separated Neon Auth emails that `db:seed` makes admin; default `test@cotandcouch.com`).
+Optional: `NEXT_PUBLIC_SITE_URL` (canonical and share-image URLs), `ADMIN_EMAIL` / `ADMIN_PASSWORD` (temporary admin login: server-only, development builds only, adds "Sign in as admin" to `/login`), `SEED_STAFF_EMAILS` (comma-separated Neon Auth emails that `db:seed` makes admin; defaults to `ADMIN_EMAIL`). See `.env.example`.
+
+## Brand
+
+`brand.config.ts` (root, imported as `@brand`) is the single source for name, tagline, SEO, logos, icons and colours. Store contact details stay in the database (Admin → Store). Icons and the share image live in `public/images/brand/`.
 
 ## Commands
 

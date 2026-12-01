@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createColourAction, updateColourAction } from "@/app/admin/colours/actions";
+import { createColourAction, updateColourAction } from "@/app/admin/categories/colour-actions";
 import { ActiveSwitchField } from "@/components/admin/common/active-switch-field";
 import { FormDialog } from "@/components/admin/common/form-dialog";
 import { FormField } from "@/components/admin/common/form-field";

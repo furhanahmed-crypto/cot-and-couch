@@ -49,7 +49,7 @@ export function LeadSheet({ lead, staff, canDelete }: LeadSheetProps) {
         </SheetHeader>
         <div className="space-y-6 px-4 pb-6">
           <dl className="grid grid-cols-2 gap-3">
-            <Detail label="Phone">{lead.phone ? <a href={`tel:${lead.phone}`} className="hover:text-brass">{formatPhone(lead.phone)}</a> : "—"}</Detail>
+            <Detail label="Phone">{lead.phone ? <a href={`tel:${lead.phone}`} className="hover:underline hover:underline-offset-4">{formatPhone(lead.phone)}</a> : "—"}</Detail>
             <Detail label="Intent"><StatusBadge label={LEAD_INTENT_LABELS[lead.intent]} tone={LEAD_INTENT_TONES[lead.intent]} /></Detail>
             <Detail label="Email">{lead.email ?? "—"}</Detail>
             <Detail label="Area">{lead.area ?? "—"}</Detail>

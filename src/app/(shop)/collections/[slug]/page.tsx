@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ProductCard } from "@/components/shop/product-card";
+import { ProductCard, PRODUCT_GRID_CLASS } from "@/components/shop/product-card";
 import { ReelsStrip } from "@/components/shop/reels-strip";
+import { SHOP_PAGE_CLASS } from "@/components/shop/shop-page-header";
 import { CollectionPageSkeleton, ReelsStripSkeleton } from "@/components/shop/shop-page-skeletons";
 import { listProductCardsByCollection } from "@/services/catalogue/product-card-queries";
 import { getCollectionBySlug, listCollections } from "@/services/collections/queries";
@@ -27,12 +28,11 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
   const cards = await listProductCardsByCollection(collection.id);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
+    <div className={SHOP_PAGE_CLASS}>
       <div className="mb-8 max-w-2xl space-y-2">
-        <p className="text-xs uppercase tracking-[0.2em] text-brass">Collection</p>
-        <h1 className="font-heading text-3xl md:text-4xl">{collection.name}</h1>
+        <h1 className="font-heading text-3xl tracking-tight md:text-4xl">{collection.name}</h1>
         {collection.description ? <p className="text-muted-foreground">{collection.description}</p> : null}
-        <p className="text-sm text-muted-foreground">{cards.length} products</p>
+        <p className="text-sm text-muted-foreground">{cards.length} {cards.length === 1 ? "product" : "products"}</p>
       </div>
 
       {cards.length === 0 ? (
@@ -40,7 +40,7 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
           No products in this collection yet.
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className={PRODUCT_GRID_CLASS}>
           {cards.map((card) => (
             <ProductCard key={card.id} card={card} />
           ))}

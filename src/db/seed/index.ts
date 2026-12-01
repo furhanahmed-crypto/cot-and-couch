@@ -45,7 +45,7 @@ async function seed() {
   const sofaHighBack = findVariant(sofas.variants, "SOFA-LUXURY-HIGH-BACK-3-1-1-3-2");
   const mattressQueen = findVariant(mattresses.variants, "MAT-WAKE-FIT-ORTHO-SUPPORT-QUEEN-6IN");
 
-  await seedDemoContent([cots.productIds.slice(0, 2), [sofas.productIds[1], mattresses.productIds[0]]]);
+  await seedDemoContent();
   await seedDemoCustomers({
     customers,
     staffId,

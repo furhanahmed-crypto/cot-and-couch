@@ -8,12 +8,11 @@ import { NO_CUSTOM_SIZE, PdpCustomSize, type CustomSize } from "@/components/sho
 import { PdpGallery } from "@/components/shop/pdp-gallery";
 import { PdpNotes } from "@/components/shop/pdp-notes";
 import { PdpOptions } from "@/components/shop/pdp-options";
+import { PdpPrice } from "@/components/shop/pdp-price";
 import { ShortlistButton } from "@/components/shop/shortlist-button";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getCategoryNotes, getSizeAxisLabel } from "@/constants/categories";
 import { useActionToast } from "@/hooks/use-action-toast";
-import { discountPercent, formatPrice } from "@/lib/format";
 import { getAddonUnitPrice, getUnitTotal, listOfferedAddons } from "@/lib/pricing";
 import { pickVariant, toChoice, type VariantAxis } from "@/lib/variant-picker";
 import { useShopStore } from "@/stores/shop-store";
@@ -36,7 +35,7 @@ export function PdpMain({ product, initialQualityId }: PdpMainProps) {
   const { run, isPending } = useActionToast();
 
   const variant = variants.find((item) => item.id === variantId) ?? variants[0];
-  if (!variant) return <p className="text-muted-foreground">This product has no options on sale right now.</p>;
+  if (!variant) return <p className="text-muted-foreground">This product isn&apos;t available to order right now. Ask the showroom for details.</p>;
 
   const offeredAddons = listOfferedAddons(product.addons, variant);
   // A chosen add-on that the new size or quality does not offer is simply dropped.
@@ -69,42 +68,32 @@ export function PdpMain({ product, initialQualityId }: PdpMainProps) {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
       <div className="lg:sticky lg:top-24">
         <PdpGallery images={product.images.map((image) => image.url)} alt={product.name} />
       </div>
-      <div className="space-y-5">
+      <div className="space-y-6">
         <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            {product.brandName ? <p className="text-sm text-muted-foreground">{product.brandName}</p> : null}
-            <h1 className="font-heading text-2xl leading-tight md:text-3xl">{product.name}</h1>
+          <div className="min-w-0 space-y-2">
+            {product.brandName ? <p className="text-xs uppercase tracking-wide text-muted-foreground">{product.brandName}</p> : null}
+            <h1 className="font-heading text-3xl leading-tight tracking-tight text-balance break-words md:text-4xl">{product.name}</h1>
+            {product.description ? <p className="text-pretty text-muted-foreground">{product.description}</p> : null}
           </div>
           <ShortlistButton productId={product.id} className="size-10 shrink-0" />
         </div>
 
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-baseline gap-2">
-            <span className="text-2xl font-semibold text-brass">{formatPrice(variant.price + addonTotal)}</span>
-            {variant.mrp && variant.mrp > variant.price ? (
-              <>
-                <span className="text-lg text-muted-foreground line-through">{formatPrice(variant.mrp + addonTotal)}</span>
-                <Badge className="bg-brass/15 text-ink hover:bg-brass/15">{discountPercent(variant.mrp, variant.price)}% off</Badge>
-              </>
-            ) : null}
-          </div>
-          {addonTotal > 0 ? <p className="text-xs text-muted-foreground">Includes {formatPrice(addonTotal)} in add-ons</p> : null}
-        </div>
+        <PdpPrice price={variant.price} mrp={variant.mrp} addonTotal={addonTotal} />
 
-        <div className="space-y-5 rounded-xl bg-card p-4 ring-1 ring-border/60">
+        <div className="space-y-6 border-y border-border/70 py-6">
           <PdpOptions variants={variants} selected={variant} qualities={product.qualities} colours={product.colours} onSelect={selectOption} sizeTitle={getSizeAxisLabel(product.categorySlug)} />
           <PdpAddons addons={offeredAddons} variant={variant} selectedIds={chosenAddonIds} onToggle={toggleAddon} />
           {canCustomSize ? <PdpCustomSize value={customSize} onChange={setCustomSize} /> : null}
-          <p className="text-xs text-muted-foreground">SKU {variant.sku}</p>
-          <Button type="button" size="lg" className="w-full" disabled={isPending} onClick={addToCart}>
-            <ShoppingCart className="size-4" />
-            {isPending ? "Adding…" : "Add to cart"}
-          </Button>
         </div>
+
+        <Button type="button" size="lg" className="h-12 w-full text-base" disabled={isPending} onClick={addToCart}>
+          <ShoppingCart className="size-4" />
+          {isPending ? "Adding…" : "Add to cart"}
+        </Button>
         <PdpNotes notes={getCategoryNotes(product.categorySlug)} />
       </div>
     </div>

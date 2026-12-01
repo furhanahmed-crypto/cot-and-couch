@@ -1,28 +1,18 @@
+import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
-export default function AuthLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+/** Two halves on large screens (brand panel + form); the form alone on phones and tablets. */
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative min-h-svh overflow-hidden bg-stone">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          background:
-            "radial-gradient(ellipse at 20% 0%, #3e272328, transparent 50%), radial-gradient(ellipse at 90% 20%, #6b534422, transparent 45%)",
-        }}
-      />
-      <div className="relative mx-auto flex min-h-svh max-w-lg flex-col px-4 py-6">
-        <div className="mb-8 flex items-center justify-between">
-          <BrandMark href="/login" className="[&_img]:h-9 md:[&_img]:h-11" />
+    <div className="grid min-h-svh bg-background lg:grid-cols-[1.1fr_1fr]">
+      <AuthBrandPanel />
+      <div className="flex min-w-0 flex-col px-4 py-5 sm:px-8">
+        <div className="flex items-center justify-between lg:justify-end">
+          <BrandMark className="lg:hidden" compact />
           <ThemeToggle />
         </div>
-        <div className="flex flex-1 flex-col justify-center pb-10">
-          {children}
-        </div>
+        <main className="flex flex-1 items-center justify-center py-10">{children}</main>
       </div>
     </div>
   );

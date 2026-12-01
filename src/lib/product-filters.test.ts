@@ -5,7 +5,7 @@ import type { ProductCardItem } from "@/types/catalogue";
 
 function card(id: string, sortOrder: number, variants: ProductCardItem["variants"], specs = {}): ProductCardItem {
   return {
-    id, slug: id, name: `Cot ${id}`, categorySlug: "cots", brandId: null, brandName: null, imageUrl: null,
+    id, slug: id, name: `Cot ${id}`, description: null, categorySlug: "cots", brandId: null, brandName: null, imageUrl: null,
     isFeatured: false, sortOrder, createdAt: "2026-11-01", specs, collectionIds: [], colours: [], variants,
   };
 }

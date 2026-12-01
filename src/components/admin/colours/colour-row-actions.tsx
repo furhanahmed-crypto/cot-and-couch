@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { deleteColourAction, updateColourAction } from "@/app/admin/colours/actions";
+import { deleteColourAction, updateColourAction } from "@/app/admin/categories/colour-actions";
 import { RowActions } from "@/components/admin/common/row-actions";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 import { useActionToast } from "@/hooks/use-action-toast";

@@ -43,7 +43,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
               <div>
                 <dt className="text-xs text-muted-foreground">Phone</dt>
                 <dd>
-                  <a href={`tel:${order.customerPhone}`} className="hover:text-brass">{formatPhone(order.customerPhone)}</a>
+                  <a href={`tel:${order.customerPhone}`} className="hover:underline hover:underline-offset-4">{formatPhone(order.customerPhone)}</a>
                 </dd>
               </div>
               <div className="sm:col-span-2">

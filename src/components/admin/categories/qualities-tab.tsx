@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Award } from "lucide-react";
 import { deleteQualityAction } from "@/app/admin/categories/actions";
 import { AddButton } from "@/components/admin/common/add-button";
-import { DataTable, type DataTableColumn } from "@/components/admin/common/data-table";
+import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
 import { RowActions } from "@/components/admin/common/row-actions";
 import { StatusBadge } from "@/components/admin/common/status-badge";
@@ -49,7 +49,7 @@ function QualityRowActions({ quality }: { quality: QualityAdminRow }) {
   );
 }
 
-const COLUMNS: DataTableColumn<QualityAdminRow>[] = [
+const COLUMNS: DirectoryColumn<QualityAdminRow>[] = [
   {
     key: "name",
     header: "Quality",
@@ -67,7 +67,6 @@ const COLUMNS: DataTableColumn<QualityAdminRow>[] = [
     header: "Status",
     cell: (quality) => <StatusBadge label={quality.isActive ? "Active" : "Inactive"} tone={quality.isActive ? "strong" : "neutral"} />,
   },
-  { key: "actions", header: "", align: "right", cell: (quality) => <QualityRowActions quality={quality} /> },
 ];
 
 export function QualitiesTab({ categoryId, qualities }: { categoryId: string; qualities: QualityAdminRow[] }) {
@@ -80,7 +79,8 @@ export function QualitiesTab({ categoryId, qualities }: { categoryId: string; qu
           renderDialog={(open, onOpenChange) => <QualityFormDialog open={open} onOpenChange={onOpenChange} categoryId={categoryId} />}
         />
       </div>
-      <DataTable
+      <DirectoryTable
+        actions={(quality) => <QualityRowActions quality={quality} />}
         columns={COLUMNS}
         rows={qualities}
         getRowKey={(quality) => quality.id}

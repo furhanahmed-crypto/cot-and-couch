@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Boxes, ImageOff, Plus } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
-import { DataTable, type DataTableColumn } from "@/components/admin/common/data-table";
+import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
 import { StatusBadge } from "@/components/admin/common/status-badge";
 import { TablePagination } from "@/components/admin/common/table-pagination";
@@ -24,12 +24,11 @@ function formatPriceRange(row: ProductAdminRow): string {
   return `${formatPrice(row.minPrice)} – ${formatPrice(row.maxPrice)}`;
 }
 
-function buildColumns(canDelete: boolean): DataTableColumn<ProductAdminRow>[] {
+function buildColumns(): DirectoryColumn<ProductAdminRow>[] {
   return [
     {
       key: "image",
       header: "",
-      className: "w-14",
       cell: (row) => (
         <span className="relative block size-10 overflow-hidden rounded-md bg-muted">
           {row.imageUrl ? <Image src={row.imageUrl} alt="" fill className="object-cover" sizes="40px" /> : <ImageOff className="m-3 size-4 text-muted-foreground/50" />}
@@ -40,23 +39,23 @@ function buildColumns(canDelete: boolean): DataTableColumn<ProductAdminRow>[] {
       key: "name",
       header: "Product",
       cell: (row) => (
-        <Link href={ROUTES.admin.product(row.id)} className="font-medium hover:text-brass">
+        <Link href={ROUTES.admin.product(row.id)} className="font-medium hover:underline hover:underline-offset-4">
           {row.name}
           <span className="block text-xs font-normal text-muted-foreground">{[row.categoryName, row.brandName].filter(Boolean).join(" · ")}</span>
         </Link>
       ),
     },
     { key: "status", header: "Status", cell: (row) => <StatusBadge label={PRODUCT_STATUS_LABELS[row.status]} tone={PRODUCT_STATUS_TONES[row.status]} /> },
-    { key: "variants", header: "Variants", align: "right", cell: (row) => row.variantCount },
+    { key: "variants", header: "Variants", align: "right", hideBelow: "md", cell: (row) => row.variantCount },
     { key: "price", header: "Price", align: "right", cell: formatPriceRange },
-    { key: "updated", header: "Updated", cell: (row) => <span className="text-xs text-muted-foreground">{formatDate(row.updatedAt)}</span> },
-    {
-      key: "actions",
-      header: "",
-      align: "right",
-      cell: (row) => <ProductRowActions productId={row.id} name={row.name} slug={row.slug} status={row.status} isAdmin={canDelete} />,
-    },
+    { key: "updated", header: "Updated", align: "right", hideBelow: "lg", cell: (row) => <span className="text-xs text-muted-foreground">{formatDate(row.updatedAt)}</span> },
   ];
+}
+
+function renderActions(canDelete: boolean) {
+  return function ProductActions(row: ProductAdminRow) {
+    return <ProductRowActions productId={row.id} name={row.name} slug={row.slug} status={row.status} isAdmin={canDelete} />;
+  };
 }
 
 export default async function ProductsPage({ searchParams }: PageProps<"/admin/products">) {
@@ -80,8 +79,10 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
         }
       />
       <ProductsToolbar options={options} />
-      <DataTable
-        columns={buildColumns(isAdmin(profile))}
+      <DirectoryTable
+        columns={buildColumns()}
+        actions={renderActions(isAdmin(profile))}
+        label="Products"
         rows={result.items}
         getRowKey={(row) => row.id}
         emptyState={

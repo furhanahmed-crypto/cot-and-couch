@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getProductCardsByIdsAction } from "@/app/(shop)/actions";
-import { ProductCard } from "@/components/shop/product-card";
+import { ProductCard, PRODUCT_GRID_CLASS } from "@/components/shop/product-card";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import type { ProductCardItem } from "@/types/catalogue";
 
@@ -30,7 +30,7 @@ export function HomeRecentSections() {
   return (
     <section>
       <h2 className="mb-4 font-heading text-2xl">Recently viewed</h2>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className={PRODUCT_GRID_CLASS}>
         {cards.map((card) => (
           <ProductCard key={card.id} card={card} />
         ))}

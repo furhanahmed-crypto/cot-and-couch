@@ -5,7 +5,7 @@ import { ROUTES } from "@/constants/routes";
 import { getStaffProfile, isAdmin } from "@/services/auth/require-staff";
 
 export const metadata: Metadata = {
-  title: "Team console",
+  title: { default: "Admin", template: "%s · Admin" },
 };
 
 /** Staff console is request-time (auth + live DB); skip instant-nav validation. */

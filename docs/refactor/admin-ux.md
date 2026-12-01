@@ -33,7 +33,7 @@ Built once in Phase 4, used by every screen. URL changes go through `hooks/use-u
 | Component | Built on | Job |
 |---|---|---|
 | `AdminPageHeader` | — | Title, description, primary action slot |
-| `DataTable` | shadcn `Table` | Takes `columns` (`key`, `header`, `cell`, `align`) and `rows`; renders empty state when no rows. No sorting logic inside: sort comes from the URL |
+| `DirectoryTable` | plain `<table>` | Every admin list. Takes `columns` (`key`, `header`, `cell`, `align`, `isPrimary`, `hideBelow`), `rows`, optional `actions` (the ⋯ menu per row). The primary column takes the spare width, the rest fit their content. Renders the empty state when no rows. No sorting logic inside: sort comes from the URL |
 | `TableToolbar` | — | Row with search + filters + "Clear filters" |
 | `SearchInput` | shadcn `Input` | Debounced (300 ms), writes `?q=` to the URL |
 | `FilterSelect` | shadcn `Select` | One filter, writes `?<name>=` to the URL; "All" option clears it |
@@ -113,7 +113,9 @@ Fixes today's issue: layout changes per category, range-tabbed variant grid, hid
 - Admin only. Sofa add-ons live on the product (Add-ons tab), and the team may edit those; who may change an add-on is checked from the database.
 - Fixes today's issue: brands, ranges, widths and templates mixed in one 936-line screen; brands editable from two places.
 
-### Colours `/admin/colours` and Collections `/admin/collections`
+### Colours (Category → Colours tab) and Collections `/admin/collections`
+
+Colours only apply to categories whose variants have a colour (today: Cots), so they are managed on that category's page, not in the sidebar.
 - Table + dialog form. Colour: name, hex picker, active. Collection: name, slug, description, featured, active, product count.
 
 ### Orders `/admin/orders`

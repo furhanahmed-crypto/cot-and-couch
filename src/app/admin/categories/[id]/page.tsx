@@ -7,9 +7,12 @@ import { CategoryDetailsForm } from "@/components/admin/categories/category-deta
 import { QualitiesTab } from "@/components/admin/categories/qualities-tab";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { UrlTabs } from "@/components/admin/common/url-tabs";
+import { ColoursTab } from "@/components/admin/colours/colours-tab";
+import { getVariantFields } from "@/constants/categories";
 import { ROUTES } from "@/constants/routes";
 import { requireAdminPage } from "@/services/auth/require-staff";
 import { getCategoryDetail } from "@/services/categories/queries";
+import { listColoursForAdmin } from "@/services/colours/queries";
 import { idSchema } from "@/validation/common";
 
 export default async function CategoryDetailPage({ params }: PageProps<"/admin/categories/[id]">) {
@@ -19,6 +22,9 @@ export default async function CategoryDetailPage({ params }: PageProps<"/admin/c
   const detail = await getCategoryDetail(id);
   if (!detail) notFound();
   const { category } = detail;
+  // Colours belong to the categories whose variants have one (today only Cots).
+  const usesColours = getVariantFields(category.slug).colour;
+  const colours = usesColours ? await listColoursForAdmin() : [];
 
   return (
     <div className="space-y-6">
@@ -42,6 +48,9 @@ export default async function CategoryDetailPage({ params }: PageProps<"/admin/c
               />
             ),
           },
+          ...(usesColours
+            ? [{ value: "colours", label: `Colours (${colours.length})`, content: <ColoursTab colours={colours} /> }]
+            : []),
         ]}
       />
     </div>

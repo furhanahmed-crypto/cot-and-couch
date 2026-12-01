@@ -83,15 +83,15 @@
   --chart-4: #8b7355;
   --chart-5: #5c4033;
   --radius: 0.5rem;
-  /* Admin console — espresso shell */
-  --sidebar: #3e2723;
-  --sidebar-foreground: #f6f1eb;
-  --sidebar-primary: #f6f1eb;
-  --sidebar-primary-foreground: #3e2723;
-  --sidebar-accent: #4a322e;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #5c4033;
-  --sidebar-ring: #f6f1eb;
+  /* Admin console: light rail (white fading to sand), espresso for the active item */
+  --sidebar: #fffdfa;
+  --sidebar-foreground: #3e2723;
+  --sidebar-primary: #3e2723;
+  --sidebar-primary-foreground: #f6f1eb;
+  --sidebar-accent: #f1e7dc;
+  --sidebar-accent-foreground: #3e2723;
+  --sidebar-border: #e8dccf;
+  --sidebar-ring: #3e2723;
 }
 
 /* Dark: near-black 950 surfaces; primary buttons stay brown */
@@ -168,9 +168,159 @@
   }
 }
 
+/*
+ * Product pages: keep the footer clear of the fixed Visit / Contact buttons.
+ * Next keeps visited pages mounted but hidden (display: none), so only a visible bar counts.
+ */
+body:has([data-cta-bar]:not([style*="display: none"] [data-cta-bar])) [data-shop-footer] {
+  padding-bottom: 5rem;
+
+  @media (width >= 64rem) {
+    padding-bottom: 8rem;
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@layer utilities {
+  .animate-spin-slow {
+    animation: spin-slow 24s linear infinite;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fade-up,
-  .fade-up-delay {
+  .fade-up-delay,
+  .animate-spin-slow {
     animation: none;
   }
+}
+
+/*
+ * Elevated controls (pattern from the Eatrrite admin): a two-layer background gives
+ * every button a soft curved face plus a slightly darker border, with an inner
+ * highlight and a low shadow. Colour comes from each btn-* utility.
+ */
+@utility btn-elevated {
+  border: 1px solid transparent;
+  background-origin: border-box;
+  /* beats the base `bg-clip-padding` from the Button cva */
+  background-clip: padding-box, border-box !important;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+  }
+
+  &:active {
+    transform: translateY(1px);
+    filter: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+@utility btn-primary {
+  color: var(--primary-foreground);
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--primary) 88%, white), color-mix(in srgb, var(--primary) 94%, black)),
+    linear-gradient(to bottom, color-mix(in srgb, var(--primary) 60%, white), color-mix(in srgb, var(--primary) 70%, black));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.16),
+    0 1px 2px color-mix(in srgb, var(--primary) 35%, transparent),
+    0 6px 14px color-mix(in srgb, var(--primary) 24%, transparent);
+
+  &:active {
+    box-shadow:
+      inset 0 2px 4px rgb(0 0 0 / 0.25),
+      0 1px 2px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+}
+
+@utility btn-secondary {
+  color: var(--secondary-foreground);
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--secondary) 55%, white), color-mix(in srgb, var(--secondary) 96%, black)),
+    linear-gradient(to bottom, color-mix(in srgb, var(--secondary) 70%, white), color-mix(in srgb, var(--secondary) 75%, black));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -1px 0 rgb(0 0 0 / 0.06),
+    0 1px 2px color-mix(in srgb, var(--foreground) 12%, transparent),
+    0 6px 14px color-mix(in srgb, var(--foreground) 8%, transparent);
+
+  &:active {
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.12);
+  }
+
+  :where(.dark) & {
+    background-image:
+      linear-gradient(to bottom, color-mix(in srgb, var(--secondary) 85%, white), var(--secondary)),
+      linear-gradient(to bottom, color-mix(in srgb, var(--secondary) 70%, white), color-mix(in srgb, var(--secondary) 80%, black));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
+  }
+}
+
+@utility btn-outline {
+  color: var(--foreground);
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--card) 70%, white), color-mix(in srgb, var(--card) 96%, black)),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 70%, white), color-mix(in srgb, var(--border) 70%, black 30%));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 1px 2px color-mix(in srgb, var(--foreground) 10%, transparent),
+    0 6px 14px color-mix(in srgb, var(--foreground) 6%, transparent);
+
+  &:active {
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.1);
+  }
+
+  :where(.dark) & {
+    background-image:
+      linear-gradient(to bottom, color-mix(in srgb, var(--card) 92%, white), var(--card)),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.06));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
+  }
+}
+
+@utility btn-destructive {
+  color: white;
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--destructive) 90%, white), color-mix(in srgb, var(--destructive) 94%, black)),
+    linear-gradient(to bottom, color-mix(in srgb, var(--destructive) 60%, white), color-mix(in srgb, var(--destructive) 70%, black));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    inset 0 -1px 0 rgb(0 0 0 / 0.14),
+    0 1px 2px color-mix(in srgb, var(--destructive) 35%, transparent),
+    0 6px 14px color-mix(in srgb, var(--destructive) 24%, transparent);
+
+  &:active {
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.25);
+  }
+}
+
+/* Floating menus (selects, dropdowns): faint top highlight and a soft border. */
+@utility surface-overlay {
+  background-origin: border-box;
+  background-clip: padding-box, border-box !important;
+  border: 1px solid transparent;
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--popover) 90%, white), var(--popover)),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 50%, white), color-mix(in srgb, var(--border) 70%, black));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 14px 28px color-mix(in srgb, var(--foreground) 12%, transparent);
 }

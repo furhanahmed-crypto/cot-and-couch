@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ReceiptText } from "lucide-react";
-import { DataTable, type DataTableColumn } from "@/components/admin/common/data-table";
+import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
 import { StatusBadge } from "@/components/admin/common/status-badge";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_TONES } from "@/constants/orders";
@@ -8,12 +8,12 @@ import { ROUTES } from "@/constants/routes";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { RecentOrder } from "@/types/dashboard";
 
-const COLUMNS: DataTableColumn<RecentOrder>[] = [
+const COLUMNS: DirectoryColumn<RecentOrder>[] = [
   {
     key: "order",
     header: "Order",
     cell: (order) => (
-      <Link href={ROUTES.admin.order(order.id)} className="font-medium hover:text-brass">
+      <Link href={ROUTES.admin.order(order.id)} className="font-medium hover:underline hover:underline-offset-4">
         {order.orderNumber}
         <span className="block text-xs font-normal text-muted-foreground">{order.customerName}</span>
       </Link>
@@ -35,14 +35,14 @@ const COLUMNS: DataTableColumn<RecentOrder>[] = [
 
 export function RecentOrdersPanel({ orders }: { orders: RecentOrder[] }) {
   return (
-    <section className="space-y-4">
+    <section className="min-w-0 space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Recent orders</h2>
         <Link href={ROUTES.admin.orders} className="text-sm text-muted-foreground hover:text-foreground">
           All orders
         </Link>
       </div>
-      <DataTable
+      <DirectoryTable
         columns={COLUMNS}
         rows={orders}
         getRowKey={(order) => order.id}

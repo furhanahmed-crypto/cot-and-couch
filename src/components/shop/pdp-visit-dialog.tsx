@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { StoreInfo } from "@/types/shop";
+import { PDP_CTA_BUTTON_CLASS } from "./pdp-cta-styles";
 
 type PdpVisitDialogProps = { productId: string; storeInfo: StoreInfo };
 
@@ -21,7 +22,7 @@ export function PdpVisitDialog({ productId, storeInfo }: PdpVisitDialogProps) {
   function submit() {
     run(
       () => recordCtaAction({ action: "visit", productId, note }),
-      { loading: "Sending visit request…", success: "Visit request sent. The showroom will contact you.", error: "Could not send your request" },
+      { loading: "Sending your request…", success: "Request sent. We'll call you to confirm a time.", error: "We couldn't send your request. Please try again." },
       () => {
         setNote("");
         setOpen(false);
@@ -33,37 +34,43 @@ export function PdpVisitDialog({ productId, storeInfo }: PdpVisitDialogProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button className="flex-1">
-            <Store className="size-4" /> Visit Store
+          <Button size="lg" className={PDP_CTA_BUTTON_CLASS}>
+            <Store className="size-4" /> Visit store
           </Button>
         }
       />
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Visit {storeInfo.name}</DialogTitle>
-          <DialogDescription>{storeInfo.address}</DialogDescription>
+          <DialogDescription>{storeInfo.address || "Ask us for directions to the showroom."}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3 text-sm">
-          <p className="flex gap-2 text-muted-foreground">
-            <Clock className="mt-0.5 size-4 shrink-0 text-brass" />
-            {storeInfo.timings}
-          </p>
+          {storeInfo.timings ? (
+            <p className="flex gap-2 text-muted-foreground">
+              <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {storeInfo.timings}
+            </p>
+          ) : null}
+          {storeInfo.mapUrl ? (
           <Button
             variant="outline"
             className="w-full"
             nativeButton={false}
             render={<a href={storeInfo.mapUrl} target="_blank" rel="noreferrer" onClick={() => void recordCtaAction({ action: "maps", productId })} />}
           >
-            <MapPin className="size-4" /> Open in Maps
+            <MapPin className="size-4" /> Get directions
           </Button>
+          ) : null}
           <div className="space-y-2">
-            <Label htmlFor="visit-slot">Preferred visit time (optional)</Label>
-            <Textarea id="visit-slot" value={note} onChange={(event) => setNote(event.target.value)} placeholder="e.g. Saturday 4–6 PM, coming with family" rows={3} />
+            <Label htmlFor="visit-slot">
+              When would you like to come? <span className="font-normal text-muted-foreground">(optional)</span>
+            </Label>
+            <Textarea id="visit-slot" value={note} onChange={(event) => setNote(event.target.value)} placeholder="e.g. Saturday 4–6 PM, coming with family" rows={3} maxLength={500} />
           </div>
         </div>
         <DialogFooter>
           <Button onClick={submit} disabled={isPending}>
-            Request visit slot
+            {isPending ? "Sending…" : "Request a visit"}
           </Button>
         </DialogFooter>
       </DialogContent>

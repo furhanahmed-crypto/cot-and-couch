@@ -1,6 +1,6 @@
 import { UserRound } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
-import { DataTable, type DataTableColumn } from "@/components/admin/common/data-table";
+import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
 import { StatusBadge } from "@/components/admin/common/status-badge";
 import { TablePagination } from "@/components/admin/common/table-pagination";
@@ -15,13 +15,13 @@ import { getLeadForAdmin, listLeadsForAdmin } from "@/services/leads/admin-queri
 import { listStaffOptions } from "@/services/users/staff-queries";
 import type { LeadAdminRow } from "@/types/admin-leads";
 
-const COLUMNS: DataTableColumn<LeadAdminRow>[] = [
+const COLUMNS: DirectoryColumn<LeadAdminRow>[] = [
   { key: "name", header: "Name", cell: (row) => <LeadOpenLink leadId={row.id} name={row.name} /> },
-  { key: "phone", header: "Phone", cell: (row) => <span className="whitespace-nowrap">{row.phone ? formatPhone(row.phone) : "—"}</span> },
-  { key: "area", header: "Area", cell: (row) => <span className="block max-w-40 truncate" title={row.area ?? undefined}>{row.area ?? "—"}</span> },
+  { key: "phone", header: "Phone", hideBelow: "md", cell: (row) => <span className="whitespace-nowrap">{row.phone ? formatPhone(row.phone) : "—"}</span> },
+  { key: "area", header: "Area", hideBelow: "lg", cell: (row) => <span className="block max-w-40 truncate" title={row.area ?? undefined}>{row.area ?? "—"}</span> },
   { key: "intent", header: "Intent", cell: (row) => <StatusBadge label={LEAD_INTENT_LABELS[row.intent]} tone={LEAD_INTENT_TONES[row.intent]} /> },
-  { key: "assigned", header: "Assigned to", cell: (row) => row.assignedToName ?? <span className="text-muted-foreground">—</span> },
-  { key: "seen", header: "Last seen", cell: (row) => <span className="text-xs text-muted-foreground">{formatDate(row.lastSeenAt)}</span> },
+  { key: "assigned", header: "Assigned to", hideBelow: "lg", cell: (row) => row.assignedToName ?? <span className="text-muted-foreground">—</span> },
+  { key: "seen", header: "Last seen", align: "right", hideBelow: "md", cell: (row) => <span className="text-xs text-muted-foreground">{formatDate(row.lastSeenAt)}</span> },
   {
     key: "followUp",
     header: "Follow-up",
@@ -45,8 +45,9 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
     <div className="space-y-6">
       <AdminPageHeader title="Leads" description="Customers who signed in to the shop, with what they looked at." />
       <LeadsToolbar staff={staff} />
-      <DataTable
+      <DirectoryTable
         columns={COLUMNS}
+        label="Leads"
         rows={result.items}
         getRowKey={(row) => row.id}
         emptyState={

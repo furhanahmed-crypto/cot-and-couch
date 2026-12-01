@@ -1,6 +1,7 @@
 import * as schema from "@/db/schema";
 import type { SeededColour } from "./catalogue";
 import { COT_ADDONS, COT_LONG_LENGTH_IN, COT_QUALITIES, COT_SIZES, type CotQualitySeed, type CotSizePrice } from "./data/cots";
+import { COT_DESCRIPTIONS } from "./data/descriptions";
 import { db } from "./db";
 import { lowestPriceOf, newId, rankByLowestPrice, toMoney, toMoneyOrNull, toSkuPart, toSlug } from "./helpers";
 import type { SeededAddon, SeededCategory, SeededVariant } from "./types";
@@ -87,6 +88,7 @@ export async function seedCots(categoryId: string, colours: SeededColour[]): Pro
     db.insert(schema.products).values(
       ranges.map((range, index) => ({
         id: range.productId, categoryId, name: range.productName, slug: toSlug(range.productName),
+        description: COT_DESCRIPTIONS[toSlug(range.productName)] ?? null,
         status: "published" as const, sortOrder: sortOrders[index],
         isFeatured: sortOrders[index] === 1, // demo: the cheapest product of each category is featured
       })),
