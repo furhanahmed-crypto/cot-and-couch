@@ -12,7 +12,7 @@ import { formatDate, formatPhone } from "@/lib/format";
 import { parseLeadAdminFilters, parseOpenLeadId } from "@/lib/lead-admin-params";
 import { isAdmin, requireStaffPage } from "@/services/auth/require-staff";
 import { getLeadForAdmin, listLeadsForAdmin } from "@/services/leads/admin-queries";
-import { listStaffOptions } from "@/services/users/staff-queries";
+import { listStaffOptions } from "@/services/users/queries";
 import type { LeadAdminRow } from "@/types/admin-leads";
 
 const COLUMNS: DirectoryColumn<LeadAdminRow>[] = [

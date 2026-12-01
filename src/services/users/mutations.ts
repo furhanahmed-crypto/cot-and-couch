@@ -1,19 +1,8 @@
-import { and, asc, count, eq, inArray } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { profiles } from "@/db/schema";
 import type { UserRole } from "@/constants/users";
 import { AppError } from "@/lib/action-result";
-import type { StaffMember } from "@/types/admin-content";
-
-/** Admins first, then team, by name. */
-export async function listTeam(): Promise<StaffMember[]> {
-  const rows = await db
-    .select({ id: profiles.id, name: profiles.name, email: profiles.email, role: profiles.role, createdAt: profiles.createdAt })
-    .from(profiles)
-    .where(inArray(profiles.role, ["admin", "team"]))
-    .orderBy(asc(profiles.role), asc(profiles.name));
-  return rows.map(({ createdAt, ...row }) => ({ ...row, joinedAt: createdAt.toISOString() }));
-}
 
 async function countAdmins(): Promise<number> {
   const [row] = await db.select({ total: count() }).from(profiles).where(eq(profiles.role, "admin"));

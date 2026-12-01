@@ -8,7 +8,7 @@ import { CartClearButton } from "@/components/shop/cart-clear-button";
 import { CartLineCard } from "@/components/shop/cart-line-card";
 import { ShopEmptyState } from "@/components/shop/shop-empty-state";
 import { SHOP_PAGE_CLASS, ShopPageHeader } from "@/components/shop/shop-page-header";
-import { ShortlistPageSkeleton } from "@/components/shop/shop-page-skeletons";
+import { ShortlistPageSkeleton } from "@/components/shop/shop-skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { BRAND } from "@/constants/brand";
 import { ROUTES } from "@/constants/routes";

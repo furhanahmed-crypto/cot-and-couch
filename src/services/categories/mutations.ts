@@ -2,7 +2,7 @@ import { and, count, countDistinct, eq, ne } from "drizzle-orm";
 import type { z } from "zod";
 import { db } from "@/db";
 import { brands, categories, productVariants, products, qualities } from "@/db/schema";
-import { assertNotInUse } from "@/lib/in-use";
+import { assertNotInUse } from "@/lib/db-errors";
 import { makeUniqueSlug, toSlug } from "@/lib/slug";
 import type { brandFormSchema, categoryFormSchema, qualityFormSchema } from "@/validation/catalogue";
 

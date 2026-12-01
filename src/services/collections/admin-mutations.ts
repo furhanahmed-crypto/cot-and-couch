@@ -1,31 +1,12 @@
-import { asc, count, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { z } from "zod";
 import { db } from "@/db";
-import { collections, productCollections } from "@/db/schema";
+import { collections } from "@/db/schema";
 import { withUniqueMessage } from "@/lib/db-errors";
-import type { CollectionAdminRow } from "@/types/admin-catalogue";
 import type { collectionFormSchema } from "@/validation/catalogue";
 
 type CollectionData = z.output<typeof collectionFormSchema>;
 const DUPLICATE_MESSAGE = "This slug is already used by another collection";
-
-export async function listCollectionsForAdmin(): Promise<CollectionAdminRow[]> {
-  return db
-    .select({
-      id: collections.id,
-      name: collections.name,
-      slug: collections.slug,
-      description: collections.description,
-      isFeatured: collections.isFeatured,
-      isActive: collections.isActive,
-      sortOrder: collections.sortOrder,
-      productCount: count(productCollections.productId),
-    })
-    .from(collections)
-    .leftJoin(productCollections, eq(productCollections.collectionId, collections.id))
-    .groupBy(collections.id)
-    .orderBy(asc(collections.sortOrder), asc(collections.name));
-}
 
 export async function createCollection(data: CollectionData): Promise<void> {
   await withUniqueMessage(() => db.insert(collections).values(data), DUPLICATE_MESSAGE);

@@ -1,20 +1,18 @@
 import { Suspense } from "react";
-import { cacheLife, cacheTag } from "next/cache";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { SHOP_PAGE_CLASS, ShopPageHeader } from "@/components/shop/shop-page-header";
 import { CatalogueIndexSkeleton } from "@/components/shop/shop-skeletons";
 import { ROUTES } from "@/constants/routes";
-import { SHOP_CACHE_TAG } from "@/lib/cache-tags";
+import { tagShopCache } from "@/lib/cache-tags";
 import { listCategories } from "@/services/catalogue/category-queries";
 
 export const metadata: Metadata = { title: "Catalogue", description: "Beds, sofas and mattresses from our Lingampally showroom." };
 
 async function CatalogueIndexContent() {
   "use cache";
-  cacheLife("hours");
-  cacheTag(SHOP_CACHE_TAG);
+  tagShopCache();
   const cats = await listCategories();
   return (
     <div className={SHOP_PAGE_CLASS}>

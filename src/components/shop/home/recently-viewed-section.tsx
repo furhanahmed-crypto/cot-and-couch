@@ -7,7 +7,7 @@ import { getRecentlyViewedIds, RECENTLY_VIEWED_EVENT } from "@/lib/recently-view
 import type { ProductCardItem } from "@/types/catalogue";
 
 /** Products this browser viewed recently. Hidden when there are none. */
-export function HomeRecentSections() {
+export function RecentlyViewedSection() {
   const [cards, setCards] = useState<ProductCardItem[]>([]);
 
   useEffect(() => {

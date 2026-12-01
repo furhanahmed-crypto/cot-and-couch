@@ -1,4 +1,4 @@
-import { ShortlistPageSkeleton } from "@/components/shop/shop-page-skeletons";
+import { ShortlistPageSkeleton } from "@/components/shop/shop-skeletons";
 
 export default function CartLoading() {
   return <ShortlistPageSkeleton />;

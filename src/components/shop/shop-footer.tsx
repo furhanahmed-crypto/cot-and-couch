@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { cacheLife, cacheTag } from "next/cache";
 import { Clock3, MapPin, MessageCircle, Phone } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { BRAND } from "@/constants/brand";
 import { ROUTES } from "@/constants/routes";
-import { SHOP_CACHE_TAG } from "@/lib/cache-tags";
+import { tagShopCache } from "@/lib/cache-tags";
 import { listCategories } from "@/services/catalogue/category-queries";
 import { getStoreInfo } from "@/services/settings/queries";
 
@@ -42,8 +41,7 @@ function LinkColumn({ title, links }: { title: string; links: FooterLink[] }) {
 /** Brand, shop and help links, showroom details, then the legal line. Store details come from Admin → Store. */
 export async function ShopFooter() {
   "use cache";
-  cacheLife("hours");
-  cacheTag(SHOP_CACHE_TAG);
+  tagShopCache();
   const [categories, store] = await Promise.all([listCategories(), getStoreInfo()]);
   const shopLinks: FooterLink[] = [
     ...categories.map((category) => ({ label: category.name, href: ROUTES.category(category.slug) })),

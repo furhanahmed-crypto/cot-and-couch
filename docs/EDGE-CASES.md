@@ -1,6 +1,6 @@
 # Edge cases
 
-Each case says what must happen. Tests or browser checks cover every line before its phase is committed.
+Each case says what must happen. Check the related cases in tests or the browser before changing that area.
 
 ## Prices and variants
 - MRP lower than price, price 0 or negative → rejected (Zod + DB check).

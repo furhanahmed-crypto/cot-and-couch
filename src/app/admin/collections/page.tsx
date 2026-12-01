@@ -6,7 +6,7 @@ import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/
 import { EmptyState } from "@/components/admin/common/empty-state";
 import { StatusBadge } from "@/components/admin/common/status-badge";
 import { requireAdminPage } from "@/services/auth/require-staff";
-import { listCollectionsForAdmin } from "@/services/collections/admin";
+import { listCollectionsForAdmin } from "@/services/collections/admin-queries";
 import type { CollectionAdminRow } from "@/types/admin-catalogue";
 
 const COLUMNS: DirectoryColumn<CollectionAdminRow>[] = [

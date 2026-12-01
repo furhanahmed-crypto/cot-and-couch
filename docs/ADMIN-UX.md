@@ -1,6 +1,6 @@
 # Admin UI/UX
 
-Every admin screen is rewritten. Colours and fonts stay ([../DESIGN.md](../DESIGN.md)); structure, wording and flows change.
+How every admin screen is laid out and behaves. Colours and fonts are in [DESIGN.md](./DESIGN.md).
 
 ## 1. UX principles
 
@@ -28,7 +28,7 @@ Every admin screen is rewritten. Colours and fonts stay ([../DESIGN.md](../DESIG
 
 ## 3. Shared components (`components/admin/common/`)
 
-Built once in Phase 4, used by every screen. URL changes go through `hooks/use-url-params.ts` (changing a filter resets `?page=`); page maths in `lib/list-params.ts` (`PAGE_SIZE` 20).
+Used by every screen. URL changes go through `hooks/use-url-params.ts` (changing a filter resets `?page=`); page maths in `lib/list-params.ts` (`PAGE_SIZE` 20).
 
 | Component | Built on | Job |
 |---|---|---|
@@ -51,7 +51,6 @@ Built once in Phase 4, used by every screen. URL changes go through `hooks/use-u
 | `TableSkeleton`, `FormSkeleton` | shadcn `Skeleton` | `loading.tsx` states (`skeletons.tsx`) |
 
 Shell: `components/admin/admin-shell.tsx` + `admin-sidebar.tsx`, nav from `constants/admin-nav.ts`. `app/admin/error.tsx` is the error boundary with a retry button.
-The temporary "Being rebuilt" catch-all (`app/admin/[...rest]`) was deleted in Phase 7: every admin screen is real now.
 
 TanStack Table is **not** added: server-side filters and pagination through the URL keep the table a plain component.
 
@@ -61,7 +60,7 @@ TanStack Table is **not** added: server-side filters and pagination through the 
 - **Confirm first** for: delete (anything), archive product, unpublish product, deactivate quality / brand / colour, change order status to `closed` or `issue`, change a staff role, remove staff access.
 - **Buttons** are disabled while pending. Forms keep values on error.
 - **Errors in forms** show under the field, plus a toast for the overall failure. Zod issues come back as `fieldErrors` (`validationError` in `lib/action-result.ts`); `useActionToast().run(action, messages, onSuccess, onError)` hands them to the form.
-- **Duplicates** (unique violations) become a clear message through `withUniqueMessage` in `lib/db-errors.ts`; **in use** deletes through `assertNotInUse` in `lib/in-use.ts` ("Used by N products. Deactivate it instead.").
+- **Duplicates** (unique violations) become a clear message through `withUniqueMessage`; **in use** deletes through `assertNotInUse` (both in `lib/db-errors.ts`) ("Used by N products. Deactivate it instead.").
 - **Every page** has `loading.tsx` (skeleton), an empty state, and an error boundary with a retry button.
 
 ## 5. Navigation

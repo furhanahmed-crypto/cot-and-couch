@@ -5,7 +5,7 @@ import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
 import { revalidateShopCache } from "@/lib/cache-tags";
 import { requireStaff } from "@/services/auth/require-staff";
-import { createCollection, deleteCollection, updateCollection } from "@/services/collections/admin";
+import { createCollection, deleteCollection, updateCollection } from "@/services/collections/admin-mutations";
 import type { ActionResult } from "@/types/action";
 import { collectionFormSchema, type CollectionFormInput } from "@/validation/catalogue";
 import { idSchema } from "@/validation/common";

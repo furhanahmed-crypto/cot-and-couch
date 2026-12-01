@@ -1,7 +1,7 @@
 # Database design
 
-A fresh database. The current DB holds seed data only, so we drop it and start again.
-Data comes from [../client/](../client/) via the clean price lists in [../pricelist/](../pricelist/).
+How the database is designed. It holds seed data only (no real customers or orders yet).
+Data comes from [../client/](./client/) via the clean price lists in [../pricelist/](./pricelist/).
 
 ## 1. Rules for every table
 

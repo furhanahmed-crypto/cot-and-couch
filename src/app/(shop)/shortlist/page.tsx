@@ -7,7 +7,7 @@ import { ProductCard, PRODUCT_GRID_CLASS } from "@/components/shop/product-card"
 import { ShortlistShare } from "@/components/shop/shortlist-share";
 import { ShopEmptyState } from "@/components/shop/shop-empty-state";
 import { SHOP_PAGE_CLASS, ShopPageHeader } from "@/components/shop/shop-page-header";
-import { ShortlistPageSkeleton } from "@/components/shop/shop-page-skeletons";
+import { ShortlistPageSkeleton } from "@/components/shop/shop-skeletons";
 import { ROUTES } from "@/constants/routes";
 import { getCurrentProfile } from "@/lib/auth/profile";
 import { listShortlistCards } from "@/services/shortlist/queries";

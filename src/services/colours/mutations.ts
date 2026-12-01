@@ -2,8 +2,7 @@ import { eq } from "drizzle-orm";
 import type { z } from "zod";
 import { db } from "@/db";
 import { colours } from "@/db/schema";
-import { withUniqueMessage } from "@/lib/db-errors";
-import { assertNotInUse } from "@/lib/in-use";
+import { assertNotInUse, withUniqueMessage } from "@/lib/db-errors";
 import type { colourFormSchema } from "@/validation/catalogue";
 import { countProductsUsingColour } from "./queries";
 

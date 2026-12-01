@@ -5,11 +5,10 @@ import { FaqSection } from "@/components/shop/home/faq-section";
 import { HomeHero } from "@/components/shop/home/home-hero";
 import { ReviewsSection } from "@/components/shop/home/reviews-section";
 import { VisitSection } from "@/components/shop/home/visit-section";
-import { HomeRecentSections } from "@/components/shop/home-recent-sections";
+import { RecentlyViewedSection } from "@/components/shop/home/recently-viewed-section";
 import { ProductCard, PRODUCT_GRID_CLASS } from "@/components/shop/product-card";
 import { ReelsStrip } from "@/components/shop/reels-strip";
-import { HomePageSkeleton } from "@/components/shop/shop-skeletons";
-import { ReelsStripSkeleton } from "@/components/shop/shop-page-skeletons";
+import { HomePageSkeleton, ReelsStripSkeleton } from "@/components/shop/shop-skeletons";
 import { ROUTES } from "@/constants/routes";
 import { listCategories } from "@/services/catalogue/category-queries";
 import { listFeaturedProductCards, listProductCardsByCollection } from "@/services/catalogue/product-card-queries";
@@ -65,7 +64,7 @@ async function HomeContent() {
             ))}
           </div>
         </section>
-        <HomeRecentSections />
+        <RecentlyViewedSection />
         {featuredCards.length ? (
           <section>
             <h2 className="mb-4 font-heading text-2xl">Featured</h2>

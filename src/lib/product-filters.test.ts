@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseProductFilters, toFilterQuery } from "@/lib/product-filter-params";
-import { EMPTY_FILTERS, filterAndSortCards, getCardPrice } from "@/lib/product-filters";
+import { EMPTY_FILTERS, filterAndSortCards, getCardPrice, parseProductFilters, toFilterQuery } from "@/lib/product-filters";
 import type { ProductCardItem } from "@/types/catalogue";
 
 function card(id: string, sortOrder: number, variants: ProductCardItem["variants"], specs = {}): ProductCardItem {

@@ -1,7 +1,7 @@
 # Architecture
 
 Showroom website for Cot & Couch: a shop for customers and a staff console at `/admin`.
-This page describes the code as it is. How it got here (the 2026 refactor, Phases 0–9) is in [refactor/](./refactor/README.md).
+This page describes the code as it is. Coding rules are in [RULES.md](./RULES.md).
 
 ## Stack
 
@@ -12,7 +12,7 @@ This page describes the code as it is. How it got here (the 2026 refactor, Phase
 | Database | Neon Postgres + Drizzle ORM (`neon-http` driver) |
 | Auth | Neon Auth (email + password, cookie sessions) |
 | Validation | Zod (`src/validation/`) |
-| Client state | One Zustand store (`src/stores/shop-store.ts`): cart count and shortlist ids |
+| Client state | One Zustand store (`src/stores/shop-store.ts`): cart count and shortlist ids. "Recently viewed" ids live in `localStorage` (`src/lib/recently-viewed.ts`) |
 
 ## Folders
 
@@ -29,7 +29,8 @@ src/
   types/        DTOs per area (catalogue, cart, shop, admin-*), action.ts, pagination.ts, db.ts (row types from the schema)
   constants/    routes, categories, admin-nav, enum value lists with labels and badge tones (products, orders, leads, media, users)
   db/           index.ts (client), schema/, seed/
-  lib/          pure helpers: format, money, pricing, order-lines, variant-picker, product-filters, list and URL params (unit tested)
+  lib/          small helpers: format, money, pricing, order-lines, variant-picker, product-filters, list params,
+                db-errors, recently-viewed (most are unit tested)
   stores/  hooks/
   proxy.ts      Next.js request proxy (auth)
 drizzle/        SQL migration
@@ -46,12 +47,13 @@ docs/           see docs/README.md
 - **Product page:** `lib/variant-picker.ts` picks one variant from quality, size, thickness and colour. A choice the current quality does not have is shown disabled.
 - **Order:** products show in `products.sort_order` order (shop "Recommended" and the admin default). The seed numbers each category by lowest price, cheapest first; staff can change it per product.
 - **Product cards** have no "add to cart" button: cots and sofas need choices first, so adding happens on the product page.
-- **Category filters** live in the URL (`lib/product-filter-params.ts`) and run in the browser over the category's cards.
+- **Category filters** live in the URL and run in the browser over the category's cards (`lib/product-filters.ts`).
+- **Recently viewed:** the product page saves its id in this browser's `localStorage` (newest first, at most 16). The home page reads the ids and loads the cards from the server; removed or unpublished products are left out. "Clear browse history" in the account menu empties it.
 - **Customer activity** (views, shortlist, call / WhatsApp / visit / callback taps, logins) is saved as lead events for staff.
 
 ## Database
 
-- 24 tables, no prefix, schema in `src/db/schema/`, one migration `drizzle/0000_init.sql`. Full design: [refactor/database.md](./refactor/database.md).
+- 24 tables, no prefix, schema in `src/db/schema/`, one migration `drizzle/0000_init.sql`. Full design: [DATABASE.md](./DATABASE.md).
 - Seed: `src/db/seed/` (client price lists + dummy people, orders, leads, media).
 - Public shop reads are cached (`"use cache"` + `tagShopCache()`); cart, shortlist and orders are read per request.
 - The DB holds seed data only. There are no real customers or orders.
@@ -62,7 +64,7 @@ docs/           see docs/README.md
 - Every change goes through a server action: Zod check, `requireStaff()`, service, then refresh. The browser runs it with `useActionToast` (loading, then success or error toast); field errors show under the field.
 - Deletes and other hard-to-undo actions ask first (`ConfirmationModal`).
 - Order prices are worked out on the server (`lib/order-lines.ts`, same add-on rules as the cart). Order status history is written by a database trigger.
-- Full screen list and rules: [refactor/admin-ux.md](./refactor/admin-ux.md) and [refactor/edge-cases.md](./refactor/edge-cases.md).
+- Full screen list and rules: [ADMIN-UX.md](./ADMIN-UX.md) and [EDGE-CASES.md](./EDGE-CASES.md).
 
 ## Auth and roles
 

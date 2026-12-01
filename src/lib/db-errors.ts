@@ -34,3 +34,10 @@ export async function withUniqueMessage<T>(write: () => Promise<T>, message: str
     throw error;
   }
 }
+
+/** Blocks a delete while something still uses the row: "Used by 3 products. Deactivate it instead." */
+export function assertNotInUse(count: number, noun = "product"): void {
+  if (count === 0) return;
+  const label = count === 1 ? noun : `${noun}s`;
+  throw new AppError(`Used by ${count} ${label}. Deactivate it instead.`);
+}

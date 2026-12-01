@@ -1,16 +1,14 @@
 import { Suspense } from "react";
-import { cacheLife, cacheTag } from "next/cache";
 import { ShopFooter } from "@/components/shop/shop-footer";
 import { ShopHeader } from "@/components/shop/shop-header";
 import { ShopHeaderSkeleton } from "@/components/shop/shop-skeletons";
-import { ShopStoresBoot } from "@/components/shop/shop-stores-boot";
-import { SHOP_CACHE_TAG } from "@/lib/cache-tags";
+import { ShopStoreLoader } from "@/components/shop/shop-store-loader";
+import { tagShopCache } from "@/lib/cache-tags";
 import { listCategories } from "@/services/catalogue/category-queries";
 
 async function ShopHeaderSlot() {
   "use cache";
-  cacheLife("hours");
-  cacheTag(SHOP_CACHE_TAG);
+  tagShopCache();
   const categories = await listCategories();
   return <ShopHeader categories={categories} />;
 }
@@ -22,7 +20,7 @@ export default function ShopLayout({
 }) {
   return (
     <>
-      <ShopStoresBoot />
+      <ShopStoreLoader />
       <Suspense fallback={<ShopHeaderSkeleton />}>
         <ShopHeaderSlot />
       </Suspense>

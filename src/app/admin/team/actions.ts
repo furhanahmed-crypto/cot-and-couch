@@ -5,7 +5,7 @@ import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
 import { requireStaff } from "@/services/auth/require-staff";
 import { searchCustomers } from "@/services/orders/new-order-queries";
-import { changeRole } from "@/services/users/team";
+import { changeRole } from "@/services/users/mutations";
 import type { ActionResult } from "@/types/action";
 import type { CustomerMatch } from "@/types/admin-orders";
 import { customerSearchSchema } from "@/validation/orders";

@@ -6,7 +6,7 @@ import { AddStaffButton } from "@/components/admin/team/add-staff-button";
 import { TeamRowControls } from "@/components/admin/team/team-row-controls";
 import { formatDate } from "@/lib/format";
 import { requireAdminPage } from "@/services/auth/require-staff";
-import { listTeam } from "@/services/users/team";
+import { listTeam } from "@/services/users/queries";
 import type { StaffMember } from "@/types/admin-content";
 
 function buildColumns(selfId: string): DirectoryColumn<StaffMember>[] {

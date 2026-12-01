@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Package } from "lucide-react";
 import { ShopEmptyState } from "@/components/shop/shop-empty-state";
 import { ShopPageHeader } from "@/components/shop/shop-page-header";
-import { OrdersPageSkeleton } from "@/components/shop/shop-page-skeletons";
+import { OrdersPageSkeleton } from "@/components/shop/shop-skeletons";
 import { Badge } from "@/components/ui/badge";
 import { ORDER_STATUS_LABELS } from "@/constants/orders";
 import { ROUTES } from "@/constants/routes";

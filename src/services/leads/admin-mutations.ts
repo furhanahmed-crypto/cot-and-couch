@@ -3,7 +3,7 @@ import type { z } from "zod";
 import { db } from "@/db";
 import { leads } from "@/db/schema";
 import { AppError } from "@/lib/action-result";
-import { isStaffProfileId } from "@/services/users/staff-queries";
+import { isStaffProfileId } from "@/services/users/queries";
 import type { leadUpdateSchema } from "@/validation/leads";
 
 type LeadUpdate = z.output<typeof leadUpdateSchema>;
