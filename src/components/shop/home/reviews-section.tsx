@@ -6,7 +6,7 @@ import { ReviewsCarousel } from "./reviews-carousel";
 export function ReviewsSection() {
   if (REVIEWS_ARE_SAMPLES && process.env.NODE_ENV === "production") return null;
   return (
-    <section id="reviews" className="space-y-4">
+    <section id="reviews" className="scroll-mt-24 space-y-4">
       <HomeSectionHeader
         eyebrow="Reviews"
         title="Homes we've furnished"

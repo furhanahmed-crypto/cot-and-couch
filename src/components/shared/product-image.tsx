@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const PLACEHOLDER_LABEL = "Photo coming soon";
 
 /** The one placeholder for a product without a photo. Fills its (relative) parent. `compact` = icon only, for thumbnails. */
-export function ProductPhotoPlaceholder({ compact = false, className }: { compact?: boolean; className?: string }) {
+function ProductPhotoPlaceholder({ compact = false, className }: { compact?: boolean; className?: string }) {
   return (
     <div
       role={compact ? undefined : "img"}

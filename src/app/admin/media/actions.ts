@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { z } from "zod";
 import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
 import { revalidateShopCache } from "@/lib/cache-tags";
@@ -31,43 +30,75 @@ function refresh() {
   revalidateShopCache();
 }
 
-/** Validate, check staff, run, refresh: the same steps for every media action. */
-async function runMediaAction<T>(
-  schema: z.ZodType<T>,
-  input: unknown,
-  write: (data: T) => Promise<void>,
-  failMessage: string,
-): Promise<ActionResult> {
-  const parsed = schema.safeParse(input);
+/** Creates the photo when `id` is null, otherwise updates it. */
+export async function saveGalleryPhotoAction(id: string | null, input: GalleryFormInput): Promise<ActionResult> {
+  const parsedId = idSchema.nullable().safeParse(id);
+  const parsed = galleryFormSchema.safeParse(input);
+  if (!parsedId.success) return validationError(parsedId.error);
   if (!parsed.success) return validationError(parsed.error);
   try {
     await requireStaff();
-    await write(parsed.data);
+    if (parsedId.data) await updateGalleryPhoto(parsedId.data, parsed.data);
+    else await createGalleryPhoto(parsed.data);
   } catch (error) {
-    return toActionError(error, failMessage);
+    return toActionError(error, "Could not save the photo");
   }
   refresh();
   return actionOk();
 }
 
-export async function saveGalleryPhotoAction(id: string | null, input: GalleryFormInput): Promise<ActionResult> {
-  if (id && !idSchema.safeParse(id).success) return { ok: false, error: "Invalid id" };
-  return runMediaAction(galleryFormSchema, input, (data) => (id ? updateGalleryPhoto(id, data) : createGalleryPhoto(data)), "Could not save the photo");
-}
-
+/** Creates the reel when `id` is null, otherwise updates it. */
 export async function saveReelAction(id: string | null, input: ReelFormInput): Promise<ActionResult> {
-  if (id && !idSchema.safeParse(id).success) return { ok: false, error: "Invalid id" };
-  return runMediaAction(reelFormSchema, input, (data) => (id ? updateReel(id, data) : createReel(data)), "Could not save the reel");
+  const parsedId = idSchema.nullable().safeParse(id);
+  const parsed = reelFormSchema.safeParse(input);
+  if (!parsedId.success) return validationError(parsedId.error);
+  if (!parsed.success) return validationError(parsed.error);
+  try {
+    await requireStaff();
+    if (parsedId.data) await updateReel(parsedId.data, parsed.data);
+    else await createReel(parsed.data);
+  } catch (error) {
+    return toActionError(error, "Could not save the reel");
+  }
+  refresh();
+  return actionOk();
 }
 
 export async function setMediaPublishedAction(id: string, isPublished: boolean): Promise<ActionResult> {
-  return runMediaAction(mediaPublishSchema, { id, isPublished }, (data) => setMediaPublished(data.id, data.isPublished), "Could not change it");
+  const parsed = mediaPublishSchema.safeParse({ id, isPublished });
+  if (!parsed.success) return validationError(parsed.error);
+  try {
+    await requireStaff();
+    await setMediaPublished(parsed.data.id, parsed.data.isPublished);
+  } catch (error) {
+    return toActionError(error, "Could not change it");
+  }
+  refresh();
+  return actionOk();
 }
 
 export async function moveMediaAction(id: string, direction: "up" | "down"): Promise<ActionResult> {
-  return runMediaAction(mediaMoveSchema, { id, direction }, (data) => moveMedia(data.id, data.direction), "Could not move it");
+  const parsed = mediaMoveSchema.safeParse({ id, direction });
+  if (!parsed.success) return validationError(parsed.error);
+  try {
+    await requireStaff();
+    await moveMedia(parsed.data.id, parsed.data.direction);
+  } catch (error) {
+    return toActionError(error, "Could not move it");
+  }
+  refresh();
+  return actionOk();
 }
 
 export async function deleteMediaAction(id: string): Promise<ActionResult> {
-  return runMediaAction(idSchema, id, deleteMedia, "Could not delete it");
+  const parsed = idSchema.safeParse(id);
+  if (!parsed.success) return validationError(parsed.error);
+  try {
+    await requireStaff();
+    await deleteMedia(parsed.data);
+  } catch (error) {
+    return toActionError(error, "Could not delete it");
+  }
+  refresh();
+  return actionOk();
 }

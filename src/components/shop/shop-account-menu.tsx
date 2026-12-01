@@ -12,8 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ROUTES } from "@/constants/routes";
-import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import { authClient } from "@/lib/auth/client";
+import { clearRecentlyViewed } from "@/lib/recently-viewed";
 
 function MenuLink({ href, label }: { href: string; label: string }) {
   return (
@@ -26,7 +26,6 @@ function MenuLink({ href, label }: { href: string; label: string }) {
 /** The person icon: account links, browse history, log in / out. */
 export function ShopAccountMenu() {
   const { data: session } = authClient.useSession();
-  const { clear } = useRecentlyViewed();
   const router = useRouter();
   const user = session?.user;
 
@@ -51,7 +50,7 @@ export function ShopAccountMenu() {
             <MenuLink href={ROUTES.orders} label="My orders" />
             <MenuLink href={ROUTES.shortlist} label="My shortlist" />
             <MenuLink href={ROUTES.cart} label="My cart" />
-            <DropdownMenuItem onClick={clear}>Clear browse history</DropdownMenuItem>
+            <DropdownMenuItem onClick={clearRecentlyViewed}>Clear browse history</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={logOut}>
               <LogOut className="size-4" /> Log out

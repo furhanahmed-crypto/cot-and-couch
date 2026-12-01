@@ -32,7 +32,3 @@ export const ROUTES = {
     team: "/admin/team",
   },
 } as const;
-
-export const STORAGE_KEYS = {
-  recentlyViewed: "cc_recently_viewed",
-} as const;

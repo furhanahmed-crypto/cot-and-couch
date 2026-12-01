@@ -4,7 +4,7 @@ import { HomeSectionHeader } from "./home-section-header";
 
 export function FaqSection() {
   return (
-    <section id="faq" className="space-y-10">
+    <section id="faq" className="scroll-mt-24 space-y-10">
       <HomeSectionHeader
         eyebrow="Questions"
         title="Before you visit"

@@ -3,28 +3,32 @@
 import { useEffect, useState } from "react";
 import { getProductCardsByIdsAction } from "@/app/(shop)/actions";
 import { ProductCard, PRODUCT_GRID_CLASS } from "@/components/shop/product-card";
-import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
+import { getRecentlyViewedIds, RECENTLY_VIEWED_EVENT } from "@/lib/recently-viewed";
 import type { ProductCardItem } from "@/types/catalogue";
 
-/** Products this browser viewed recently (ids kept in localStorage). */
+/** Products this browser viewed recently. Hidden when there are none. */
 export function HomeRecentSections() {
-  const { ids } = useRecentlyViewed();
-  const idsKey = ids.join(",");
-  const [loaded, setLoaded] = useState<{ key: string; cards: ProductCardItem[] }>({ key: "", cards: [] });
+  const [cards, setCards] = useState<ProductCardItem[]>([]);
 
   useEffect(() => {
-    if (!idsKey) return;
     let isCancelled = false;
-    getProductCardsByIdsAction(idsKey.split(",")).then((cards) => {
-      if (!isCancelled) setLoaded({ key: idsKey, cards });
-    });
+
+    async function load() {
+      const ids = getRecentlyViewedIds();
+      // Products removed or unpublished since the visit are simply left out by the server.
+      const nextCards = ids.length ? await getProductCardsByIdsAction(ids).catch(() => []) : [];
+      if (!isCancelled) setCards(nextCards);
+    }
+
+    void load();
+    // "Clear browse history" in the account menu empties the list while this page is open.
+    window.addEventListener(RECENTLY_VIEWED_EVENT, load);
     return () => {
       isCancelled = true;
+      window.removeEventListener(RECENTLY_VIEWED_EVENT, load);
     };
-  }, [idsKey]);
+  }, []);
 
-  // Cards for an older id list are not shown.
-  const cards = loaded.key === idsKey ? loaded.cards : [];
   if (!cards.length) return null;
 
   return (

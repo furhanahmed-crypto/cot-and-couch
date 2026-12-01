@@ -82,7 +82,7 @@
   --chart-3: #a67c52;
   --chart-4: #8b7355;
   --chart-5: #5c4033;
-  --radius: 0.5rem;
+  --radius: 0.625rem;
   /* Admin console: light rail (white fading to sand), espresso for the active item */
   --sidebar: #fffdfa;
   --sidebar-foreground: #3e2723;
@@ -183,6 +183,13 @@ body:has([data-cta-bar]:not([style*="display: none"] [data-cta-bar])) [data-shop
 @keyframes spin-slow {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* In-page anchor links (e.g. "Plan a visit") glide to their section. Off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 

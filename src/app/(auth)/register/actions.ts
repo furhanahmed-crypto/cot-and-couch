@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth/server";
 import { ensureProfile } from "@/lib/auth/profile";
 import { ROUTES } from "@/constants/routes";
 
-export type RegisterValues = { name: string; email: string; area: string };
+type RegisterValues = { name: string; email: string; area: string };
 /** `values` refill the form: React clears a form after its action runs. */
 type RegisterState = { error: string; values: RegisterValues } | null;
 
