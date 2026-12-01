@@ -34,7 +34,7 @@ function buildOrderRows(input: DemoOrderInput) {
         id: newId(), orderId, variantId: variant.id, productName: variant.productName, sku: variant.sku,
         sizeLabel: variant.sizeLabel, qualityName: variant.qualityName, colourName: variant.colourName,
         quantity: line.quantity, unitMrp: toMoneyOrNull(variant.mrp), unitPrice: toMoney(variant.price),
-        lineTotal: toMoney((variant.price + addonTotal) * line.quantity), sortOrder: index + 1,
+        lineTotal: toMoney((variant.price + addonTotal) * line.quantity), sortPriority: index + 1,
       },
       addons: line.addons.map((addon) => ({ addon, price: addonUnitPrice(addon, variant) })),
       total: (variant.price + addonTotal) * line.quantity,

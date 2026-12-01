@@ -19,11 +19,11 @@ This page describes the code as it is. Coding rules are in [RULES.md](./RULES.md
 ```
 src/
   app/          (shop) pages + actions.ts, (auth) login/register, admin/<screen>/ page.tsx + actions.ts
-                (dashboard, products, categories (+ colours tab), collections, orders, leads, media, settings, team)
+                (dashboard, products, categories (+ colours tab), orders, leads, media, settings, team)
   components/   ui/ (shadcn), shop/, admin/ (shell, common/, one folder per screen), shared/
   services/     one folder per area: queries.ts / mutations.ts for the shop, admin-queries.ts / admin-mutations.ts
                 for the admin (catalogue, cart, shortlist, orders, leads, products, categories, addons, colours,
-                collections, media, settings, users, dashboard, auth)
+                media, settings, users, storage (R2), dashboard, auth)
   validation/   Zod schemas for user input, one file per area (common, shop, catalogue, products, orders, leads,
                 media, settings, team)
   types/        DTOs per area (catalogue, cart, shop, admin-*), action.ts, pagination.ts, db.ts (row types from the schema)
@@ -45,7 +45,8 @@ docs/           see docs/README.md
 - **Cots:** product = range (8, one per range on the two client sheets). Variants = size (75 and 78 in) x wood finish. Each product's quality is its range, which holds the warranty, the construction and the add-on prices (Affordable sheet or All Categories sheet). Add-ons are category-wide.
 - **Sofas:** product = range (12, one per row of the client sheet). Variants = model (3+1+1 / 3+2, 3-Seater, Bed + Lounger…). Each product's quality is its range; its add-ons and recliners belong to the product (fixed or per seat). Sofa pages title the size "Model", show the seat count and the notes from the client's sofa sheet.
 - **Product page:** `lib/variant-picker.ts` picks one variant from quality, size, thickness and colour. A choice the current quality does not have is shown disabled.
-- **Order:** products show in `products.sort_order` order (shop "Recommended" and the admin default). The seed numbers each category by lowest price, cheapest first; staff can change it per product.
+- **Sort priority:** every list that staff can order uses a `sort_priority` column; lower shows first. Products show by `products.sort_priority` (shop "Recommended" and the admin default). The seed numbers each category by lowest price, cheapest first; staff can change it per product.
+- **Product photos** are uploaded in Admin → Products → Images and stored in Cloudflare R2 (`services/storage/r2.ts`, one request per photo, 4 MB max). Staff drag to set the order (`sort_priority`) and mark one photo **primary**: it shows on cards and first in the product gallery. Removing or replacing a photo also deletes its file. No photo → "Photo coming soon".
 - **Product cards** have no "add to cart" button: cots and sofas need choices first, so adding happens on the product page.
 - **Category filters** live in the URL and run in the browser over the category's cards (`lib/product-filters.ts`).
 - **Recently viewed:** the product page saves its id in this browser's `localStorage` (newest first, at most 16). The home page reads the ids and loads the cards from the server; removed or unpublished products are left out. "Clear browse history" in the account menu empties it.
@@ -73,7 +74,7 @@ docs/           see docs/README.md
 - Every staff page calls `requireStaffPage()` or `requireAdminPage()` first: the admin layout alone does not stop a page from rendering.
 - `profiles.role` is `admin`, `team` or `customer`.
 - `/admin` checks the role on the server (`getStaffProfile()` in `services/auth/require-staff.ts`) and redirects everyone else to `/`.
-- Team users do not see Categories, Colours, Collections, Store or Team in the sidebar; those pages call `requireAdminPage()` and admin-only actions call `requireStaff("admin")`.
+- Team users do not see Categories, Colours, Store or Team in the sidebar; those pages call `requireAdminPage()` and admin-only actions call `requireStaff("admin")`.
 - Shop actions call `requireProfile()`; an expired session returns "Please sign in again".
 - Authorise by `profile.id` and `role`, never by comparing email strings.
 - Secrets live in `.env.local` (git-ignored). Never commit them.
@@ -81,7 +82,8 @@ docs/           see docs/README.md
 ## Environment variables
 
 `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `NEON_AUTH_JWKS_URL`, `NEON_BRANCH`, `NEXT_PUBLIC_DEV_MODE`.
-Optional: `NEXT_PUBLIC_SITE_URL` (canonical and share-image URLs), `ADMIN_EMAIL` / `ADMIN_PASSWORD` (temporary admin login: server-only, development builds only, adds "Sign in as admin" to `/login`), `SEED_STAFF_EMAILS` (comma-separated Neon Auth emails that `db:seed` makes admin; defaults to `ADMIN_EMAIL`). See `.env.example`.
+Optional: `NEXT_PUBLIC_SITE_URL` (canonical and share-image URLs), `ADMIN_EMAIL` / `ADMIN_PASSWORD` (temporary admin login: server-only, development builds only, adds "Sign in as admin" to `/login`), `SEED_STAFF_EMAILS` (comma-separated Neon Auth emails that `db:seed` makes admin; defaults to `ADMIN_EMAIL`).
+Product photos: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` (Cloudflare R2; without them uploads show "Image storage is not set up yet"). See `.env.example`.
 
 ## Brand
 

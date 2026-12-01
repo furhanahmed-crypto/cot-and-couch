@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { brands, categories, collections, colours, productCollections, productImages, productSpecs, productVariants, products } from "@/db/schema";
+import { brands, categories, colours, productImages, productSpecs, productVariants, products } from "@/db/schema";
 import { hasProductAddons } from "@/constants/categories";
 import { toRupees, toRupeesOrNull } from "@/lib/money";
 import { listProductAddons } from "@/services/addons/queries";
@@ -17,12 +17,11 @@ function toVariantAdminRow(row: ProductVariantRow): VariantAdminRow {
   };
 }
 
-/** Lists for the editor's selects: all brands of the category, every colour and collection. */
+/** Lists for the editor's selects: all brands of the category and every colour. */
 async function listChoices(categoryId: string) {
   return Promise.all([
-    db.select({ id: brands.id, name: brands.name }).from(brands).where(eq(brands.categoryId, categoryId)).orderBy(asc(brands.sortOrder)),
-    db.select({ id: colours.id, name: colours.name, hex: colours.hex, isActive: colours.isActive }).from(colours).orderBy(asc(colours.sortOrder)),
-    db.select({ id: collections.id, name: collections.name }).from(collections).orderBy(asc(collections.sortOrder)),
+    db.select({ id: brands.id, name: brands.name }).from(brands).where(eq(brands.categoryId, categoryId)).orderBy(asc(brands.sortPriority)),
+    db.select({ id: colours.id, name: colours.name, hex: colours.hex, isActive: colours.isActive }).from(colours).orderBy(asc(colours.sortPriority)),
   ]);
 }
 
@@ -35,13 +34,12 @@ export async function getProductEditorData(id: string): Promise<ProductEditorDat
   if (!found) return null;
   const { product, category } = found;
 
-  const [[brandRows, colourRows, collectionRows], categoryDetail, links, images, specs, variants, addons, isOrdered] = await Promise.all([
+  const [[brandRows, colourRows], categoryDetail, images, specs, variants, addons, isOrdered] = await Promise.all([
     listChoices(category.id),
     getCategoryDetail(category.id),
-    db.select().from(productCollections).where(eq(productCollections.productId, id)),
-    db.select().from(productImages).where(eq(productImages.productId, id)).orderBy(asc(productImages.sortOrder)),
-    db.select().from(productSpecs).where(eq(productSpecs.productId, id)).orderBy(asc(productSpecs.sortOrder)),
-    db.select().from(productVariants).where(eq(productVariants.productId, id)).orderBy(asc(productVariants.sortOrder)),
+    db.select().from(productImages).where(eq(productImages.productId, id)).orderBy(asc(productImages.sortPriority)),
+    db.select().from(productSpecs).where(eq(productSpecs.productId, id)).orderBy(asc(productSpecs.sortPriority)),
+    db.select().from(productVariants).where(eq(productVariants.productId, id)).orderBy(asc(productVariants.sortPriority)),
     hasProductAddons(category.slug) ? listProductAddons(id) : Promise.resolve([]),
     isProductOrdered(id),
   ]);
@@ -49,15 +47,13 @@ export async function getProductEditorData(id: string): Promise<ProductEditorDat
   return {
     product: {
       id: product.id, name: product.name, slug: product.slug, description: product.description, status: product.status,
-      isFeatured: product.isFeatured, sortOrder: product.sortOrder, brandId: product.brandId, updatedAt: product.updatedAt.toISOString(),
+      isFeatured: product.isFeatured, sortPriority: product.sortPriority, brandId: product.brandId, updatedAt: product.updatedAt.toISOString(),
     },
     category,
     brands: brandRows,
     qualities: categoryDetail?.qualities ?? [],
     colours: colourRows,
-    collections: collectionRows,
-    collectionIds: links.map((link) => link.collectionId),
-    images: images.map((image) => ({ url: image.url, alt: image.alt })),
+    images: images.map((image) => ({ id: image.id, url: image.url, isPrimary: image.isPrimary })),
     specs: specs.map((spec) => ({ label: spec.label, value: spec.value })),
     variants: variants.map(toVariantAdminRow),
     addons,

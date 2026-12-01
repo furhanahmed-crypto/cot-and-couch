@@ -10,7 +10,6 @@ export type ProductFilters = {
   brandIds: string[];
   sizeLabels: string[];
   colourIds: string[];
-  collectionIds: string[];
   /** Spec label -> allowed values, e.g. { Comfort: ["Firm"] }. */
   specs: Record<string, string[]>;
   priceMax: number | null;
@@ -19,7 +18,7 @@ export type ProductFilters = {
 };
 
 export const EMPTY_FILTERS: ProductFilters = {
-  q: "", qualityIds: [], brandIds: [], sizeLabels: [], colourIds: [], collectionIds: [],
+  q: "", qualityIds: [], brandIds: [], sizeLabels: [], colourIds: [],
   specs: {}, priceMax: null, discountMin: null, sort: "recommended",
 };
 
@@ -56,7 +55,6 @@ function matchesCard(card: ProductCardItem, filters: ProductFilters, price: Card
   if (!price) return false;
   if (filters.q && !card.name.toLowerCase().includes(filters.q.toLowerCase())) return false;
   if (!allows(filters.brandIds, card.brandId)) return false;
-  if (filters.collectionIds.length && !card.collectionIds.some((id) => filters.collectionIds.includes(id))) return false;
   if (!matchesSpecs(card, filters.specs)) return false;
   if (filters.priceMax !== null && price.price > filters.priceMax) return false;
   if (filters.discountMin !== null && price.discount < filters.discountMin) return false;
@@ -70,7 +68,7 @@ function compareCards(sort: ProductSort, a: PricedCard, b: PricedCard): number {
   if (sort === "price_desc") return b.price.price - a.price.price;
   if (sort === "discount") return b.price.discount - a.price.discount;
   if (sort === "newest") return b.card.createdAt.localeCompare(a.card.createdAt);
-  return a.card.sortOrder - b.card.sortOrder;
+  return a.card.sortPriority - b.card.sortPriority;
 }
 
 /** Cards that pass every filter, with their price, in the chosen order. */
@@ -81,7 +79,7 @@ export function filterAndSortCards(cards: ProductCardItem[], filters: ProductFil
 }
 
 export function countActiveFilters(filters: ProductFilters): number {
-  const lists = [filters.qualityIds, filters.brandIds, filters.sizeLabels, filters.colourIds, filters.collectionIds];
+  const lists = [filters.qualityIds, filters.brandIds, filters.sizeLabels, filters.colourIds];
   const specCount = Object.values(filters.specs).filter((values) => values.length).length;
   const single = [filters.q, filters.priceMax, filters.discountMin].filter(Boolean).length;
   return lists.filter((list) => list.length).length + specCount + single;
@@ -95,7 +93,6 @@ const LIST_KEYS = {
   brandIds: "brand",
   sizeLabels: "size",
   colourIds: "colour",
-  collectionIds: "collection",
 } as const;
 const SPEC_PREFIX = "spec.";
 
@@ -131,7 +128,6 @@ export function parseProductFilters(params: Params): ProductFilters {
     brandIds: readList(params, LIST_KEYS.brandIds),
     sizeLabels: readList(params, LIST_KEYS.sizeLabels),
     colourIds: readList(params, LIST_KEYS.colourIds),
-    collectionIds: readList(params, LIST_KEYS.collectionIds),
     specs: readSpecs(params),
     priceMax: readPositiveNumber(params, "price_max"),
     discountMin: readPositiveNumber(params, "discount"),

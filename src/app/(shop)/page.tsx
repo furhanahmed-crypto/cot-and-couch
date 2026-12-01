@@ -2,48 +2,26 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FaqSection } from "@/components/shop/home/faq-section";
+import { FeaturedSection } from "@/components/shop/home/featured-section";
 import { HomeHero } from "@/components/shop/home/home-hero";
 import { ReviewsSection } from "@/components/shop/home/reviews-section";
 import { VisitSection } from "@/components/shop/home/visit-section";
 import { RecentlyViewedSection } from "@/components/shop/home/recently-viewed-section";
-import { ProductCard, PRODUCT_GRID_CLASS } from "@/components/shop/product-card";
 import { ReelsStrip } from "@/components/shop/reels-strip";
 import { HomePageSkeleton, ReelsStripSkeleton } from "@/components/shop/shop-skeletons";
 import { ROUTES } from "@/constants/routes";
 import { listCategories } from "@/services/catalogue/category-queries";
-import { listFeaturedProductCards, listProductCardsByCollection } from "@/services/catalogue/product-card-queries";
-import { listCollections } from "@/services/collections/queries";
+import { listFeaturedProductCards } from "@/services/catalogue/product-card-queries";
 import { listGalleryPhotos } from "@/services/media/queries";
-import type { CollectionItem } from "@/types/catalogue";
 
 const FEATURED_LIMIT = 8;
-const COLLECTION_LIMIT = 6;
-
-async function CollectionSection({ collection }: { collection: CollectionItem }) {
-  const cards = (await listProductCardsByCollection(collection.id)).slice(0, COLLECTION_LIMIT);
-  if (!cards.length) return null;
-  return (
-    <section>
-      <div className="mb-4 flex items-end justify-between">
-        <h2 className="font-heading text-2xl">{collection.name}</h2>
-        <Link href={ROUTES.collection(collection.slug)} className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-          View all
-        </Link>
-      </div>
-      <div className={PRODUCT_GRID_CLASS}>
-        {cards.map((card) => (
-          <ProductCard key={card.id} card={card} />
-        ))}
-      </div>
-    </section>
-  );
-}
+/** Centred column of home sections; the dark Featured stage breaks out of it at full width. */
+const SECTION_STACK = "mx-auto max-w-7xl space-y-16 px-4 py-12 md:space-y-24 md:px-6 md:py-16";
 
 async function HomeContent() {
-  const [categories, featured, collections, gallery] = await Promise.all([
+  const [categories, featured, gallery] = await Promise.all([
     listCategories(),
     listFeaturedProductCards(),
-    listCollections(),
     listGalleryPhotos(),
   ]);
   const featuredCards = featured.slice(0, FEATURED_LIMIT);
@@ -51,7 +29,7 @@ async function HomeContent() {
   return (
     <div>
       <HomeHero photos={gallery} categories={categories} />
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 md:space-y-24 md:px-6 md:py-16">
+      <div className={SECTION_STACK}>
         <section>
           <h2 className="mb-4 font-heading text-2xl">Shop by category</h2>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
@@ -65,21 +43,9 @@ async function HomeContent() {
           </div>
         </section>
         <RecentlyViewedSection />
-        {featuredCards.length ? (
-          <section>
-            <h2 className="mb-4 font-heading text-2xl">Featured</h2>
-            <div className={PRODUCT_GRID_CLASS}>
-              {featuredCards.map((card) => (
-                <ProductCard key={card.id} card={card} />
-              ))}
-            </div>
-          </section>
-        ) : null}
-        {collections
-          .filter((collection) => collection.isFeatured)
-          .map((collection) => (
-            <CollectionSection key={collection.id} collection={collection} />
-          ))}
+      </div>
+      <FeaturedSection cards={featuredCards} />
+      <div className={SECTION_STACK}>
         <Suspense fallback={<ReelsStripSkeleton />}>
           <ReelsStrip tag="home" />
         </Suspense>

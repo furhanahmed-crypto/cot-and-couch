@@ -31,7 +31,7 @@ function variantLabel(row: { sizeLabel: string; qualityName: string | null; colo
 }
 
 async function listProductAddons(product: { id: string; categoryId: string }) {
-  const addonRows = await db.select().from(addons).where(eq(addons.categoryId, product.categoryId)).orderBy(asc(addons.sortOrder));
+  const addonRows = await db.select().from(addons).where(eq(addons.categoryId, product.categoryId)).orderBy(asc(addons.sortPriority));
   const offered = addonRows.filter((addon) => belongsToProduct(addon, product));
   if (!offered.length) return [];
   const priceRows = await db.select().from(addonPrices).where(inArray(addonPrices.addonId, offered.map((addon) => addon.id)));
@@ -59,7 +59,7 @@ export async function listOrderVariantOptions(productId: string): Promise<OrderV
       .leftJoin(qualities, eq(qualities.id, productVariants.qualityId))
       .leftJoin(colours, eq(colours.id, productVariants.colourId))
       .where(and(eq(productVariants.productId, productId), eq(productVariants.isActive, true)))
-      .orderBy(asc(productVariants.sortOrder), asc(productVariants.price)),
+      .orderBy(asc(productVariants.sortPriority), asc(productVariants.price)),
     listProductAddons(product),
   ]);
   return variantRows.map((row) => ({

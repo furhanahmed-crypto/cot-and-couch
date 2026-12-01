@@ -20,11 +20,10 @@ export default async function NewProductPage() {
       <ProductBasicsForm
         initial={{
           name: "", slug: "", categoryId: choices.categories[0]?.id ?? "", brandId: "", description: "",
-          status: "draft", isFeatured: false, collectionIds: [], sortOrder: "",
+          status: "draft", isFeatured: false, sortPriority: "",
         }}
         categories={choices.categories}
         brandsByCategory={choices.brandsByCategory}
-        collections={choices.collections}
       />
     </div>
   );

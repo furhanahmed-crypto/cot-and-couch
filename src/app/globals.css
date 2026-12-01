@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./cinema.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -180,6 +181,15 @@ body:has([data-cta-bar]:not([style*="display: none"] [data-cta-bar])) [data-shop
   }
 }
 
+/* ...and lift the back-to-top button above them (phone bar / desktop floating buttons). */
+body:has([data-cta-bar]:not([style*="display: none"] [data-cta-bar])) [data-back-to-top] {
+  bottom: 5.5rem;
+
+  @media (width >= 64rem) {
+    bottom: 10.5rem;
+  }
+}
+
 @keyframes spin-slow {
   to {
     transform: rotate(360deg);
@@ -330,4 +340,43 @@ body:has([data-cta-bar]:not([style*="display: none"] [data-cta-bar])) [data-shop
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.5),
     0 14px 28px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+/*
+ * Toasts (components/ui/sonner.tsx): the icon sits in a round chip tinted by the toast type, in
+ * the same palette as the rest of the site. Sonner is unstyled; these rules only colour the chip.
+ */
+[data-sonner-toast] [data-icon] {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--secondary);
+  color: var(--foreground);
+}
+
+[data-sonner-toast][data-type="success"] [data-icon] {
+  background: color-mix(in srgb, #2f7d4f 14%, var(--card));
+  color: #2f7d4f;
+}
+
+[data-sonner-toast][data-type="error"] [data-icon] {
+  background: color-mix(in srgb, var(--destructive) 12%, var(--card));
+  color: var(--destructive);
+}
+
+[data-sonner-toast][data-type="warning"] [data-icon] {
+  background: color-mix(in srgb, #b7791f 16%, var(--card));
+  color: #b7791f;
+}
+
+.dark [data-sonner-toast][data-type="success"] [data-icon] {
+  color: #5fbf85;
+}
+
+.dark [data-sonner-toast][data-type="warning"] [data-icon] {
+  color: #e0a84a;
 }

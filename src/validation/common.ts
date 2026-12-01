@@ -49,7 +49,7 @@ export const optionalMrpSchema = z.preprocess(
   z.coerce.number().int({ error: "Use whole rupees" }).positive({ error: "MRP must be more than 0" }).nullable(),
 );
 
-export const sortOrderSchema = z.coerce.number().int().min(0).max(9999).default(0);
+export const sortPrioritySchema = z.coerce.number().int().min(0).max(9999).default(0);
 
 /** "" or nothing -> null; otherwise an id. */
 export const optionalIdSchema = z.preprocess((value) => (value === "" || value === undefined ? null : value), idSchema.nullable());

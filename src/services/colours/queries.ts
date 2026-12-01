@@ -10,13 +10,13 @@ export async function listColoursForAdmin(): Promise<ColourAdminRow[]> {
       name: colours.name,
       hex: colours.hex,
       isActive: colours.isActive,
-      sortOrder: colours.sortOrder,
+      sortPriority: colours.sortPriority,
       productCount: countDistinct(productVariants.productId),
     })
     .from(colours)
     .leftJoin(productVariants, eq(productVariants.colourId, colours.id))
     .groupBy(colours.id)
-    .orderBy(asc(colours.sortOrder), asc(colours.name));
+    .orderBy(asc(colours.sortPriority), asc(colours.name));
 }
 
 /** Products with a variant in this colour (0 = safe to delete). */

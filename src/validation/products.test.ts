@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { addonPriceGridSchema, colourFormSchema, qualityFormSchema } from "@/validation/catalogue";
-import { bulkVariantsSchema, productSpecsSchema, variantFormSchema } from "@/validation/products";
+import { bulkVariantsSchema, imageFileSchema, imageOrderSchema, productSpecsSchema, variantFormSchema } from "@/validation/products";
 
 const productId = "8f8a2a3c-6b7d-4e2f-9a1b-1c2d3e4f5a6b";
 
@@ -50,4 +50,29 @@ test("warranty years: empty is allowed, 0 is not", () => {
 test("price grid cells need a price above 0", () => {
   const cell = { addonId: productId, qualityId: productId, price: "0" };
   expect(addonPriceGridSchema.safeParse({ addonIds: [productId], cells: [cell] }).success).toBe(false);
+});
+
+describe("imageFileSchema", () => {
+  const photo = (type: string, bytes: number) => new File([new Uint8Array(bytes)], "photo", { type });
+
+  test("accepts JPG, PNG, WebP and AVIF photos up to 4 MB", () => {
+    for (const type of ["image/jpeg", "image/png", "image/webp", "image/avif"]) {
+      expect(imageFileSchema.safeParse(photo(type, 1000)).success).toBe(true);
+    }
+    expect(imageFileSchema.safeParse(photo("image/jpeg", 4 * 1024 * 1024)).success).toBe(true);
+  });
+
+  test("rejects other file types, big files and missing files", () => {
+    expect(imageFileSchema.safeParse(photo("application/pdf", 1000)).success).toBe(false);
+    expect(imageFileSchema.safeParse(photo("image/gif", 1000)).success).toBe(false);
+    expect(imageFileSchema.safeParse(photo("image/jpeg", 4 * 1024 * 1024 + 1)).success).toBe(false);
+    expect(imageFileSchema.safeParse(null).success).toBe(false);
+  });
+});
+
+describe("imageOrderSchema", () => {
+  test("needs at least one photo id", () => {
+    expect(imageOrderSchema.safeParse({ productId: crypto.randomUUID(), imageIds: [] }).success).toBe(false);
+    expect(imageOrderSchema.safeParse({ productId: crypto.randomUUID(), imageIds: [crypto.randomUUID()] }).success).toBe(true);
+  });
 });

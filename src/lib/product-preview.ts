@@ -34,10 +34,9 @@ export function toPreviewCard(draft: ProductDraft, data: ProductPreviewData): Pr
     brandName: data.brands.find((brand) => brand.id === draft.brandId)?.name ?? null,
     imageUrl: data.imageUrl,
     isFeatured: false,
-    sortOrder: 0,
+    sortPriority: 0,
     createdAt: "",
     specs: {},
-    collectionIds: [],
     colours: data.colours.filter((colour) => usedColourIds.has(colour.id)).map(({ id, name, hex }) => ({ id, name, hex })),
     variants,
   };

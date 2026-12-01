@@ -16,7 +16,6 @@ import { ROUTES } from "@/constants/routes";
 import { useActionToast } from "@/hooks/use-action-toast";
 import { toSlug } from "@/lib/slug";
 import type { OptionItem } from "@/types/admin-products";
-import { CollectionPicker } from "./collection-picker";
 
 type ProductBasicsValues = {
   name: string;
@@ -26,9 +25,8 @@ type ProductBasicsValues = {
   description: string;
   status: ProductStatus;
   isFeatured: boolean;
-  collectionIds: string[];
   /** Shop position as typed; "" = last. */
-  sortOrder: string;
+  sortPriority: string;
 };
 
 type ProductBasicsFormProps = {
@@ -38,12 +36,11 @@ type ProductBasicsFormProps = {
   categories: OptionItem[];
   /** Brands by category id. */
   brandsByCategory: Record<string, OptionItem[]>;
-  collections: OptionItem[];
 };
 
 const toOptions = (items: OptionItem[]) => items.map((item) => ({ value: item.id, label: item.name }));
 
-export function ProductBasicsForm({ productId, initial, categories, brandsByCategory, collections }: ProductBasicsFormProps) {
+export function ProductBasicsForm({ productId, initial, categories, brandsByCategory }: ProductBasicsFormProps) {
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
   const [form, setForm] = useState(initial);
@@ -89,8 +86,17 @@ export function ProductBasicsForm({ productId, initial, categories, brandsByCate
       <FormField id="product-name" label="Name" error={errors.name}>
         <Input id="product-name" value={form.name} aria-invalid={Boolean(errors.name)} onChange={(event) => update({ name: event.target.value, slug: isSlugEdited ? form.slug : toSlug(event.target.value) })} />
       </FormField>
-      <FormField id="product-slug" label="Slug" help="The link: /product/your-slug. If it is taken, -2 is added when you save." error={errors.slug}>
-        <Input id="product-slug" value={form.slug} aria-invalid={Boolean(errors.slug)} onChange={(event) => { setIsSlugEdited(true); update({ slug: event.target.value }); }} />
+      <FormField id="product-slug" label="Slug" help="The link: /product/your-slug. Made from the name; edit it if you like. Each product needs its own." error={errors.slug}>
+        <Input
+          id="product-slug"
+          value={form.slug}
+          aria-invalid={Boolean(errors.slug)}
+          onChange={(event) => {
+            // An empty slug follows the name again (and is made from the name on save).
+            setIsSlugEdited(event.target.value !== "");
+            update({ slug: event.target.value });
+          }}
+        />
       </FormField>
       <FormField id="product-category" label="Category" help={isNew ? "Cannot be changed later." : "Fixed after the product is created."} error={errors.categoryId}>
         <OptionSelect id="product-category" value={form.categoryId} disabled={!isNew} options={toOptions(categories)} isInvalid={Boolean(errors.categoryId)} onChange={(categoryId) => update({ categoryId, brandId: "" })} />
@@ -108,11 +114,10 @@ export function ProductBasicsForm({ productId, initial, categories, brandsByCate
           <OptionSelect id="product-status" value={form.status} options={PRODUCT_STATUSES.map((status) => ({ value: status, label: PRODUCT_STATUS_LABELS[status] }))} onChange={(status) => update({ status: status as ProductStatus })} />
         </FormField>
       )}
-      <FormField id="product-order" label="Order in the shop" help="1 shows first in its category. Leave empty to add it last." error={errors.sortOrder}>
-        <Input id="product-order" type="number" min={1} className="w-32" value={form.sortOrder} aria-invalid={Boolean(errors.sortOrder)} onChange={(event) => update({ sortOrder: event.target.value })} />
+      <FormField id="product-sort-priority" label="Sort priority" help="1 shows first in its category. Leave empty to add it last." error={errors.sortPriority}>
+        <Input id="product-sort-priority" type="number" min={1} className="w-32" value={form.sortPriority} aria-invalid={Boolean(errors.sortPriority)} onChange={(event) => update({ sortPriority: event.target.value })} />
       </FormField>
       <ActiveSwitchField id="product-featured" label="Featured" help="Shown in the Featured section of the home page." checked={form.isFeatured} onCheckedChange={(isFeatured) => update({ isFeatured })} />
-      <CollectionPicker collections={collections} selectedIds={form.collectionIds} onChange={(collectionIds) => update({ collectionIds })} />
       {isNew ? (
         <Button type="button" disabled={isPending} onClick={save}>
           {isPending ? "Adding…" : "Add product"}

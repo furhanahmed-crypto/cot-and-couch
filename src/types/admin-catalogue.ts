@@ -5,19 +5,8 @@ export type ColourAdminRow = {
   name: string;
   hex: string;
   isActive: boolean;
-  sortOrder: number;
+  sortPriority: number;
   /** Products with a variant in this colour. */
-  productCount: number;
-};
-
-export type CollectionAdminRow = {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  isFeatured: boolean;
-  isActive: boolean;
-  sortOrder: number;
   productCount: number;
 };
 
@@ -26,7 +15,7 @@ export type CategoryAdminRow = {
   name: string;
   slug: string;
   isActive: boolean;
-  sortOrder: number;
+  sortPriority: number;
   productCount: number;
 };
 
@@ -38,7 +27,7 @@ export type QualityAdminRow = {
   description: string | null;
   warrantyYears: number | null;
   isActive: boolean;
-  sortOrder: number;
+  sortPriority: number;
   productCount: number;
 };
 
@@ -48,7 +37,7 @@ export type BrandAdminRow = {
   name: string;
   slug: string;
   isActive: boolean;
-  sortOrder: number;
+  sortPriority: number;
   productCount: number;
 };
 
@@ -61,7 +50,7 @@ export type AddonAdminRow = {
   priceUnit: PriceUnit;
   sizeLabel: string | null;
   isActive: boolean;
-  sortOrder: number;
+  sortPriority: number;
   /** Price by quality id. No entry = not offered for that quality. */
   prices: Record<string, number>;
 };

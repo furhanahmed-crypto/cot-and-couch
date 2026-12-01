@@ -8,6 +8,7 @@ import Fade from "embla-carousel-fade";
 import useEmblaCarousel from "embla-carousel-react";
 import { MapPin } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
+import { cn } from "@/lib/utils";
 import type { GalleryPhoto } from "@/types/shop";
 import { HeroDots } from "./hero-dots";
 import { HeroRingBadge } from "./hero-ring-badge";
@@ -35,13 +36,13 @@ export function HeroVisual({ photos }: { photos: GalleryPhoto[] }) {
   const caption = [active.area && `Delivered in ${active.area}`, active.deliveryMonth].filter(Boolean).join(" · ");
 
   return (
-    <div className="fade-up-delay relative mx-auto w-full max-w-xl pt-6 pl-6">
+    <div className="fade-up-delay relative mx-auto w-full max-w-xl pt-6 pl-6 lg:max-w-[max(18rem,min(36rem,calc((100svh-14rem)*0.8+1.5rem)))]">
       <div aria-hidden className="absolute top-0 right-6 bottom-6 left-0 rounded-[2rem] border border-border" />
-      <div ref={emblaRef} className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-muted shadow-xl" aria-roledescription="carousel" aria-label="Recent deliveries">
+      <div ref={emblaRef} className="cinema-open relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-muted shadow-xl" aria-roledescription="carousel" aria-label="Recent deliveries">
         <div className="flex h-full touch-pan-y">
           {slides.map((slide, index) => (
             <div key={slide.id} className="relative min-w-0 shrink-0 grow-0 basis-full" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`}>
-              <Image src={slide.imageUrl} alt={slide.productName ?? "A recent delivery"} fill priority={index === 0} className="object-cover" sizes="(max-width:1024px) 90vw, 40vw" />
+              <Image src={slide.imageUrl} alt={slide.productName ?? "A recent delivery"} fill priority={index === 0} className={cn("object-cover", index === selected && "ken-burns")} sizes="(max-width:1024px) 90vw, 40vw" />
             </div>
           ))}
         </div>

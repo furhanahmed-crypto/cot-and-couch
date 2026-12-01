@@ -17,3 +17,8 @@ export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
 };
 
 export const PRODUCT_STATUS_TONES = { draft: "outline", published: "strong", archived: "neutral" } as const satisfies Record<ProductStatus, string>;
+
+/** Product photo limits, checked in the browser (quick feedback) and again on the server. */
+export const MAX_PRODUCT_IMAGES = 20;
+export const MAX_IMAGE_MB = 4;
+export const PRODUCT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];

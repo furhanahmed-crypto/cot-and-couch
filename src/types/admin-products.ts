@@ -1,8 +1,8 @@
 import type { ProductStatus } from "@/constants/products";
 import type { AddonAdminRow, QualityAdminRow } from "@/types/admin-catalogue";
 
-/** "order" = the shop order (`products.sort_order`), the default. */
-export const PRODUCT_SORTS = ["order", "updated", "name", "price"] as const;
+/** "sort_priority" = the shop order (`products.sort_priority`), the default. */
+export const PRODUCT_SORTS = ["sort_priority", "updated", "name", "price"] as const;
 export type ProductAdminSort = (typeof PRODUCT_SORTS)[number];
 
 export type ProductAdminFilters = {
@@ -30,6 +30,9 @@ export type ProductAdminRow = {
 };
 
 export type OptionItem = { id: string; name: string };
+
+/** A product photo in the admin, listed by sort priority (1 first). */
+export type ProductImageAdmin = { id: string; url: string; isPrimary: boolean };
 
 export type ProductFilterOptions = {
   categories: OptionItem[];
@@ -61,7 +64,7 @@ export type ProductEditorData = {
     description: string | null;
     status: ProductStatus;
     isFeatured: boolean;
-    sortOrder: number;
+    sortPriority: number;
     brandId: string | null;
     updatedAt: string;
   };
@@ -69,9 +72,7 @@ export type ProductEditorData = {
   brands: OptionItem[];
   qualities: QualityAdminRow[];
   colours: (OptionItem & { hex: string; isActive: boolean })[];
-  collections: OptionItem[];
-  collectionIds: string[];
-  images: { url: string; alt: string | null }[];
+  images: ProductImageAdmin[];
   specs: { label: string; value: string }[];
   variants: VariantAdminRow[];
   addons: AddonAdminRow[];

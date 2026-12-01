@@ -58,7 +58,7 @@ export async function listOrdersForAdmin(filters: OrderAdminFilters): Promise<Pa
 }
 
 async function listOrderItems(orderId: string): Promise<OrderDetailItem[]> {
-  const itemRows = await db.select().from(orderItems).where(eq(orderItems.orderId, orderId)).orderBy(asc(orderItems.sortOrder));
+  const itemRows = await db.select().from(orderItems).where(eq(orderItems.orderId, orderId)).orderBy(asc(orderItems.sortPriority));
   const addonRows = itemRows.length
     ? await db.select().from(orderItemAddons).where(inArray(orderItemAddons.orderItemId, itemRows.map((item) => item.id)))
     : [];

@@ -2,10 +2,10 @@ import { describe, expect, test } from "vitest";
 import { EMPTY_FILTERS, filterAndSortCards, getCardPrice, parseProductFilters, toFilterQuery } from "@/lib/product-filters";
 import type { ProductCardItem } from "@/types/catalogue";
 
-function card(id: string, sortOrder: number, variants: ProductCardItem["variants"], specs = {}): ProductCardItem {
+function card(id: string, sortPriority: number, variants: ProductCardItem["variants"], specs = {}): ProductCardItem {
   return {
     id, slug: id, name: `Cot ${id}`, description: null, categorySlug: "cots", brandId: null, brandName: null, imageUrl: null,
-    isFeatured: false, sortOrder, createdAt: "2026-11-01", specs, collectionIds: [], colours: [], variants,
+    isFeatured: false, sortPriority, createdAt: "2026-11-01", specs, colours: [], variants,
   };
 }
 

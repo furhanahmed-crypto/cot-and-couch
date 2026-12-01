@@ -132,17 +132,6 @@ export function ProductPageSkeleton() {
   );
 }
 
-export function CollectionPageSkeleton() {
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
-      <Skeleton className="mb-2 h-3 w-24" />
-      <Skeleton className="mb-3 h-9 w-56" />
-      <Skeleton className="mb-8 h-4 w-80 max-w-full" />
-      <ProductGridSkeleton />
-    </div>
-  );
-}
-
 export function ShortlistPageSkeleton() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">

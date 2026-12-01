@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { BackToTop } from "@/components/shop/footer/back-to-top";
 import { ShopFooter } from "@/components/shop/shop-footer";
 import { ShopHeader } from "@/components/shop/shop-header";
 import { ShopHeaderSkeleton } from "@/components/shop/shop-skeletons";
@@ -21,6 +22,7 @@ export default function ShopLayout({
   return (
     <>
       <ShopStoreLoader />
+      <BackToTop />
       <Suspense fallback={<ShopHeaderSkeleton />}>
         <ShopHeaderSlot />
       </Suspense>

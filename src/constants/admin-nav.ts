@@ -3,7 +3,6 @@ import {
   FolderTree,
   Images,
   LayoutDashboard,
-  Layers,
   ReceiptText,
   Settings,
   UserRound,
@@ -30,7 +29,6 @@ const ADMIN_NAV: AdminNavSection[] = [
     items: [
       { label: "Products", href: ROUTES.admin.products, icon: Boxes },
       { label: "Categories", href: ROUTES.admin.categories, icon: FolderTree, isAdminOnly: true },
-      { label: "Collections", href: ROUTES.admin.collections, icon: Layers, isAdminOnly: true },
     ],
   },
   {

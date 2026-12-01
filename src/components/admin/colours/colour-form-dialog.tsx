@@ -16,11 +16,11 @@ type ColourFormDialogProps = {
   colour?: ColourAdminRow;
 };
 
-const NEW_COLOUR = { name: "", hex: "#C19A6B", isActive: true, sortOrder: "0" };
+const NEW_COLOUR = { name: "", hex: "#C19A6B", isActive: true, sortPriority: "0" };
 
 export function ColourFormDialog({ open, onOpenChange, colour }: ColourFormDialogProps) {
   const [form, setForm] = useState(
-    colour ? { name: colour.name, hex: colour.hex, isActive: colour.isActive, sortOrder: String(colour.sortOrder) } : NEW_COLOUR,
+    colour ? { name: colour.name, hex: colour.hex, isActive: colour.isActive, sortPriority: String(colour.sortPriority) } : NEW_COLOUR,
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { run, isPending } = useActionToast();
@@ -64,8 +64,8 @@ export function ColourFormDialog({ open, onOpenChange, colour }: ColourFormDialo
           <Input id="colour-hex" value={form.hex} aria-invalid={Boolean(errors.hex)} onChange={(event) => setForm({ ...form, hex: event.target.value })} />
         </div>
       </FormField>
-      <FormField id="colour-order" label="Order" help="Lower numbers show first." error={errors.sortOrder}>
-        <Input id="colour-order" type="number" min={0} value={form.sortOrder} onChange={(event) => setForm({ ...form, sortOrder: event.target.value })} />
+      <FormField id="colour-sort-priority" label="Sort priority" help="Lower numbers show first." error={errors.sortPriority}>
+        <Input id="colour-sort-priority" type="number" min={0} value={form.sortPriority} onChange={(event) => setForm({ ...form, sortPriority: event.target.value })} />
       </FormField>
       <ActiveSwitchField
         id="colour-active"

@@ -5,7 +5,7 @@ import { toRupees } from "@/lib/money";
 import type { AddonAdminRow } from "@/types/admin-catalogue";
 
 async function listAddons(where: SQL | undefined): Promise<AddonAdminRow[]> {
-  const rows = await db.select().from(addons).where(where).orderBy(asc(addons.sortOrder), asc(addons.name));
+  const rows = await db.select().from(addons).where(where).orderBy(asc(addons.sortPriority), asc(addons.name));
   if (!rows.length) return [];
   const priceRows = await db
     .select()
@@ -20,7 +20,7 @@ async function listAddons(where: SQL | undefined): Promise<AddonAdminRow[]> {
     priceUnit: row.priceUnit,
     sizeLabel: row.sizeLabel,
     isActive: row.isActive,
-    sortOrder: row.sortOrder,
+    sortPriority: row.sortPriority,
     prices: Object.fromEntries(
       priceRows.filter((price) => price.addonId === row.id).map((price) => [price.qualityId, toRupees(price.price)]),
     ),

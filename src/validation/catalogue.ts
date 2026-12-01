@@ -6,33 +6,22 @@ import {
   optionalTextSchema,
   priceSchema,
   requiredText,
-  slugSchema,
-  sortOrderSchema,
+  sortPrioritySchema,
 } from "./common";
 
 export const colourFormSchema = z.object({
   name: requiredText("Name", 60),
   hex: z.string().trim().regex(/^#[0-9A-Fa-f]{6}$/, { error: "Colour must look like #C19A6B" }),
   isActive: z.boolean().default(true),
-  sortOrder: sortOrderSchema,
+  sortPriority: sortPrioritySchema,
 });
 export type ColourFormInput = z.input<typeof colourFormSchema>;
-
-export const collectionFormSchema = z.object({
-  name: requiredText("Name"),
-  slug: slugSchema.min(1, { error: "Slug is required" }),
-  description: optionalTextSchema,
-  isFeatured: z.boolean().default(false),
-  isActive: z.boolean().default(true),
-  sortOrder: sortOrderSchema,
-});
-export type CollectionFormInput = z.input<typeof collectionFormSchema>;
 
 /** Slug is not editable: code depends on the category slugs. */
 export const categoryFormSchema = z.object({
   name: requiredText("Name", 60),
   isActive: z.boolean(),
-  sortOrder: sortOrderSchema,
+  sortPriority: sortPrioritySchema,
 });
 export type CategoryFormInput = z.input<typeof categoryFormSchema>;
 
@@ -45,7 +34,7 @@ export const qualityFormSchema = z.object({
     z.coerce.number().int().min(1, { error: "Warranty must be at least 1 year" }).max(50).nullable(),
   ),
   isActive: z.boolean().default(true),
-  sortOrder: sortOrderSchema,
+  sortPriority: sortPrioritySchema,
 });
 export type QualityFormInput = z.input<typeof qualityFormSchema>;
 
@@ -53,7 +42,7 @@ export const brandFormSchema = z.object({
   categoryId: idSchema,
   name: requiredText("Name", 80),
   isActive: z.boolean().default(true),
-  sortOrder: sortOrderSchema,
+  sortPriority: sortPrioritySchema,
 });
 export type BrandFormInput = z.input<typeof brandFormSchema>;
 
@@ -66,7 +55,7 @@ export const addonFormSchema = z.object({
   priceUnit: z.enum(PRICE_UNITS).default("fixed"),
   sizeLabel: optionalTextSchema,
   isActive: z.boolean().default(true),
-  sortOrder: sortOrderSchema,
+  sortPriority: sortPrioritySchema,
 });
 export type AddonFormInput = z.input<typeof addonFormSchema>;
 

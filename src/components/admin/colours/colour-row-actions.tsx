@@ -14,7 +14,7 @@ export function ColourRowActions({ colour }: { colour: ColourAdminRow }) {
   const { run, isPending } = useActionToast();
 
   function setActive(isActive: boolean) {
-    const input = { name: colour.name, hex: colour.hex, isActive, sortOrder: colour.sortOrder };
+    const input = { name: colour.name, hex: colour.hex, isActive, sortPriority: colour.sortPriority };
     run(
       () => updateColourAction(colour.id, input),
       { loading: "Saving…", success: isActive ? "Colour activated" : "Colour deactivated", error: "Could not save the colour" },

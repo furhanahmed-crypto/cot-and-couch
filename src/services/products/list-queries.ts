@@ -31,17 +31,18 @@ function orderFor(sort: ProductAdminSort) {
   if (sort === "name") return [asc(products.name)];
   if (sort === "price") return [sql`${minPrice} asc nulls last`, asc(products.name)];
   if (sort === "updated") return [desc(products.updatedAt)];
-  // Shop order: category by category, then each product's order number.
-  return [asc(categories.sortOrder), asc(products.sortOrder), asc(products.name)];
+  // Shop order: category by category, then each product's sort priority (1 first).
+  return [asc(categories.sortPriority), asc(products.sortPriority), asc(products.name)];
 }
 
+/** Each product's main photo (primary first, then by sort priority). */
 async function listFirstImages(productIds: string[]): Promise<Map<string, string>> {
   if (!productIds.length) return new Map();
   const rows = await db
     .select({ productId: productImages.productId, url: productImages.url })
     .from(productImages)
     .where(inArray(productImages.productId, productIds))
-    .orderBy(asc(productImages.sortOrder));
+    .orderBy(desc(productImages.isPrimary), asc(productImages.sortPriority));
   const firstByProduct = new Map<string, string>();
   for (const row of rows) if (!firstByProduct.has(row.productId)) firstByProduct.set(row.productId, row.url);
   return firstByProduct;
@@ -64,7 +65,7 @@ export async function listProductsForAdmin(filters: ProductAdminFilters): Promis
     .leftJoin(brands, eq(brands.id, products.brandId))
     .leftJoin(productVariants, eq(productVariants.productId, products.id))
     .where(where)
-    .groupBy(products.id, categories.name, categories.sortOrder, brands.name)
+    .groupBy(products.id, categories.name, categories.sortPriority, brands.name)
     .orderBy(...orderFor(filters.sort))
     .limit(PAGE_SIZE)
     .offset(getPageOffset(page));

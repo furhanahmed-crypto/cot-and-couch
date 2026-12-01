@@ -7,6 +7,7 @@ import {
   pgTable,
   text,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { brands, categories, colours, qualities } from "./catalogue";
@@ -27,7 +28,7 @@ export const products = pgTable(
     description: text("description"),
     status: productStatusEnum("status").notNull().default("draft"),
     isFeatured: boolean("is_featured").notNull().default(false),
-    sortOrder: integer("sort_order").notNull().default(0),
+    sortPriority: integer("sort_priority").notNull().default(0),
     ...timestamps,
   },
   (table) => [
@@ -36,6 +37,10 @@ export const products = pgTable(
   ],
 ).enableRLS();
 
+/**
+ * Product photos (stored in Cloudflare R2, or a site path).
+ * `sort_priority`: lower shows first (1, 2, 3…). `is_primary`: the photo on cards; at most one per product.
+ */
 export const productImages = pgTable(
   "product_images",
   {
@@ -45,10 +50,14 @@ export const productImages = pgTable(
       .references(() => products.id, { onDelete: "cascade" }),
     url: text("url").notNull(),
     alt: text("alt"),
-    sortOrder: integer("sort_order").notNull().default(0),
+    sortPriority: integer("sort_priority").notNull().default(0),
+    isPrimary: boolean("is_primary").notNull().default(false),
     createdAt: createdAt(),
   },
-  (table) => [index("product_images_product_sort_idx").on(table.productId, table.sortOrder)],
+  (table) => [
+    index("product_images_product_sort_priority_idx").on(table.productId, table.sortPriority),
+    uniqueIndex("product_images_one_primary_idx").on(table.productId).where(sql`${table.isPrimary}`),
+  ],
 ).enableRLS();
 
 /** Label / value facts shown on the product page (Comfort: Firm…). */
@@ -61,7 +70,7 @@ export const productSpecs = pgTable(
       .references(() => products.id, { onDelete: "cascade" }),
     label: text("label").notNull(),
     value: text("value").notNull(),
-    sortOrder: integer("sort_order").notNull().default(0),
+    sortPriority: integer("sort_priority").notNull().default(0),
   },
   (table) => [unique("product_specs_product_label_key").on(table.productId, table.label)],
 ).enableRLS();
@@ -88,7 +97,7 @@ export const productVariants = pgTable(
     mrp: money("mrp"),
     price: money("price").notNull(),
     isActive: boolean("is_active").notNull().default(true),
-    sortOrder: integer("sort_order").notNull().default(0),
+    sortPriority: integer("sort_priority").notNull().default(0),
     ...timestamps,
   },
   (table) => [

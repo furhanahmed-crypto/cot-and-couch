@@ -9,7 +9,7 @@ const categoryColumns = {
   name: categories.name,
   slug: categories.slug,
   isActive: categories.isActive,
-  sortOrder: categories.sortOrder,
+  sortPriority: categories.sortPriority,
   productCount: count(products.id),
 };
 
@@ -19,7 +19,7 @@ export async function listCategoriesForAdmin(): Promise<CategoryAdminRow[]> {
     .from(categories)
     .leftJoin(products, eq(products.categoryId, categories.id))
     .groupBy(categories.id)
-    .orderBy(asc(categories.sortOrder));
+    .orderBy(asc(categories.sortPriority));
 }
 
 async function listQualities(categoryId: string): Promise<QualityAdminRow[]> {
@@ -27,26 +27,26 @@ async function listQualities(categoryId: string): Promise<QualityAdminRow[]> {
     .select({
       id: qualities.id, categoryId: qualities.categoryId, name: qualities.name, slug: qualities.slug,
       description: qualities.description, warrantyYears: qualities.warrantyYears, isActive: qualities.isActive,
-      sortOrder: qualities.sortOrder, productCount: countDistinct(productVariants.productId),
+      sortPriority: qualities.sortPriority, productCount: countDistinct(productVariants.productId),
     })
     .from(qualities)
     .leftJoin(productVariants, eq(productVariants.qualityId, qualities.id))
     .where(eq(qualities.categoryId, categoryId))
     .groupBy(qualities.id)
-    .orderBy(asc(qualities.sortOrder), asc(qualities.name));
+    .orderBy(asc(qualities.sortPriority), asc(qualities.name));
 }
 
 async function listBrands(categoryId: string): Promise<BrandAdminRow[]> {
   return db
     .select({
       id: brands.id, categoryId: brands.categoryId, name: brands.name, slug: brands.slug,
-      isActive: brands.isActive, sortOrder: brands.sortOrder, productCount: count(products.id),
+      isActive: brands.isActive, sortPriority: brands.sortPriority, productCount: count(products.id),
     })
     .from(brands)
     .leftJoin(products, eq(products.brandId, brands.id))
     .where(eq(brands.categoryId, categoryId))
     .groupBy(brands.id)
-    .orderBy(asc(brands.sortOrder), asc(brands.name));
+    .orderBy(asc(brands.sortPriority), asc(brands.name));
 }
 
 async function listSizeLabels(categoryId: string): Promise<string[]> {

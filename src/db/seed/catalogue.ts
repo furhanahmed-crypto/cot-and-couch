@@ -23,12 +23,12 @@ export async function seedCategoriesAndColours() {
   const categoryRows = CATEGORIES.map((category, index) => ({
     id: newId(),
     ...category,
-    sortOrder: index + 1,
+    sortPriority: index + 1,
   }));
   const colourRows = COLOURS.map((colour, index) => ({
     id: newId(),
     ...colour,
-    sortOrder: index + 1,
+    sortPriority: index + 1,
   }));
 
   await db.batch([

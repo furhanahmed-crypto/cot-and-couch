@@ -30,7 +30,7 @@ export function ProductsToolbar({ options }: { options: ProductFilterOptions }) 
       />
       {options.brands.length ? <FilterSelect paramName="brand" allLabel="All brands" options={toOptions(options.brands)} /> : null}
       {options.qualities.length ? <FilterSelect paramName="quality" allLabel="All qualities" options={toOptions(options.qualities)} /> : null}
-      <FilterSelect paramName="sort" allLabel="Sort: Shop order" options={SORT_OPTIONS} />
+      <FilterSelect paramName="sort" allLabel="Sort: By sort priority" options={SORT_OPTIONS} />
     </TableToolbar>
   );
 }

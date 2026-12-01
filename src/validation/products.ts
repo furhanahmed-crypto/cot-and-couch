@@ -1,8 +1,7 @@
 import { z } from "zod";
-import { PRODUCT_STATUSES } from "@/constants/products";
+import { MAX_IMAGE_MB, MAX_PRODUCT_IMAGES, PRODUCT_IMAGE_TYPES, PRODUCT_STATUSES } from "@/constants/products";
 import {
   idSchema,
-  imageUrlSchema,
   optionalCountSchema,
   optionalIdSchema,
   optionalInchesSchema,
@@ -13,7 +12,6 @@ import {
   slugSchema,
 } from "./common";
 
-const MAX_IMAGES = 20;
 const MAX_SPECS = 30;
 const MAX_BULK_VARIANTS = 500;
 
@@ -26,19 +24,24 @@ export const productBasicsSchema = z.object({
   description: optionalTextSchema,
   status: z.enum(PRODUCT_STATUSES).default("draft"),
   isFeatured: z.boolean().default(false),
-  collectionIds: z.array(idSchema).max(50).default([]),
   /** Position in the shop (1 = first). Empty on a new product = last in its category. */
-  sortOrder: optionalCountSchema.default(null),
+  sortPriority: optionalCountSchema.default(null),
 });
 export type ProductBasicsInput = z.input<typeof productBasicsSchema>;
 
 export const productStatusSchema = z.object({ productId: idSchema, status: z.enum(PRODUCT_STATUSES) });
 
-export const productImagesSchema = z.object({
+/** One uploaded photo: JPG, PNG, WebP or AVIF, at most MAX_IMAGE_MB. */
+export const imageFileSchema = z
+  .file({ error: "Choose a photo to upload" })
+  .mime(PRODUCT_IMAGE_TYPES, { error: "Use a JPG, PNG, WebP or AVIF photo" })
+  .max(MAX_IMAGE_MB * 1024 * 1024, { error: `Each photo must be ${MAX_IMAGE_MB} MB or smaller` });
+
+/** The product's photos in their new order: every photo exactly once. */
+export const imageOrderSchema = z.object({
   productId: idSchema,
-  images: z.array(z.object({ url: imageUrlSchema, alt: optionalTextSchema })).max(MAX_IMAGES),
+  imageIds: z.array(idSchema).min(1).max(MAX_PRODUCT_IMAGES),
 });
-export type ProductImagesInput = z.input<typeof productImagesSchema>;
 
 export const productSpecsSchema = z.object({
   productId: idSchema,

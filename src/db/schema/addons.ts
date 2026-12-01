@@ -31,7 +31,7 @@ export const addons = pgTable(
     kind: addonKindEnum("kind").notNull().default("addon"),
     priceUnit: priceUnitEnum("price_unit").notNull().default("fixed"),
     sizeLabel: text("size_label"),
-    sortOrder: integer("sort_order").notNull().default(0),
+    sortPriority: integer("sort_priority").notNull().default(0),
     isActive: boolean("is_active").notNull().default(true),
     ...timestamps,
   },

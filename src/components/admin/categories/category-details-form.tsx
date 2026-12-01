@@ -10,7 +10,7 @@ import { useActionToast } from "@/hooks/use-action-toast";
 import type { CategoryAdminRow } from "@/types/admin-catalogue";
 
 function toForm(category: CategoryAdminRow) {
-  return { name: category.name, isActive: category.isActive, sortOrder: String(category.sortOrder) };
+  return { name: category.name, isActive: category.isActive, sortPriority: String(category.sortPriority) };
 }
 
 export function CategoryDetailsForm({ category }: { category: CategoryAdminRow }) {
@@ -40,8 +40,8 @@ export function CategoryDetailsForm({ category }: { category: CategoryAdminRow }
       <FormField id="category-slug" label="Slug" help="Fixed: the site's links and code depend on it.">
         <Input id="category-slug" value={category.slug} disabled />
       </FormField>
-      <FormField id="category-order" label="Order" help="Lower numbers show first in the shop menu." error={errors.sortOrder}>
-        <Input id="category-order" type="number" min={0} value={form.sortOrder} onChange={(event) => setForm({ ...form, sortOrder: event.target.value })} />
+      <FormField id="category-sort-priority" label="Sort priority" help="Lower numbers show first in the shop menu." error={errors.sortPriority}>
+        <Input id="category-sort-priority" type="number" min={0} value={form.sortPriority} onChange={(event) => setForm({ ...form, sortPriority: event.target.value })} />
       </FormField>
       <ActiveSwitchField
         id="category-active"

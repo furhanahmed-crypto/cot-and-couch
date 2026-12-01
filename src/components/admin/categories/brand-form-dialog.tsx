@@ -12,7 +12,7 @@ import type { BrandAdminRow } from "@/types/admin-catalogue";
 type BrandFormDialogProps = { open: boolean; onOpenChange: (open: boolean) => void; categoryId: string; brand?: BrandAdminRow };
 
 function toForm(brand?: BrandAdminRow) {
-  return { name: brand?.name ?? "", isActive: brand?.isActive ?? true, sortOrder: String(brand?.sortOrder ?? 0) };
+  return { name: brand?.name ?? "", isActive: brand?.isActive ?? true, sortPriority: String(brand?.sortPriority ?? 0) };
 }
 
 export function BrandFormDialog({ open, onOpenChange, categoryId, brand }: BrandFormDialogProps) {
@@ -45,8 +45,8 @@ export function BrandFormDialog({ open, onOpenChange, categoryId, brand }: Brand
       <FormField id="brand-name" label="Name" error={errors.name}>
         <Input id="brand-name" value={form.name} aria-invalid={Boolean(errors.name)} onChange={(event) => setForm({ ...form, name: event.target.value })} />
       </FormField>
-      <FormField id="brand-order" label="Order" help="Lower numbers show first." error={errors.sortOrder}>
-        <Input id="brand-order" type="number" min={0} value={form.sortOrder} onChange={(event) => setForm({ ...form, sortOrder: event.target.value })} />
+      <FormField id="brand-sort-priority" label="Sort priority" help="Lower numbers show first." error={errors.sortPriority}>
+        <Input id="brand-sort-priority" type="number" min={0} value={form.sortPriority} onChange={(event) => setForm({ ...form, sortPriority: event.target.value })} />
       </FormField>
       <ActiveSwitchField id="brand-active" label="Active" help="Inactive brands cannot be chosen for new products." checked={form.isActive} onCheckedChange={(isActive) => setForm({ ...form, isActive })} />
     </FormDialog>

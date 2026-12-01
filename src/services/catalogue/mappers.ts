@@ -1,10 +1,9 @@
 import { getCategoryCoverImage, getShopCategoryName } from "@/constants/categories";
 import { toRupees, toRupeesOrNull } from "@/lib/money";
-import type { CategoryRow, CollectionRow, ProductVariantRow, QualityRow } from "@/types/db";
+import type { CategoryRow, ProductVariantRow, QualityRow } from "@/types/db";
 import type {
   CardVariant,
   CategoryItem,
-  CollectionItem,
   ColourItem,
   QualityItem,
   VariantOption,
@@ -26,16 +25,6 @@ export function toQualityItem(row: Pick<QualityRow, "id" | "name" | "slug" | "de
     slug: row.slug,
     description: row.description,
     warrantyYears: row.warrantyYears,
-  };
-}
-
-export function toCollectionItem(row: CollectionRow): CollectionItem {
-  return {
-    id: row.id,
-    name: row.name,
-    slug: row.slug,
-    description: row.description,
-    isFeatured: row.isFeatured,
   };
 }
 

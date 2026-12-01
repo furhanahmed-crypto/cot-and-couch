@@ -76,7 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           <TooltipProvider>
             {children}
-            <Toaster richColors position="top-center" />
+            <Toaster />
           </TooltipProvider>
         </ThemeProvider>
       </body>

@@ -43,7 +43,7 @@ function toItemRows(orderId: string, lines: OrderLine[]) {
     unitMrp: toMoneyOrNull(line.variant.mrp),
     unitPrice: toMoney(line.unitPrice),
     lineTotal: toMoney(line.lineTotal),
-    sortOrder: index,
+    sortPriority: index,
   }));
 }
 

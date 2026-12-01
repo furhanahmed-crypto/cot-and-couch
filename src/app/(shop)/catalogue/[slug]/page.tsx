@@ -9,7 +9,6 @@ import { CATEGORY_SLUGS } from "@/constants/categories";
 import { ROUTES } from "@/constants/routes";
 import { getCategoryBySlug, getCategoryFacets } from "@/services/catalogue/category-queries";
 import { listProductCardsByCategory } from "@/services/catalogue/product-card-queries";
-import { listCollections } from "@/services/collections/queries";
 
 // Category slugs are fixed, so the build does not need the database.
 export function generateStaticParams() {
@@ -31,15 +30,11 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
   const category = await getCategoryBySlug(slug);
   if (!category) notFound();
 
-  const [cards, facets, collections] = await Promise.all([
-    listProductCardsByCategory(category.id),
-    getCategoryFacets(category.id),
-    listCollections(),
-  ]);
+  const [cards, facets] = await Promise.all([listProductCardsByCategory(category.id), getCategoryFacets(category.id)]);
 
   return (
     <>
-      <CategoryPlp category={category} cards={cards} facets={facets} collections={collections} />
+      <CategoryPlp category={category} cards={cards} facets={facets} />
       <div className="mx-auto max-w-7xl px-3 pb-8 sm:px-4 md:px-6">
         <Suspense fallback={<ReelsStripSkeleton />}>
           <ReelsStrip tag={category.slug} />

@@ -7,7 +7,7 @@ import type { SeededAddon, SeededCategory, SeededVariant } from "./types";
 
 /** One product per range row on the sheet; its quality is that range (add-ons are priced per quality). */
 type SofaRange = SofaProductSeed & { productId: string; qualityId: string };
-type SofaAddon = SeededAddon & { productId: string; kind: "addon" | "recliner"; sortOrder: number };
+type SofaAddon = SeededAddon & { productId: string; kind: "addon" | "recliner"; sortPriority: number };
 
 function buildVariants(range: SofaRange): SeededVariant[] {
   return range.variants.map((variant) => ({
@@ -32,7 +32,7 @@ function buildAddons(range: SofaRange): SofaAddon[] {
     name: addon.name,
     kind: addon.kind,
     priceUnit: addon.priceUnit,
-    sortOrder: index + 1,
+    sortPriority: index + 1,
     prices: { [range.qualityId]: addon.price },
   }));
 }
@@ -42,29 +42,29 @@ export async function seedSofas(categoryId: string): Promise<SeededCategory> {
   const variants = ranges.flatMap(buildVariants);
   const addons = ranges.flatMap(buildAddons);
 
-  const sortOrders = rankByLowestPrice(lowestPriceOf(ranges.map((range) => range.productId), variants));
+  const sortPriorities = rankByLowestPrice(lowestPriceOf(ranges.map((range) => range.productId), variants));
 
   await db.batch([
     db.insert(schema.qualities).values(
-      ranges.map((range, index) => ({ id: range.qualityId, categoryId, name: range.name, slug: range.slug, sortOrder: sortOrders[index] })),
+      ranges.map((range, index) => ({ id: range.qualityId, categoryId, name: range.name, slug: range.slug, sortPriority: sortPriorities[index] })),
     ),
     db.insert(schema.products).values(
       ranges.map((range, index) => ({
         id: range.productId, categoryId, name: range.name, slug: range.slug, description: SOFA_DESCRIPTIONS[range.slug] ?? null,
-        status: "published" as const, sortOrder: sortOrders[index],
-        isFeatured: sortOrders[index] === 1, // demo: the cheapest product of each category is featured
+        status: "published" as const, sortPriority: sortPriorities[index],
+        isFeatured: sortPriorities[index] === 1, // demo: the cheapest product of each category is featured
       })),
     ),
     db.insert(schema.productVariants).values(
       variants.map((variant, index) => ({
         id: variant.id, productId: variant.productId, sku: variant.sku, sizeLabel: variant.sizeLabel,
-        seats: variant.seats, qualityId: variant.qualityId, price: toMoney(variant.price), sortOrder: index + 1,
+        seats: variant.seats, qualityId: variant.qualityId, price: toMoney(variant.price), sortPriority: index + 1,
       })),
     ),
     db.insert(schema.addons).values(
       addons.map((addon) => ({
         id: addon.id, categoryId, productId: addon.productId, name: addon.name,
-        kind: addon.kind, priceUnit: addon.priceUnit, sortOrder: addon.sortOrder,
+        kind: addon.kind, priceUnit: addon.priceUnit, sortPriority: addon.sortPriority,
       })),
     ),
     db.insert(schema.addonPrices).values(

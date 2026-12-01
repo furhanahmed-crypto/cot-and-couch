@@ -1,4 +1,4 @@
-import { asc, count, eq, inArray } from "drizzle-orm";
+import { asc, count, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { cartItemAddons, cartItems, colours, productImages, productVariants, products, qualities } from "@/db/schema";
 import { toRupees, toRupeesOrNull } from "@/lib/money";
@@ -72,7 +72,7 @@ export async function listCartLines(profileId: string): Promise<CartLine[]> {
       .select()
       .from(productImages)
       .where(inArray(productImages.productId, rows.map((row) => row.product.id)))
-      .orderBy(asc(productImages.sortOrder)),
+      .orderBy(desc(productImages.isPrimary), asc(productImages.sortPriority)),
   ]);
   const addonOptions = await listAddonOptionsByIds([...new Set(links.map((link) => link.addonId))]);
   return rows.map((row) => {

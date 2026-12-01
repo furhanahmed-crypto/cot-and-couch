@@ -16,7 +16,7 @@ export async function listGalleryPhotos(): Promise<GalleryPhoto[]> {
     .from(media)
     .leftJoin(products, and(eq(products.id, media.productId), eq(products.status, "published")))
     .where(and(eq(media.type, "gallery"), eq(media.isPublished, true)))
-    .orderBy(asc(media.sortOrder));
+    .orderBy(asc(media.sortPriority));
   return rows;
 }
 
@@ -28,7 +28,7 @@ export async function listReels(tag?: string): Promise<ReelItem[]> {
     .select()
     .from(media)
     .where(and(eq(media.type, "reel"), eq(media.isPublished, true)))
-    .orderBy(asc(media.sortOrder));
+    .orderBy(asc(media.sortPriority));
   return rows
     .filter((row) => !tag || row.tags.includes(tag))
     .flatMap((row) =>

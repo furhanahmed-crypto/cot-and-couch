@@ -18,7 +18,7 @@ function toForm(quality?: QualityAdminRow) {
     description: quality?.description ?? "",
     warrantyYears: quality?.warrantyYears ? String(quality.warrantyYears) : "",
     isActive: quality?.isActive ?? true,
-    sortOrder: String(quality?.sortOrder ?? 0),
+    sortPriority: String(quality?.sortPriority ?? 0),
   };
 }
 
@@ -60,8 +60,8 @@ export function QualityFormDialog({ open, onOpenChange, categoryId, quality }: Q
         <FormField id="quality-warranty" label="Warranty (years)" help="Leave empty if not given." error={errors.warrantyYears}>
           <Input id="quality-warranty" type="number" min={1} value={form.warrantyYears} onChange={(event) => setForm({ ...form, warrantyYears: event.target.value })} />
         </FormField>
-        <FormField id="quality-order" label="Order" error={errors.sortOrder}>
-          <Input id="quality-order" type="number" min={0} value={form.sortOrder} onChange={(event) => setForm({ ...form, sortOrder: event.target.value })} />
+        <FormField id="quality-sort-priority" label="Sort priority" help="Lower numbers show first." error={errors.sortPriority}>
+          <Input id="quality-sort-priority" type="number" min={0} value={form.sortPriority} onChange={(event) => setForm({ ...form, sortPriority: event.target.value })} />
         </FormField>
       </div>
       <ActiveSwitchField id="quality-active" label="Active" help="Inactive qualities cannot be chosen for new variants." checked={form.isActive} onCheckedChange={(isActive) => setForm({ ...form, isActive })} />

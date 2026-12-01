@@ -25,7 +25,7 @@ export async function createAddon(data: AddonData): Promise<void> {
 export async function updateAddon(id: string, data: AddonData): Promise<void> {
   const changes = {
     name: data.name, kind: data.kind, priceUnit: data.priceUnit, sizeLabel: data.sizeLabel,
-    isActive: data.isActive, sortOrder: data.sortOrder,
+    isActive: data.isActive, sortPriority: data.sortPriority,
   };
   await db.update(addons).set(changes).where(eq(addons.id, id));
 }

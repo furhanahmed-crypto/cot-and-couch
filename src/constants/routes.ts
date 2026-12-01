@@ -7,7 +7,6 @@ export const ROUTES = {
   /** With a quality id, the product page opens on that quality. */
   product: (slug: string, qualityId?: string | null) =>
     qualityId ? `/product/${slug}?quality=${qualityId}` : `/product/${slug}`,
-  collection: (slug: string) => `/collections/${slug}`,
   shortlist: "/shortlist",
   cart: "/cart",
   search: "/search",
@@ -20,7 +19,6 @@ export const ROUTES = {
     product: (id: string, tab?: string) => (tab ? `/admin/products/${id}?tab=${tab}` : `/admin/products/${id}`),
     categories: "/admin/categories",
     category: (id: string, tab?: string) => (tab ? `/admin/categories/${id}?tab=${tab}` : `/admin/categories/${id}`),
-    collections: "/admin/collections",
     orders: "/admin/orders",
     newOrder: "/admin/orders/new",
     order: (id: string) => `/admin/orders/${id}`,

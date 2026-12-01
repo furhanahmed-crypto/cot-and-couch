@@ -5,7 +5,6 @@ export * from "./users";
 export * from "./catalogue";
 export * from "./products";
 export * from "./addons";
-export * from "./collections";
 export * from "./shop";
 export * from "./orders";
 export * from "./leads";

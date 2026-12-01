@@ -19,14 +19,6 @@ export type QualityItem = {
   warrantyYears: number | null;
 };
 
-export type CollectionItem = {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  isFeatured: boolean;
-};
-
 /** Just enough of a variant for list filters and "from" prices. */
 export type CardVariant = {
   qualityId: string | null;
@@ -46,11 +38,10 @@ export type ProductCardItem = {
   brandName: string | null;
   imageUrl: string | null;
   isFeatured: boolean;
-  sortOrder: number;
+  sortPriority: number;
   createdAt: string;
   /** Spec label -> value, e.g. { Comfort: "Firm" }. */
   specs: Record<string, string>;
-  collectionIds: string[];
   colours: ColourItem[];
   variants: CardVariant[];
 };

@@ -46,7 +46,7 @@ export async function bulkCreateVariants(data: BulkData): Promise<{ created: num
   if (!missing.length) return { created: 0, skipped: combos.length };
 
   const takenSkus = await listTakenSkus();
-  const nextSortOrder = existing.reduce((highest, variant) => Math.max(highest, variant.sortOrder), 0) + 1;
+  const nextSortPriority = existing.reduce((highest, variant) => Math.max(highest, variant.sortPriority), 0) + 1;
   const rows = missing.map((combo, index) => {
     const sku = buildSku(
       product.slug,
@@ -54,7 +54,7 @@ export async function bulkCreateVariants(data: BulkData): Promise<{ created: num
       takenSkus,
     );
     takenSkus.push(sku);
-    return { ...combo, productId: product.id, sku, mrp: toMoneyOrNull(data.mrp), price: toMoney(data.price), sortOrder: nextSortOrder + index };
+    return { ...combo, productId: product.id, sku, mrp: toMoneyOrNull(data.mrp), price: toMoney(data.price), sortPriority: nextSortPriority + index };
   });
   await db.insert(productVariants).values(rows);
   return { created: rows.length, skipped: combos.length - rows.length };

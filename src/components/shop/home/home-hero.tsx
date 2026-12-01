@@ -6,22 +6,25 @@ import { BRAND } from "@/constants/brand";
 import { ROUTES } from "@/constants/routes";
 import type { CategoryItem } from "@/types/catalogue";
 import type { GalleryPhoto } from "@/types/shop";
+import { FilmGrain } from "@/components/shared/cinema/film-grain";
+import { MaskWords } from "@/components/shared/cinema/mask-words";
 import { HeroVisual } from "./hero-visual";
 
-/** Delay between words of the heading, so it rises in one word at a time. */
-const WORD_STAGGER_S = 0.06;
-
 function HeroHeading() {
-  const words = BRAND.auth.headline.split(" ");
   return (
-    <h1 className="font-heading text-4xl leading-[1.05] tracking-tight text-balance sm:text-5xl xl:text-6xl">
-      {words.map((word, index) => (
-        <span key={index} className="fade-up inline-block" style={{ animationDelay: `${index * WORD_STAGGER_S}s` }}>
-          {word}
-          {index < words.length - 1 ? " " : null}
-        </span>
-      ))}
+    <h1 className="font-heading text-4xl leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-[clamp(2.5rem,7.5svh,3.75rem)]">
+      <MaskWords trigger="intro" text={BRAND.auth.headline} />
     </h1>
+  );
+}
+
+/** "Scroll" cue at the foot of the hero: a light travelling down a hairline. */
+function ScrollCue() {
+  return (
+    <div aria-hidden className="fade-up-delay absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] font-medium uppercase tracking-[0.3em] text-muted-foreground [@media(min-width:1024px)_and_(min-height:780px)]:flex">
+      Scroll
+      <span className="scroll-cue-line h-8 w-px bg-foreground/10 text-foreground/70" />
+    </div>
   );
 }
 
@@ -46,14 +49,44 @@ function HeroTrust({ categories }: { categories: CategoryItem[] }) {
   );
 }
 
-/** Copy on the left (heading, intro, actions, trust, category links), delivery photos on the right. */
+/**
+ * Slanted bars in the primary brown, two in the top-left corner and two in the bottom-right: a
+ * tall faint one behind the content and a short solid one tucked into the corner. The faint bars
+ * are light enough for the copy to keep full contrast; the solid bars only show inside the
+ * hero's top and bottom padding, clear of any text.
+ */
+const SLANTS: { className: string; delayMs: number }[] = [
+  { className: "-top-10 -left-20 h-[34%] w-40 bg-primary/[0.06] lg:-left-24 lg:w-72", delayMs: 0 },
+  { className: "-top-7 left-6 h-14 w-24 bg-primary/90 lg:left-14 lg:w-56", delayMs: 140 },
+  { className: "-right-20 -bottom-10 h-[34%] w-40 bg-primary/[0.06] lg:-right-24 lg:w-72", delayMs: 70 },
+  { className: "-right-2 -bottom-7 h-14 w-24 bg-primary/90 lg:right-14 lg:w-56", delayMs: 210 },
+];
+
+function HeroShapes() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {SLANTS.map((slant, index) => (
+        <div key={index} className={`slant-rise absolute -skew-x-[24deg] rounded-sm ${slant.className}`} style={{ animationDelay: `${slant.delayMs}ms` }} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The opening scene: copy on the left (heading, intro, actions, trust, category links), delivery
+ * photos on the right. The photo opens from a letterbox, the heading rises word by word, and the
+ * photo sinks back as the page scrolls away. The footer closes the site in the same language.
+ */
 export function HomeHero({ photos, categories }: { photos: GalleryPhoto[]; categories: CategoryItem[] }) {
   return (
     <section className="relative overflow-hidden border-b border-border/70">
-      <div aria-hidden className="absolute -top-40 -right-40 size-[36rem] rounded-full bg-secondary/70 blur-3xl" />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-10 lg:gap-10 lg:py-20">
-        <div className="space-y-8 lg:col-span-6">
-          <div className="space-y-5">
+      <div aria-hidden className="ambient-drift absolute -top-40 -right-40 size-[36rem] rounded-full bg-secondary/70 blur-3xl" />
+      <HeroShapes />
+      <FilmGrain className="opacity-60" />
+      <div aria-hidden className="absolute -bottom-48 -left-40 size-[32rem] rounded-full bg-primary/[0.06] blur-3xl" />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 pb-16 md:px-6 md:pt-14 md:pb-16 lg:min-h-[calc(100svh-4.1rem)] lg:grid-cols-10 lg:gap-10 lg:py-10">
+        <div className="space-y-8 lg:col-span-6 lg:space-y-[clamp(1rem,3.2svh,2rem)]">
+          <div className="space-y-5 lg:space-y-[clamp(0.75rem,2.2svh,1.25rem)]">
             <p className="fade-up text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">{BRAND.hero.eyebrow}</p>
             <HeroHeading />
             <p className="fade-up-delay max-w-xl text-base text-pretty text-muted-foreground md:text-lg">{BRAND.description}</p>
@@ -76,10 +109,11 @@ export function HomeHero({ photos, categories }: { photos: GalleryPhoto[]; categ
             ))}
           </nav>
         </div>
-        <div className="lg:col-span-4">
+        <div className="hero-exit relative lg:col-span-4">
           <HeroVisual photos={photos} />
         </div>
       </div>
+      <ScrollCue />
     </section>
   );
 }

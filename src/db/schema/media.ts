@@ -22,11 +22,11 @@ export const media = pgTable(
     deliveryMonth: text("delivery_month"),
     tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
     isPublished: boolean("is_published").notNull().default(false),
-    sortOrder: integer("sort_order").notNull().default(0),
+    sortPriority: integer("sort_priority").notNull().default(0),
     ...timestamps,
   },
   (table) => [
-    index("media_type_published_sort_idx").on(table.type, table.isPublished, table.sortOrder),
+    index("media_type_published_sort_priority_idx").on(table.type, table.isPublished, table.sortPriority),
     index("media_product_id_idx").on(table.productId),
     check("media_reel_video_check", sql`${table.type} <> 'reel' or ${table.videoUrl} is not null`),
   ],

@@ -1,10 +1,9 @@
-import { and, asc, eq, ilike, inArray, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import {
   brands,
   categories,
   colours,
-  productCollections,
   productImages,
   productSpecs,
   productVariants,
@@ -22,30 +21,29 @@ function selectPublishedProducts(where?: SQL) {
   return db
     .select({
       id: products.id, slug: products.slug, name: products.name, description: products.description, isFeatured: products.isFeatured,
-      sortOrder: products.sortOrder, createdAt: products.createdAt, brandId: products.brandId,
+      sortPriority: products.sortPriority, createdAt: products.createdAt, brandId: products.brandId,
       brandName: brands.name, categorySlug: categories.slug,
     })
     .from(products)
     .innerJoin(categories, eq(categories.id, products.categoryId))
     .leftJoin(brands, eq(brands.id, products.brandId))
     .where(and(eq(products.status, "published"), eq(categories.isActive, true), where))
-    .orderBy(asc(products.sortOrder));
+    .orderBy(asc(products.sortPriority));
 }
 
-/** Adds variants, first image, specs, colours and collections to product rows. */
+/** Adds variants, the main image, specs and colours to product rows. */
 async function toProductCards(rows: ProductBaseRow[]): Promise<ProductCardItem[]> {
   const ids = rows.map((row) => row.id);
   if (!ids.length) return [];
-  const [variantRows, imageRows, specRows, collectionRows] = await Promise.all([
+  const [variantRows, imageRows, specRows] = await Promise.all([
     db
       .select({ variant: productVariants, colour: { id: colours.id, name: colours.name, hex: colours.hex } })
       .from(productVariants)
       .leftJoin(colours, eq(colours.id, productVariants.colourId))
       .where(and(inArray(productVariants.productId, ids), eq(productVariants.isActive, true)))
-      .orderBy(asc(productVariants.sortOrder)),
-    db.select().from(productImages).where(inArray(productImages.productId, ids)).orderBy(asc(productImages.sortOrder)),
+      .orderBy(asc(productVariants.sortPriority)),
+    db.select().from(productImages).where(inArray(productImages.productId, ids)).orderBy(desc(productImages.isPrimary), asc(productImages.sortPriority)),
     db.select().from(productSpecs).where(inArray(productSpecs.productId, ids)),
-    db.select().from(productCollections).where(inArray(productCollections.productId, ids)),
   ]);
 
   const cards = rows.map((row) => {
@@ -53,11 +51,11 @@ async function toProductCards(rows: ProductBaseRow[]): Promise<ProductCardItem[]
     return {
       ...row,
       createdAt: row.createdAt.toISOString(),
+      // Images come primary first, so the first one is the card photo.
       imageUrl: imageRows.find((image) => image.productId === row.id)?.url ?? null,
       specs: Object.fromEntries(
         specRows.filter((spec) => spec.productId === row.id).map((spec) => [spec.label, spec.value]),
       ),
-      collectionIds: collectionRows.filter((link) => link.productId === row.id).map((link) => link.collectionId),
       colours: uniqueColours(variants.map((item) => item.colour)),
       variants: variants.map((item) => toCardVariant(item.variant)),
     };
@@ -76,16 +74,6 @@ export async function listFeaturedProductCards(): Promise<ProductCardItem[]> {
   "use cache";
   tagShopCache();
   return toProductCards(await selectPublishedProducts(eq(products.isFeatured, true)));
-}
-
-export async function listProductCardsByCollection(collectionId: string): Promise<ProductCardItem[]> {
-  "use cache";
-  tagShopCache();
-  const inCollection = db
-    .select({ id: productCollections.productId })
-    .from(productCollections)
-    .where(eq(productCollections.collectionId, collectionId));
-  return toProductCards(await selectPublishedProducts(inArray(products.id, inCollection)));
 }
 
 /** Cards in the same order as `ids` (recently viewed, shortlist). */

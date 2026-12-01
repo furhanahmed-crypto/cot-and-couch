@@ -10,6 +10,7 @@ Data comes from [../client/](./client/) via the clean price lists in [../priceli
 - Timestamps: `created_at` and `updated_at` (`timestamptz not null default now()`). `updated_at` is set by the shared trigger, never by app code.
 - Every foreign key has an explicit `on delete` rule and an index (Postgres does not index FKs automatically).
 - Money: `numeric(12,2)` with a `check (… >= 0)`.
+- Display order: an integer `sort_priority` column. Lower shows first (1, 2, 3…, 100).
 - Enum-like columns use Postgres enums built from the `constants/` arrays (one source).
 - Catalogue rows that orders may point to are **deactivated** (`is_active = false`), not deleted, once they are in use. Delete is blocked by `on delete restrict` and the UI explains why.
 - Row level security is **enabled on every table with no policies**. The app connects as the table owner, which bypasses RLS; any other role (e.g. a future Neon Data API role) is denied by default. Access control lives in services (`requireStaff`).
@@ -39,18 +40,16 @@ Data comes from [../client/](./client/) via the clean price lists in [../priceli
 ### Catalogue
 | Table | Columns | Keys and checks |
 |---|---|---|
-| `categories` | id, name, slug, sort_order, is_active, timestamps | `slug` unique |
-| `brands` | id, category_id, name, slug, sort_order, is_active, timestamps | FK category restrict; unique (category_id, slug) |
-| `qualities` | id, category_id, name, slug, description, warranty_years, sort_order, is_active, timestamps | FK category restrict; unique (category_id, slug); `warranty_years > 0` or null |
-| `colours` | id, name, hex, sort_order, is_active, timestamps | `name` unique; hex matches `^#[0-9A-Fa-f]{6}$` |
-| `products` | id, category_id, brand_id, name, slug, description, status, is_featured, sort_order, timestamps | `slug` unique; FK category restrict, brand restrict; index (category_id, status), brand_id |
-| `product_images` | id, product_id, url, alt, sort_order, created_at | FK product cascade; index (product_id, sort_order) |
-| `product_specs` | id, product_id, label, value, sort_order | FK product cascade; unique (product_id, label) |
-| `product_variants` | id, product_id, sku, size_label, length_in, width_in, thickness_in, seats, quality_id, colour_id, mrp, price, is_active, sort_order, timestamps | `sku` unique; FK product cascade, quality restrict, colour restrict; `price > 0`; `mrp is null or mrp >= price`; inches and seats `> 0` when set; **unique nulls not distinct (product_id, size_label, length_in, width_in, thickness_in, quality_id, colour_id)** (its leading product_id also indexes the FK); index quality_id, colour_id |
-| `addons` | id, category_id, product_id, name, kind, price_unit, size_label, sort_order, is_active, timestamps | FK category restrict, product cascade; index category_id, product_id. `product_id` null = category-wide (cots); set = one product only (sofas). `size_label` set = only for that size (e.g. King storage) |
+| `categories` | id, name, slug, sort_priority, is_active, timestamps | `slug` unique |
+| `brands` | id, category_id, name, slug, sort_priority, is_active, timestamps | FK category restrict; unique (category_id, slug) |
+| `qualities` | id, category_id, name, slug, description, warranty_years, sort_priority, is_active, timestamps | FK category restrict; unique (category_id, slug); `warranty_years > 0` or null |
+| `colours` | id, name, hex, sort_priority, is_active, timestamps | `name` unique; hex matches `^#[0-9A-Fa-f]{6}$` |
+| `products` | id, category_id, brand_id, name, slug, description, status, is_featured, sort_priority, timestamps | `slug` unique; FK category restrict, brand restrict; index (category_id, status), brand_id |
+| `product_images` | id, product_id, url, alt, sort_priority, is_primary, created_at | FK product cascade; index (product_id, sort_priority); **at most one `is_primary` per product** (partial unique index). Files live in Cloudflare R2 |
+| `product_specs` | id, product_id, label, value, sort_priority | FK product cascade; unique (product_id, label) |
+| `product_variants` | id, product_id, sku, size_label, length_in, width_in, thickness_in, seats, quality_id, colour_id, mrp, price, is_active, sort_priority, timestamps | `sku` unique; FK product cascade, quality restrict, colour restrict; `price > 0`; `mrp is null or mrp >= price`; inches and seats `> 0` when set; **unique nulls not distinct (product_id, size_label, length_in, width_in, thickness_in, quality_id, colour_id)** (its leading product_id also indexes the FK); index quality_id, colour_id |
+| `addons` | id, category_id, product_id, name, kind, price_unit, size_label, sort_priority, is_active, timestamps | FK category restrict, product cascade; index category_id, product_id. `product_id` null = category-wide (cots); set = one product only (sofas). `size_label` set = only for that size (e.g. King storage) |
 | `addon_prices` | addon_id, quality_id, price | PK (addon_id, quality_id); FKs cascade; `price >= 0`. No row = add-on not offered for that quality |
-| `collections` | id, name, slug, description, is_featured, sort_order, is_active, timestamps | `slug` unique |
-| `product_collections` | product_id, collection_id | PK both; FKs cascade; index collection_id |
 
 How each category fits the same tables:
 
@@ -79,7 +78,7 @@ Cart rows store no prices. Prices are read fresh from the DB on every cart view.
 | Table | Columns | Keys and checks |
 |---|---|---|
 | `orders` | id, order_number, profile_id, customer_name, customer_phone, address, status, subtotal, advance_paid, expected_delivery (date), salesperson_id, updated_by_id, delivery_photo_url, notes, timestamps | `order_number` unique, default `'CC-' \|\| lpad(nextval('order_number_seq')::text, 5, '0')`; FKs to profiles set null; `advance_paid <= subtotal`; index status, created_at, profile_id |
-| `order_items` | id, order_id, variant_id, product_name, sku, size_label, quality_name, colour_name, custom_length_in, custom_width_in, quantity, unit_mrp, unit_price, line_total, sort_order | FK order cascade, variant set null; `quantity > 0`; index order_id. Name/SKU/size/quality/colour are **snapshots** |
+| `order_items` | id, order_id, variant_id, product_name, sku, size_label, quality_name, colour_name, custom_length_in, custom_width_in, quantity, unit_mrp, unit_price, line_total, sort_priority | FK order cascade, variant set null; `quantity > 0`; index order_id. Name/SKU/size/quality/colour are **snapshots** |
 | `order_item_addons` | id, order_item_id, addon_id, name, price_unit, price | FK item cascade, addon set null |
 | `order_status_history` | id, order_id, status, note, changed_by_id, changed_at | FK order cascade; index (order_id, changed_at). Filled by trigger |
 
@@ -88,7 +87,7 @@ Cart rows store no prices. Prices are read fresh from the DB on every cart view.
 |---|---|---|
 | `leads` | id, profile_id, name, phone (nullable), area, intent, assigned_to_id, wants_whatsapp_offers, follow_up_done, first_seen_at, last_seen_at, timestamps | `profile_id` unique (one lead per customer), set null; index intent, assigned_to_id, last_seen_at |
 | `lead_events` | id, lead_id, type, product_id, details (jsonb), occurred_at | FK lead cascade, product set null; index (lead_id, occurred_at) |
-| `media` | id, type, title, image_url, video_url, instagram_url, product_id, area, delivery_month, tags (text[]), is_published, sort_order, timestamps | FK product set null; `type <> 'reel' or video_url is not null`; index (type, is_published, sort_order) |
+| `media` | id, type, title, image_url, video_url, instagram_url, product_id, area, delivery_month, tags (text[]), is_published, sort_priority, timestamps | FK product set null; `type <> 'reel' or video_url is not null`; index (type, is_published, sort_priority) |
 
 24 tables. Removed compared with today: option groups, options, size dimensions, brand-option links, product option values, product options, product-bed-ranges, category option groups, separate gallery and reels tables, stock columns (client sheets have no stock; furniture is made to order).
 
@@ -101,9 +100,13 @@ Cart rows store no prices. Prices are read fresh from the DB on every cart view.
 
 ## 5. Migration file
 
-One file: `drizzle/0000_init.sql`. (Drizzle numbers migrations from 0000; the next change becomes 0001.)
+- `drizzle/0000_init.sql`: the full first schema.
+- `drizzle/0001_priority_and_images.sql`: drops collections, renames every `sort_order` column to `priority`, adds `product_images.is_primary`.
+- `drizzle/0002_sort_priority.sql`: renames every `priority` column to `sort_priority`.
 
-How it is made, so the TS schema and SQL never drift:
+After any schema change, run `bunx drizzle-kit generate`: it must say **no changes** once the migration is written. That is the drift check.
+
+How the init file was made:
 1. Write the TS schema in `src/db/schema/*.ts` (tables use `.enableRLS()`).
 2. `bunx drizzle-kit generate --name init` creates the SQL and the snapshot.
 3. Reorder the SQL into the sections below with comments, and append triggers in each section.
@@ -119,7 +122,7 @@ Sections, in order (each: tables + foreign keys → indexes → RLS → triggers
 -- 5. CRM and content
 ```
 
-Later schema changes: edit `src/db/schema/`, run `bun run db:generate`, review the new `drizzle/0001_*.sql`, run `bun run db:migrate`.
+Later schema changes: edit `src/db/schema/`, run `bun run db:generate`, review the new `drizzle/000N_*.sql`, run `bun run db:migrate`.
 
 Scripts in `package.json` (all read `.env.local`):
 
@@ -147,7 +150,7 @@ Files in `src/db/seed/`, one per area, data in `src/db/seed/data/`. Ids are made
 | Mattress brands, models, prices | current code (demo, flagged) |
 | Colours: Teak, Walnut, Honey, Natural | requirements PDF |
 | Staff profiles | Neon Auth users whose email is in `SEED_STAFF_EMAILS` (default `test@cotandcouch.com`) become admin |
-| Profiles, orders, leads, media, collections | dummy, clearly fake names (e.g. "Test Customer 1") |
+| Profiles, orders, leads, media | dummy, clearly fake names (e.g. "Test Customer 1") |
 
 Seeded counts (checked after `db:seed`):
 

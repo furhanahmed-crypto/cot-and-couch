@@ -62,7 +62,7 @@ export const orderItems = pgTable(
     unitMrp: money("unit_mrp"),
     unitPrice: money("unit_price").notNull(),
     lineTotal: money("line_total").notNull(),
-    sortOrder: integer("sort_order").notNull().default(0),
+    sortPriority: integer("sort_priority").notNull().default(0),
   },
   (table) => [
     index("order_items_order_id_idx").on(table.orderId),

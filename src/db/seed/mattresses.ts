@@ -50,7 +50,7 @@ function buildVariants(product: MattressProduct): MattressVariant[] {
   });
 }
 
-function toVariantRow(variant: MattressVariant, sortOrder: number) {
+function toVariantRow(variant: MattressVariant, sortPriority: number) {
   return {
     id: variant.id,
     productId: variant.productId,
@@ -61,18 +61,18 @@ function toVariantRow(variant: MattressVariant, sortOrder: number) {
     thicknessIn: variant.thicknessIn,
     mrp: toMoneyOrNull(variant.mrp),
     price: toMoney(variant.price),
-    sortOrder,
+    sortPriority,
   };
 }
 
 export async function seedMattresses(categoryId: string): Promise<SeededCategory> {
   const brandRows = MATTRESS_BRANDS.map((brand, index) => ({
-    id: newId(), categoryId, name: brand.name, slug: brand.slug, sortOrder: index + 1,
+    id: newId(), categoryId, name: brand.name, slug: brand.slug, sortPriority: index + 1,
   }));
   const products = buildProducts(Object.fromEntries(brandRows.map((row) => [row.slug, row.id])));
   const variants = products.flatMap(buildVariants);
 
-  const sortOrders = rankByLowestPrice(lowestPriceOf(products.map((product) => product.id), variants));
+  const sortPriorities = rankByLowestPrice(lowestPriceOf(products.map((product) => product.id), variants));
 
   await db.batch([
     db.insert(schema.brands).values(brandRows),
@@ -80,14 +80,14 @@ export async function seedMattresses(categoryId: string): Promise<SeededCategory
       products.map((product, index) => ({
         id: product.id, categoryId, brandId: product.brandId, name: product.name, slug: product.slug,
         description: MATTRESS_DESCRIPTIONS[product.model.slug] ?? null,
-        status: "published" as const, sortOrder: sortOrders[index],
-        isFeatured: sortOrders[index] === 1, // demo: the cheapest product of each category is featured
+        status: "published" as const, sortPriority: sortPriorities[index],
+        isFeatured: sortPriorities[index] === 1, // demo: the cheapest product of each category is featured
       })),
     ),
     db.insert(schema.productSpecs).values(
       products.flatMap((product) =>
         Object.entries(product.model.specs).map(([label, value], index) => ({
-          productId: product.id, label, value, sortOrder: index + 1,
+          productId: product.id, label, value, sortPriority: index + 1,
         })),
       ),
     ),

@@ -11,7 +11,7 @@ export async function listMediaForAdmin(type: MediaType): Promise<MediaAdminItem
     .from(media)
     .leftJoin(products, eq(products.id, media.productId))
     .where(eq(media.type, type))
-    .orderBy(asc(media.sortOrder), asc(media.createdAt));
+    .orderBy(asc(media.sortPriority), asc(media.createdAt));
   return rows.map(({ item, productName }) => ({
     id: item.id, type: item.type, title: item.title, imageUrl: item.imageUrl, videoUrl: item.videoUrl,
     instagramUrl: item.instagramUrl, productId: item.productId, productName, area: item.area,

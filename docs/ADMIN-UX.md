@@ -6,7 +6,7 @@ How every admin screen is laid out and behaves. Colours and fonts are in [DESIGN
 
 1. **One screen, one job.** A page manages one kind of thing. No page manages four unrelated lists.
 2. **Same layout everywhere.** Page header → toolbar → table → pagination. Editors: tabs → form → save. Learn one page, know them all.
-3. **Plain words.** The client's terms: Product, Quality, Size, Add-on, Recliner, Brand, Colour, Collection, Order, Lead.
+3. **Plain words.** The client's terms: Product, Quality, Size, Add-on, Recliner, Brand, Colour, Sort priority, Order, Lead.
 4. **Show real data only.** No placeholder numbers, no fake metrics.
 5. **Safe by default.** Every destructive or hard-to-undo action asks first. Every action gives feedback.
 6. **Fast to scan.** Key fields left, status as a badge, actions in a row menu on the right.
@@ -67,7 +67,7 @@ TanStack Table is **not** added: server-side filters and pagination through the 
 
 ```
 Overview      Dashboard
-Catalogue     Products · Categories · Colours · Collections        (Categories, Colours, Collections: admin only)
+Catalogue     Products · Categories · Colours        (Categories, Colours: admin only)
 Sales         Orders · Leads
 Content       Media
 Settings      Store · Team                                         (admin only)
@@ -86,7 +86,7 @@ Team role: Dashboard, Products (no delete), Orders, Leads, Media. Admin: everyth
 
 ### Products `/admin/products`
 - Toolbar: search (name or SKU) · Category · Status · Brand or Quality (options depend on category) · Sort (Shop order = default, Recently updated, Name, Price).
-- Shop order is `products.sort_order` (1 = first in its category); the shop's "Recommended" sort uses the same number. The seed numbers each category cheapest first; staff change it with "Order in the shop" on the Basics tab. A new product with no number goes last.
+- Shop order is `products.sort_priority` (1 = first in its category); the shop's "Recommended" sort uses the same number. The seed numbers each category cheapest first; staff change it with "Sort priority" on the Basics tab. A new product with no number goes last.
 - Columns: Image, Name (+ category · brand), Status, Variants, Price range, Updated, actions.
 - The name links to the editor. Row menu: Edit, View in shop, Publish / Unpublish (confirm), Archive (confirm), Delete (admin, only if never ordered).
 - Choosing a category clears the brand and quality filters. The price column is the product's whole range.
@@ -97,8 +97,8 @@ Same tabs for every category. Each tab is its own form with its own Save.
 
 | Tab | Content |
 |---|---|
-| Basics | Name, slug (auto from name, editable), category (fixed after create), brand (shown only if the category has brands), description, status, order in the shop, featured, collections |
-| Images | List of image URLs with alt text; move up / down; remove; first image is the cover |
+| Basics | Name, slug (filled from the name, editable; a slug another product uses is refused with a toast), category (fixed after create), brand (shown only if the category has brands), description, status, sort priority, featured |
+| Images | Upload photos to R2 (choose or drop several; JPG, PNG, WebP, AVIF, 4 MB each, 20 max). Drag by the handle to set the sort priority (`@dnd-kit`, keyboard works too). Star = make primary. Replace a photo's file, or remove it (asks first). The first photo added becomes primary; removing the primary makes the next one primary |
 | Specs | Label / value rows (e.g. Comfort: Firm, Warranty: 5 years); add / remove |
 | Variants & prices | Table: Size, Quality, Thickness, Seats, Colour, MRP, Price, Active. Columns follow the category (`getVariantFields`). Active is an inline switch; Edit opens a dialog. Filter by quality and size inside the tab. "Add many" dialog: sizes × qualities × colours × thicknesses with one price for all, skips existing rows. SKUs are made automatically. Delete: admin only, never for ordered variants |
 | Add-ons | Sofas only: this product's add-ons and recliners, price per quality, fixed or per seat |
@@ -112,10 +112,10 @@ Fixes today's issue: layout changes per category, range-tabbed variant grid, hid
 - Admin only. Sofa add-ons live on the product (Add-ons tab), and the team may edit those; who may change an add-on is checked from the database.
 - Fixes today's issue: brands, ranges, widths and templates mixed in one 936-line screen; brands editable from two places.
 
-### Colours (Category → Colours tab) and Collections `/admin/collections`
+### Colours (Category → Colours tab)
 
 Colours only apply to categories whose variants have a colour (today: Cots), so they are managed on that category's page, not in the sidebar.
-- Table + dialog form. Colour: name, hex picker, active. Collection: name, slug, description, featured, active, product count.
+- Table + dialog form: name, hex picker, active, sort priority.
 
 ### Orders `/admin/orders`
 - Toolbar: search (order number, customer name, phone) · Status · Date (7 / 30 days / all).
@@ -133,7 +133,7 @@ Colours only apply to categories whose variants have a colour (today: Cots), so 
 ### Media `/admin/media`
 - Tabs: Gallery · Reels. Card grid: image, title, Published switch, move up / down, Edit, Delete.
 - Dialog form: gallery (image URL, title, area, delivery month, product) / reel (title, cover URL, video URL, Instagram URL, tags).
-- Done as: new items go last and start unpublished unless switched on in the form. Move up / down swaps with the neighbour and renumbers the list. Reel tags are comma separated: `home` shows a reel on the home page; a category, product or collection slug shows it on that page. Team users may manage media.
+- Done as: new items go last and start unpublished unless switched on in the form. Move up / down swaps with the neighbour and renumbers the list. Reel tags are comma separated: `home` shows a reel on the home page; a category or product slug shows it on that page. Team users may manage media.
 
 ### Store `/admin/settings`
 - One form in three cards: Store (name, address, map link, timings) · Contact (phone, WhatsApp) · Privacy notice. One Save.

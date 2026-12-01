@@ -44,10 +44,10 @@ function ChoiceButtons<T extends string>(props: { label: string; value: T; optio
 }
 
 export function AddonFormDialog({ open, onOpenChange, scope, addon }: AddonFormDialogProps) {
-  const emptyForm = { name: "", kind: "addon" as AddonKind, priceUnit: "fixed" as PriceUnit, sizeLabel: "", isActive: true, sortOrder: "0" };
+  const emptyForm = { name: "", kind: "addon" as AddonKind, priceUnit: "fixed" as PriceUnit, sizeLabel: "", isActive: true, sortPriority: "0" };
   const [form, setForm] = useState(
     addon
-      ? { name: addon.name, kind: addon.kind, priceUnit: addon.priceUnit, sizeLabel: addon.sizeLabel ?? "", isActive: addon.isActive, sortOrder: String(addon.sortOrder) }
+      ? { name: addon.name, kind: addon.kind, priceUnit: addon.priceUnit, sizeLabel: addon.sizeLabel ?? "", isActive: addon.isActive, sortPriority: String(addon.sortPriority) }
       : emptyForm,
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -94,8 +94,8 @@ export function AddonFormDialog({ open, onOpenChange, scope, addon }: AddonFormD
           options={[{ value: "", label: "All sizes" }, ...scope.sizeLabels.map((size) => ({ value: size, label: size }))]}
         />
       ) : null}
-      <FormField id="addon-order" label="Order" help="Lower numbers show first." error={errors.sortOrder}>
-        <Input id="addon-order" type="number" min={0} value={form.sortOrder} onChange={(event) => setForm({ ...form, sortOrder: event.target.value })} />
+      <FormField id="addon-sort-priority" label="Sort priority" help="Lower numbers show first." error={errors.sortPriority}>
+        <Input id="addon-sort-priority" type="number" min={0} value={form.sortPriority} onChange={(event) => setForm({ ...form, sortPriority: event.target.value })} />
       </FormField>
       <ActiveSwitchField id="addon-active" label="Active" help="Inactive add-ons are hidden in the shop and dropped from carts." checked={form.isActive} onCheckedChange={(isActive) => setForm({ ...form, isActive })} />
     </FormDialog>

@@ -1,36 +1,36 @@
 import { eq, max } from "drizzle-orm";
 import type { z } from "zod";
 import { db } from "@/db";
-import { productCollections, products } from "@/db/schema";
+import { products } from "@/db/schema";
 import type { ProductStatus } from "@/constants/products";
 import { AppError } from "@/lib/action-result";
+import { withUniqueMessage } from "@/lib/db-errors";
 import type { productBasicsSchema } from "@/validation/products";
-import { assertBrandInCategory, assertCanPublish, isProductOrdered, pickProductSlug } from "./rules";
+import { assertBrandInCategory, assertCanPublish, checkProductSlug, isProductOrdered, SLUG_TAKEN_MESSAGE } from "./rules";
 
 type BasicsData = z.output<typeof productBasicsSchema>;
 
-/** The next free position in a category, so a new product goes last. */
-async function getNextSortOrder(categoryId: string): Promise<number> {
-  const [row] = await db.select({ last: max(products.sortOrder) }).from(products).where(eq(products.categoryId, categoryId));
+/** The next free sort priority in a category, so a new product goes last. */
+async function getNextSortPriority(categoryId: string): Promise<number> {
+  const [row] = await db.select({ last: max(products.sortPriority) }).from(products).where(eq(products.categoryId, categoryId));
   return (row?.last ?? 0) + 1;
 }
 
 /** New products start as drafts: they have no variants (prices) yet. */
 export async function createProduct(data: BasicsData): Promise<{ id: string; slug: string }> {
   await assertBrandInCategory(data.brandId, data.categoryId);
+  const slug = await checkProductSlug(data.slug, data.name);
+  const sortPriority = data.sortPriority ?? (await getNextSortPriority(data.categoryId));
   const id = crypto.randomUUID();
-  const slug = await pickProductSlug(data.slug, data.name);
-  const sortOrder = data.sortOrder ?? (await getNextSortOrder(data.categoryId));
-  const insertProduct = db.insert(products).values({
-    id, slug, categoryId: data.categoryId, brandId: data.brandId, name: data.name,
-    description: data.description, status: "draft", isFeatured: data.isFeatured, sortOrder,
-  });
-  if (!data.collectionIds.length) {
-    await insertProduct;
-    return { id, slug };
-  }
-  const links = data.collectionIds.map((collectionId) => ({ productId: id, collectionId }));
-  await db.batch([insertProduct, db.insert(productCollections).values(links)]);
+  // The unique index also catches two admins saving the same slug at the same moment.
+  await withUniqueMessage(
+    () =>
+      db.insert(products).values({
+        id, slug, categoryId: data.categoryId, brandId: data.brandId, name: data.name,
+        description: data.description, status: "draft", isFeatured: data.isFeatured, sortPriority,
+      }),
+    SLUG_TAKEN_MESSAGE,
+  );
   return { id, slug };
 }
 
@@ -40,23 +40,23 @@ async function getCategoryId(productId: string): Promise<string> {
   return row.categoryId;
 }
 
-/** Saves the Basics tab. The category never changes after create. Returns the slug actually used. */
+/** Saves the Basics tab. The category never changes after create. */
 export async function updateProductBasics(id: string, data: BasicsData): Promise<{ slug: string }> {
   const categoryId = await getCategoryId(id);
   await assertBrandInCategory(data.brandId, categoryId);
   if (data.status === "published") await assertCanPublish(id);
-  const slug = await pickProductSlug(data.slug, data.name, id);
-  const links = data.collectionIds.map((collectionId) => ({ productId: id, collectionId }));
-  const update = db
-    .update(products)
-    .set({
-      slug, name: data.name, brandId: data.brandId, description: data.description, status: data.status, isFeatured: data.isFeatured,
-      ...(data.sortOrder ? { sortOrder: data.sortOrder } : {}),
-    })
-    .where(eq(products.id, id));
-  const clearLinks = db.delete(productCollections).where(eq(productCollections.productId, id));
-  if (links.length) await db.batch([update, clearLinks, db.insert(productCollections).values(links)]);
-  else await db.batch([update, clearLinks]);
+  const slug = await checkProductSlug(data.slug, data.name, id);
+  await withUniqueMessage(
+    () =>
+      db
+        .update(products)
+        .set({
+          slug, name: data.name, brandId: data.brandId, description: data.description, status: data.status, isFeatured: data.isFeatured,
+          ...(data.sortPriority ? { sortPriority: data.sortPriority } : {}),
+        })
+        .where(eq(products.id, id)),
+    SLUG_TAKEN_MESSAGE,
+  );
   return { slug };
 }
 

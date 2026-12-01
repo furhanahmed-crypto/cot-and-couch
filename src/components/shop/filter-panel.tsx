@@ -12,12 +12,11 @@ export type FilterOptions = {
   brands: FilterOption[];
   sizes: FilterOption[];
   colours: FilterOption[];
-  collections: FilterOption[];
   /** Spec label -> values, e.g. Comfort -> Firm, Soft. */
   specs: { label: string; values: string[] }[];
 };
 
-type ListField = "qualityIds" | "brandIds" | "sizeLabels" | "colourIds" | "collectionIds";
+type ListField = "qualityIds" | "brandIds" | "sizeLabels" | "colourIds";
 
 const PRICE_LIMITS = [15000, 20000, 30000, 40000, 50000];
 const DISCOUNT_STEPS = [10, 20, 30];
@@ -108,7 +107,6 @@ export function FilterPanel({ filters, options, onChange, sizeTitle }: FilterPan
         selected={filters.discountMin}
         onSelect={(discountMin) => onChange({ ...filters, discountMin })}
       />
-      <CheckboxGroup title="Collection" options={options.collections} selected={filters.collectionIds} onToggle={(value) => toggleList("collectionIds", value)} />
     </div>
   );
 }

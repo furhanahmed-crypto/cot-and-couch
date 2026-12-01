@@ -71,6 +71,12 @@ export const BRAND = {
     ],
   },
 
+  /** Closing headline at the top of the site footer. */
+  closing: {
+    headline: "The best seat in the house is waiting for you.",
+    lead: "Every bed, sofa and mattress is on our floor. Sit, lie down, take your time, then choose the one that feels like home.",
+  },
+
   /** Copy for the sign-in and sign-up screens. */
   auth: {
     headline: "Furniture you can sit on before you buy.",

@@ -59,7 +59,7 @@ export function ReelFormDialog({ open, onOpenChange, reel }: ReelFormDialogProps
       <FormField id="reel-instagram" label="Instagram link (optional)" error={errors.instagramUrl}>
         <Input id="reel-instagram" type="url" value={form.instagramUrl} aria-invalid={Boolean(errors.instagramUrl)} onChange={(event) => setForm({ ...form, instagramUrl: event.target.value })} />
       </FormField>
-      <FormField id="reel-tags" label="Tags" help={`Comma separated. "home" shows it on the home page; a category, product or collection slug (e.g. mattresses) shows it on that page.`} error={errors.tags}>
+      <FormField id="reel-tags" label="Tags" help={`Comma separated. "home" shows it on the home page; a category or product slug (e.g. mattresses) shows it on that page.`} error={errors.tags}>
         <Input id="reel-tags" value={form.tags} onChange={(event) => setForm({ ...form, tags: event.target.value })} />
       </FormField>
       <ActiveSwitchField id="reel-published" label="Published" help="Unpublished reels are hidden from the shop." checked={form.isPublished} onCheckedChange={(isPublished) => setForm({ ...form, isPublished })} />

@@ -17,5 +17,5 @@
 2. Cushion Back Range: what do "Premium 2,800 / Royal 6,800 / Heavy cushion 6,800 extra" mean? (Seeded as add-ons on that cot, named as on the sheet.)
 3. 78-inch sizes: the sheets give only the extra on the discounted price, so they are seeded with no MRP. OK, or base MRP + extra?
 4. Mattress prices: wait for the client sheet, or launch with the demo prices?
-5. Product photos: none are loaded yet (the shop shows "Photo coming soon"). Admin → Products → Images takes a site path (`/images/…`) or an https link. Photos hosted elsewhere need that host added to `images.remotePatterns` in `next.config.ts`.
+5. Product photos: none are loaded yet (the shop shows "Photo coming soon"). Fill the `R2_*` settings (see `.env.example`), then upload in Admin → Products → Images.
 6. Reviews on the home page are samples and are hidden in production until real ones replace them (`constants/home-content.ts`).

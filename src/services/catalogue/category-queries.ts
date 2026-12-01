@@ -18,7 +18,7 @@ export async function listCategories(): Promise<CategoryItem[]> {
     .select({ id: categories.id, name: categories.name, slug: categories.slug })
     .from(categories)
     .where(eq(categories.isActive, true))
-    .orderBy(asc(categories.sortOrder));
+    .orderBy(asc(categories.sortPriority));
   return rows.map(toCategoryItem);
 }
 
@@ -53,24 +53,24 @@ export async function getCategoryFacets(categoryId: string): Promise<CategoryFac
     db
       .selectDistinct({
         id: qualities.id, name: qualities.name, slug: qualities.slug, description: qualities.description,
-        warrantyYears: qualities.warrantyYears, sortOrder: qualities.sortOrder,
+        warrantyYears: qualities.warrantyYears, sortPriority: qualities.sortPriority,
       })
       .from(qualities)
       .innerJoin(productVariants, eq(productVariants.qualityId, qualities.id))
       .where(and(eq(qualities.isActive, true), inArray(productVariants.id, variantIds)))
-      .orderBy(asc(qualities.sortOrder)),
+      .orderBy(asc(qualities.sortPriority)),
     db
-      .selectDistinct({ id: brands.id, name: brands.name, slug: brands.slug, sortOrder: brands.sortOrder })
+      .selectDistinct({ id: brands.id, name: brands.name, slug: brands.slug, sortPriority: brands.sortPriority })
       .from(brands)
       .innerJoin(products, eq(products.brandId, brands.id))
       .where(and(eq(brands.isActive, true), eq(products.categoryId, categoryId), eq(products.status, "published")))
-      .orderBy(asc(brands.sortOrder)),
+      .orderBy(asc(brands.sortPriority)),
     db
-      .selectDistinct({ id: colours.id, name: colours.name, hex: colours.hex, sortOrder: colours.sortOrder })
+      .selectDistinct({ id: colours.id, name: colours.name, hex: colours.hex, sortPriority: colours.sortPriority })
       .from(colours)
       .innerJoin(productVariants, eq(productVariants.colourId, colours.id))
       .where(and(isNotNull(productVariants.colourId), inArray(productVariants.id, variantIds)))
-      .orderBy(asc(colours.sortOrder)),
+      .orderBy(asc(colours.sortPriority)),
   ]);
   return {
     qualities: qualityRows.map(toQualityItem),

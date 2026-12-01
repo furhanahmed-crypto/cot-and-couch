@@ -13,17 +13,16 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { countActiveFilters, EMPTY_FILTERS, filterAndSortCards, parseProductFilters, toFilterQuery, type ProductFilters } from "@/lib/product-filters";
 import { cn } from "@/lib/utils";
 import type { CategoryFacets } from "@/services/catalogue/category-queries";
-import type { CategoryItem, CollectionItem, ProductCardItem } from "@/types/catalogue";
+import type { CategoryItem, ProductCardItem } from "@/types/catalogue";
 
 type CategoryPlpProps = {
   category: CategoryItem;
   cards: ProductCardItem[];
   facets: CategoryFacets;
-  collections: CollectionItem[];
 };
 
 /** Filter options from what the listed products actually use. */
-function buildFilterOptions(cards: ProductCardItem[], facets: CategoryFacets, collections: CollectionItem[]): FilterOptions {
+function buildFilterOptions(cards: ProductCardItem[], facets: CategoryFacets): FilterOptions {
   const sizes = [...new Set(cards.flatMap((card) => card.variants.map((variant) => variant.sizeLabel)))];
   const specValues = new Map<string, Set<string>>();
   for (const card of cards) {
@@ -31,27 +30,23 @@ function buildFilterOptions(cards: ProductCardItem[], facets: CategoryFacets, co
       specValues.set(label, (specValues.get(label) ?? new Set()).add(value));
     }
   }
-  const usedCollectionIds = new Set(cards.flatMap((card) => card.collectionIds));
   return {
     qualities: facets.qualities.map((quality) => ({ value: quality.id, label: quality.name })),
     brands: facets.brands.map((brand) => ({ value: brand.id, label: brand.name })),
     sizes: sizes.map((size) => ({ value: size, label: size })),
     colours: facets.colours.map((colour) => ({ value: colour.id, label: colour.name, hex: colour.hex })),
-    collections: collections
-      .filter((collection) => usedCollectionIds.has(collection.id))
-      .map((collection) => ({ value: collection.id, label: collection.name })),
     specs: [...specValues].map(([label, values]) => ({ label, values: [...values].sort() })),
   };
 }
 
-export function CategoryPlp({ category, cards, facets, collections }: CategoryPlpProps) {
+export function CategoryPlp({ category, cards, facets }: CategoryPlpProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const query = searchParams.toString();
   const filters = useMemo(() => parseProductFilters(new URLSearchParams(query)), [query]);
   const results = useMemo(() => filterAndSortCards(cards, filters), [cards, filters]);
-  const options = useMemo(() => buildFilterOptions(cards, facets, collections), [cards, facets, collections]);
+  const options = useMemo(() => buildFilterOptions(cards, facets), [cards, facets]);
   const linkQualityId = filters.qualityIds.length === 1 ? filters.qualityIds[0] : null;
 
   function updateFilters(next: ProductFilters) {

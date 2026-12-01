@@ -17,7 +17,7 @@ export async function listOrdersForProfile(profileId: string): Promise<OrderSumm
     .select()
     .from(orderItems)
     .where(inArray(orderItems.orderId, orderRows.map((order) => order.id)))
-    .orderBy(asc(orderItems.sortOrder));
+    .orderBy(asc(orderItems.sortPriority));
   const addonRows = itemRows.length
     ? await db.select().from(orderItemAddons).where(inArray(orderItemAddons.orderItemId, itemRows.map((item) => item.id)))
     : [];

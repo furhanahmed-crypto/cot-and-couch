@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import { db } from "@/db";
 import {
   addonPrices,
@@ -42,7 +42,7 @@ async function listAddonsFor(productId: string, categoryId: string): Promise<Add
         or(isNull(addons.productId), eq(addons.productId, productId)),
       ),
     )
-    .orderBy(asc(addons.sortOrder));
+    .orderBy(asc(addons.sortPriority));
   if (!addonRows.length) return [];
   const priceRows = await db
     .select()
@@ -74,9 +74,10 @@ export async function getProductDetailBySlug(slug: string): Promise<ProductDetai
       .leftJoin(qualities, eq(qualities.id, productVariants.qualityId))
       .leftJoin(colours, eq(colours.id, productVariants.colourId))
       .where(and(eq(productVariants.productId, product.id), eq(productVariants.isActive, true)))
-      .orderBy(asc(qualities.sortOrder), asc(productVariants.sortOrder)),
-    db.select().from(productImages).where(eq(productImages.productId, product.id)).orderBy(asc(productImages.sortOrder)),
-    db.select().from(productSpecs).where(eq(productSpecs.productId, product.id)).orderBy(asc(productSpecs.sortOrder)),
+      .orderBy(asc(qualities.sortPriority), asc(productVariants.sortPriority)),
+    // Primary photo first, then the rest by sort priority.
+    db.select().from(productImages).where(eq(productImages.productId, product.id)).orderBy(desc(productImages.isPrimary), asc(productImages.sortPriority)),
+    db.select().from(productSpecs).where(eq(productSpecs.productId, product.id)).orderBy(asc(productSpecs.sortPriority)),
     listAddonsFor(product.id, product.categoryId),
   ]);
 
