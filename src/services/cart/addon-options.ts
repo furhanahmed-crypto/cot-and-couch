@@ -18,8 +18,6 @@ export async function listAddonOptionsByIds(ids: string[]): Promise<CartAddonOpt
   return addonRows.map((addon) => ({
     id: addon.id,
     name: addon.name,
-    kind: addon.kind,
-    priceUnit: addon.priceUnit,
     sizeLabel: addon.sizeLabel,
     categoryId: addon.categoryId,
     productId: addon.productId,

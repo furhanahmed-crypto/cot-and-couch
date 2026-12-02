@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Loader2 } from "lucide-react";
 import { signUpWithEmail } from "@/app/(auth)/register/actions";
-import { AuthFormError, AuthFormShell } from "@/components/auth/auth-form-shell";
+import { AUTH_CONTROL, AUTH_FIELD, AUTH_FORM_STACK, AuthFormError, AuthFormShell } from "@/components/auth/auth-form-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BRAND } from "@/constants/brand";
 import { ROUTES } from "@/constants/routes";
+import { cn } from "@/lib/utils";
 
 export function RegisterForm() {
   const [state, formAction, isPending] = useActionState(signUpWithEmail, null);
@@ -22,24 +23,24 @@ export function RegisterForm() {
       footer={{ prompt: "Already have an account?", linkLabel: "Sign in", href: ROUTES.login }}
     >
       {/* key: refill the fields after a failed attempt */}
-      <form action={formAction} key={JSON.stringify(values)} className="space-y-4">
-        <div className="space-y-2">
+      <form action={formAction} key={JSON.stringify(values)} className={AUTH_FORM_STACK}>
+        <div className={AUTH_FIELD}>
           <Label htmlFor="name">Full name</Label>
-          <Input id="name" name="name" autoComplete="name" defaultValue={values?.name} className="h-11" required minLength={2} />
+          <Input id="name" name="name" autoComplete="name" defaultValue={values?.name} className={AUTH_CONTROL} required minLength={2} />
         </div>
-        <div className="space-y-2">
+        <div className={AUTH_FIELD}>
           <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={values?.email} className="h-11" required />
+          <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={values?.email} className={AUTH_CONTROL} required />
         </div>
-        <div className="space-y-2">
+        <div className={AUTH_FIELD}>
           <Label htmlFor="password">Password</Label>
-          <Input id="password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" className="h-11" required minLength={8} />
+          <Input id="password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" className={AUTH_CONTROL} required minLength={8} />
         </div>
-        <div className="space-y-2">
+        <div className={AUTH_FIELD}>
           <Label htmlFor="area">
             Area or pincode <span className="font-normal text-muted-foreground">(optional)</span>
           </Label>
-          <Input id="area" name="area" autoComplete="postal-code" placeholder={`e.g. ${BRAND.locality} or 500019`} defaultValue={values?.area} className="h-11" />
+          <Input id="area" name="area" autoComplete="postal-code" placeholder={`e.g. ${BRAND.locality} or 500019`} defaultValue={values?.area} className={AUTH_CONTROL} />
         </div>
 
         <label className="flex items-start gap-2.5 text-sm">
@@ -53,7 +54,7 @@ export function RegisterForm() {
         </label>
 
         <AuthFormError message={state?.error} />
-        <Button type="submit" size="lg" className="h-11 w-full text-base" disabled={isPending}>
+        <Button type="submit" size="lg" className={cn(AUTH_CONTROL, "w-full text-base")} disabled={isPending}>
           {isPending ? <Loader2 className="animate-spin" aria-hidden /> : null}
           {isPending ? "Creating account…" : "Create account"}
         </Button>

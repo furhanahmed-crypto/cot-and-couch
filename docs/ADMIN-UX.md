@@ -113,7 +113,7 @@ Same tabs for every category. Each tab is its own form with its own Save.
 | Images | Upload photos to R2 (choose or drop several; JPG, PNG, WebP, AVIF, 4 MB each, 20 max). Drag by the handle to set the sort priority (`@dnd-kit`, keyboard works too). Star = make primary. Replace a photo's file, or remove it (asks first). The first photo added becomes primary; removing the primary makes the next one primary |
 | Specs | Label / value rows (e.g. Comfort: Firm, Warranty: 5 years); add / remove |
 | Variants & prices | Table: Size, Quality, Thickness, Seats, Colour, MRP, Price, Active. Columns follow the category (`getVariantFields`). Active is an inline switch; Edit opens a dialog. Filter by quality and size inside the tab. "Add many" dialog: sizes × qualities × colours × thicknesses with one price for all, skips existing rows. SKUs are made automatically. Delete: admin only, never for ordered variants |
-| Add-ons | Sofas only: this product's add-ons and recliners, price per quality, fixed or per seat |
+| Add-ons | Sofas only: this product's add-ons (bed, L-shape, cup holders, center table), one price per quality. No recliners: those are products in the Recliners category |
 
 Rules: publishing needs an active variant; the last active variant of a published product cannot be switched off; slug gets `-2` if taken (the saved slug is shown after save); "Last updated" shows the date only (there is no `updated_by` column).
 Fixes today's issue: layout changes per category, range-tabbed variant grid, hidden placeholder prices.

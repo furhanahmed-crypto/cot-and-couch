@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { ADDON_KINDS, PRICE_UNITS } from "@/constants/products";
 import {
   idSchema,
   optionalIdSchema,
@@ -51,8 +50,6 @@ export const addonFormSchema = z.object({
   categoryId: idSchema,
   productId: optionalIdSchema,
   name: requiredText("Name", 80),
-  kind: z.enum(ADDON_KINDS).default("addon"),
-  priceUnit: z.enum(PRICE_UNITS).default("fixed"),
   sizeLabel: optionalTextSchema,
   isActive: z.boolean().default(true),
   sortPriority: sortPrioritySchema,

@@ -58,7 +58,6 @@ function buildAddons(ranges: CotRange[]): SeededAddon[] {
   return COT_ADDONS.map((addon) => ({
     id: newId(),
     name: addon.name,
-    priceUnit: "fixed",
     prices: Object.fromEntries(
       ranges.flatMap((range) => {
         const price = addon.prices[range.priceList];

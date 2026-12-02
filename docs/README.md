@@ -8,8 +8,9 @@
 | [DATABASE.md](./DATABASE.md) | Tables, keys, indexes, triggers, seed |
 | [ADMIN-UX.md](./ADMIN-UX.md) | Admin layout, shared components, feedback rules, every screen |
 | [EDGE-CASES.md](./EDGE-CASES.md) | What must happen in each tricky case |
+| [DOMAIN.md](./DOMAIN.md) | Current addresses (vercel.app, r2.dev) and every step for moving to the real domain |
 | [client/](./client/) | Original client files (requirements, price lists). Source of truth |
-| [pricelist/](./pricelist/) | Clean price lists: sofa and cot (from client files), mattress (demo data) |
+| [pricelist/](./pricelist/) | Clean price lists, HTML with a printed PDF each: sofa, recliner and cot (from client files), mattress (demo data) |
 
 ## Open questions for the client
 

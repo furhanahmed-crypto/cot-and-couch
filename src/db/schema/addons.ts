@@ -11,11 +11,11 @@ import {
 } from "drizzle-orm/pg-core";
 import { categories, qualities } from "./catalogue";
 import { id, money, timestamps } from "./columns";
-import { addonKindEnum, priceUnitEnum } from "./enums";
 import { products } from "./products";
 
 /**
- * Extras a customer can add (storage, hydraulics, add bed, recliners…).
+ * Extras a customer can add (storage, hydraulics, add bed, center table…). Every add-on has one
+ * fixed price per quality. Recliners are products of their own (Recliners category), never add-ons.
  * product_id null = whole category (cots); set = one product only (sofas).
  * size_label set = only for variants of that size (King storage).
  */
@@ -28,8 +28,6 @@ export const addons = pgTable(
       .references(() => categories.id, { onDelete: "restrict" }),
     productId: uuid("product_id").references(() => products.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    kind: addonKindEnum("kind").notNull().default("addon"),
-    priceUnit: priceUnitEnum("price_unit").notNull().default("fixed"),
     sizeLabel: text("size_label"),
     sortPriority: integer("sort_priority").notNull().default(0),
     isActive: boolean("is_active").notNull().default(true),

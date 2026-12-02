@@ -51,8 +51,6 @@ async function listAddonsFor(productId: string, categoryId: string): Promise<Add
   return addonRows.map((addon) => ({
     id: addon.id,
     name: addon.name,
-    kind: addon.kind,
-    priceUnit: addon.priceUnit,
     sizeLabel: addon.sizeLabel,
     prices: Object.fromEntries(
       priceRows.filter((price) => price.addonId === addon.id).map((price) => [price.qualityId, toRupees(price.price)]),

@@ -57,9 +57,9 @@ export function HomePageSkeleton() {
       <div className="mx-auto max-w-7xl space-y-10 px-3 py-8 sm:px-4 sm:py-10 md:space-y-12 md:px-6 md:py-14">
         <section>
           <Skeleton className="mb-4 h-8 w-56" />
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="aspect-[5/4] rounded-2xl" />
+              <Skeleton key={i} className="aspect-[4/3] rounded-2xl" />
             ))}
           </div>
         </section>
@@ -80,7 +80,7 @@ export function CatalogueIndexSkeleton() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
       <Skeleton className="mb-6 h-9 w-40" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="aspect-[4/3] rounded-2xl" />
         ))}

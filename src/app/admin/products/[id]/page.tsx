@@ -16,6 +16,7 @@ import { getVariantFields, hasProductAddons } from "@/constants/categories";
 import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from "@/constants/products";
 import { ROUTES } from "@/constants/routes";
 import { formatDate } from "@/lib/format";
+import { listProductQualities } from "@/lib/pricing";
 import { isAdmin, requireStaffPage } from "@/services/auth/require-staff";
 import { getProductEditorData } from "@/services/products/editor-queries";
 import { idSchema } from "@/validation/common";
@@ -56,7 +57,7 @@ export default async function ProductEditorPage({ params }: PageProps<"/admin/pr
     tabs.push({
       value: "addons",
       label: `Add-ons (${data.addons.length})`,
-      content: <AddonsTab addons={data.addons} qualities={data.qualities} scope={{ categoryId: category.id, productId: product.id, sizeLabels: [] }} />,
+      content: <AddonsTab addons={data.addons} qualities={listProductQualities(data.qualities, data.variants)} scope={{ categoryId: category.id, productId: product.id, sizeLabels: [] }} />,
     });
   }
 

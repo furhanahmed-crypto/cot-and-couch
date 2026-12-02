@@ -7,7 +7,6 @@ import { FormDialog } from "@/components/admin/common/form-dialog";
 import { FormField } from "@/components/admin/common/form-field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { AddonKind, PriceUnit } from "@/constants/products";
 import { useActionToast } from "@/hooks/use-action-toast";
 import { cn } from "@/lib/utils";
 import type { AddonAdminRow } from "@/types/admin-catalogue";
@@ -44,15 +43,14 @@ function ChoiceButtons<T extends string>(props: { label: string; value: T; optio
 }
 
 export function AddonFormDialog({ open, onOpenChange, scope, addon }: AddonFormDialogProps) {
-  const emptyForm = { name: "", kind: "addon" as AddonKind, priceUnit: "fixed" as PriceUnit, sizeLabel: "", isActive: true, sortPriority: "0" };
+  const emptyForm = { name: "", sizeLabel: "", isActive: true, sortPriority: "0" };
   const [form, setForm] = useState(
     addon
-      ? { name: addon.name, kind: addon.kind, priceUnit: addon.priceUnit, sizeLabel: addon.sizeLabel ?? "", isActive: addon.isActive, sortPriority: String(addon.sortPriority) }
+      ? { name: addon.name, sizeLabel: addon.sizeLabel ?? "", isActive: addon.isActive, sortPriority: String(addon.sortPriority) }
       : emptyForm,
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { run, isPending } = useActionToast();
-  const isProductAddon = scope.productId !== null;
 
   function save() {
     const input = { ...form, categoryId: scope.categoryId, productId: scope.productId };
@@ -80,12 +78,6 @@ export function AddonFormDialog({ open, onOpenChange, scope, addon }: AddonFormD
       <FormField id="addon-name" label="Name" error={errors.name}>
         <Input id="addon-name" value={form.name} aria-invalid={Boolean(errors.name)} onChange={(event) => setForm({ ...form, name: event.target.value })} />
       </FormField>
-      {isProductAddon ? (
-        <>
-          <ChoiceButtons label="Shown as" value={form.kind} onChange={(kind) => setForm({ ...form, kind })} options={[{ value: "addon", label: "Additional option" }, { value: "recliner", label: "Recliner" }]} />
-          <ChoiceButtons label="Price is" value={form.priceUnit} onChange={(priceUnit) => setForm({ ...form, priceUnit })} options={[{ value: "fixed", label: "One price" }, { value: "per_seat", label: "Per seat" }]} />
-        </>
-      ) : null}
       {scope.sizeLabels.length ? (
         <ChoiceButtons
           label="Only for size"

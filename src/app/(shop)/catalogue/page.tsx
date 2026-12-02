@@ -17,7 +17,7 @@ async function CatalogueIndexContent() {
   return (
     <div className={SHOP_PAGE_CLASS}>
       <ShopPageHeader title="Catalogue" description="Pick a category to see every range, size and price." />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         {cats.map((c) => (
           <Link
             key={c.id}
@@ -30,7 +30,7 @@ async function CatalogueIndexContent() {
               alt={c.name}
               fill
               className="object-cover transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
-              sizes="(max-width:640px) 100vw, 33vw"
+              sizes="(max-width:640px) 100vw, 50vw"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
             <span className="absolute bottom-4 left-4 font-heading text-xl text-white">

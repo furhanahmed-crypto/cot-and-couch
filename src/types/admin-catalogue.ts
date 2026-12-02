@@ -1,5 +1,3 @@
-import type { AddonKind, PriceUnit } from "@/constants/products";
-
 export type ColourAdminRow = {
   id: string;
   name: string;
@@ -46,8 +44,6 @@ export type AddonAdminRow = {
   categoryId: string;
   productId: string | null;
   name: string;
-  kind: AddonKind;
-  priceUnit: PriceUnit;
   sizeLabel: string | null;
   isActive: boolean;
   sortPriority: number;

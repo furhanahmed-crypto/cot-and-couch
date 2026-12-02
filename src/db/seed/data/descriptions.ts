@@ -37,13 +37,13 @@ export const COT_DESCRIPTIONS: Record<string, string> = {
 /** Keyed by product slug. */
 export const SOFA_DESCRIPTIONS: Record<string, string> = {
   "affordable-sofa":
-    "A full five-seat set or a single three-seater at an everyday price. Add a recliner, a pull-out bed or an L-shaped corner.",
+    "A full five-seat set or a single three-seater at an everyday price. Add a pull-out bed or an L-shaped corner.",
   "premium-sofa":
-    "Firmer seating and richer fabrics than our everyday range. Comes as a 3+1+1 set or a 3-seater, with recliner and bed options.",
+    "Firmer seating and richer fabrics than our everyday range. Comes as a 3+1+1 set or a 3-seater, with bed and L-shape options.",
   "luxury-high-back":
-    "Tall backrests that support your head and neck. Add recliners seat by seat, or centre cup holders for movie nights.",
+    "Tall backrests that support your head and neck. Add a pull-out bed, or centre cup holders for movie nights.",
   "premium-luxury-high-back":
-    "Our high-back set in premium fabric and finish. Pair it with recliners or a matching centre table.",
+    "Our high-back set in premium fabric and finish. Add a pull-out bed or a matching centre table.",
   "3-seater-sofacumbed":
     "A three-seater by day that opens into a bed for guests. Ideal for a living room that doubles as a spare room.",
   "sofacumbed-lounger":
@@ -60,4 +60,14 @@ export const SOFA_DESCRIPTIONS: Record<string, string> = {
     "A three-seater that extends in three steps into a 6 x 6 ft lounging space. Great for small flats.",
   "3-step-extend-sofa-premium":
     "The extending three-seater in premium fabric with thicker cushions. Opens to a 6 x 6 ft lounge.",
+};
+
+/** Keyed by product slug. */
+export const RECLINER_DESCRIPTIONS: Record<string, string> = {
+  "affordable-recliner":
+    "Put your feet up at an everyday price. Choose a manual lever, a motorized recline at the touch of a button, or an RRR chair that rocks, revolves and reclines.",
+  "premium-recliner":
+    "Our recliners in richer fabrics with firmer, longer-lasting cushioning. Manual, motorized or RRR (rocking, revolving, reclining).",
+  "high-back-recliner-seat":
+    "A single recliner seat made to match our Luxury High Back and Premium Luxury High Back sofas. Order one for each seat you want reclining, manual or motorized.",
 };

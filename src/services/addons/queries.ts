@@ -16,8 +16,6 @@ async function listAddons(where: SQL | undefined): Promise<AddonAdminRow[]> {
     categoryId: row.categoryId,
     productId: row.productId,
     name: row.name,
-    kind: row.kind,
-    priceUnit: row.priceUnit,
     sizeLabel: row.sizeLabel,
     isActive: row.isActive,
     sortPriority: row.sortPriority,

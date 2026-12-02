@@ -1,4 +1,3 @@
-import type { PriceUnit } from "@/constants/products";
 import { AppError } from "@/lib/action-result";
 import { belongsToProduct, getAddonUnitPrice, getUnitTotal } from "@/lib/pricing";
 import type { AddonOption } from "@/types/catalogue";
@@ -34,7 +33,7 @@ export type OrderLine = Omit<OrderLineRequest, "addonIds" | "variantId"> & {
   /** Variant price plus add-ons, for one unit. */
   unitPrice: number;
   lineTotal: number;
-  addons: { id: string; name: string; priceUnit: PriceUnit; price: number }[];
+  addons: { id: string; name: string; price: number }[];
 };
 
 function buildLine(request: OrderLineRequest, variant: OrderLineVariant, addons: OrderLineAddon[]): OrderLine {
@@ -44,7 +43,7 @@ function buildLine(request: OrderLineRequest, variant: OrderLineVariant, addons:
       ? getAddonUnitPrice(addon, variant)
       : null;
     if (!addon || price === null) throw new AppError(`An add-on is not available for ${variant.productName} (${variant.sizeLabel})`);
-    return { id: addon.id, name: addon.name, priceUnit: addon.priceUnit, price };
+    return { id: addon.id, name: addon.name, price };
   });
   const unitPrice = getUnitTotal(variant.price, chosen.map((addon) => addon.price));
   return {

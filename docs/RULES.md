@@ -34,7 +34,7 @@ Keep files focused. Split by meaning (child component, service, type) when a fil
 | Constants | SCREAMING_SNAKE_CASE | `PAGE_SIZE`, `CATEGORY_SLUGS` |
 | DB tables / columns | snake_case, plural tables | `product_variants.size_label` |
 
-Use the client's words, one name per idea: **Quality**, **Size**, **Add-on**, **Recliner**, **Shortlist**.
+Use the client's words, one name per idea: **Quality**, **Size**, **Add-on**, **Recliner**, **Shortlist**. "Recliner" always means a product in the Recliners category, never an add-on.
 
 ## Where code goes
 

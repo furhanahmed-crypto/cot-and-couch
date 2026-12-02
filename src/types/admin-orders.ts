@@ -1,5 +1,4 @@
 import type { OrderStatus } from "@/constants/orders";
-import type { PriceUnit } from "@/constants/products";
 
 export const ORDER_DATE_RANGES = ["7d", "30d", "all"] as const;
 type OrderDateRange = (typeof ORDER_DATE_RANGES)[number];
@@ -39,7 +38,7 @@ export type OrderDetailItem = {
   unitMrp: number | null;
   unitPrice: number;
   lineTotal: number;
-  addons: { id: string; name: string; priceUnit: PriceUnit; price: number }[];
+  addons: { id: string; name: string; price: number }[];
 };
 
 export type OrderHistoryEntry = {

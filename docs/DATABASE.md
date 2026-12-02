@@ -25,8 +25,6 @@ Data comes from [../client/](./client/) via the clean price lists in [../priceli
 | `order_status` | confirmed, in_production, out_for_delivery, delivered, closed, issue |
 | `lead_intent` | hot, warm, cold |
 | `lead_event_type` | view, shortlist, cta, login |
-| `addon_kind` | addon, recliner |
-| `price_unit` | fixed, per_seat |
 | `media_type` | gallery, reel |
 
 ## 3. Tables
@@ -48,22 +46,22 @@ Data comes from [../client/](./client/) via the clean price lists in [../priceli
 | `product_images` | id, product_id, url, alt, sort_priority, is_primary, created_at | FK product cascade; index (product_id, sort_priority); **at most one `is_primary` per product** (partial unique index). Files live in Cloudflare R2 |
 | `product_specs` | id, product_id, label, value, sort_priority | FK product cascade; unique (product_id, label) |
 | `product_variants` | id, product_id, sku, size_label, length_in, width_in, thickness_in, seats, quality_id, colour_id, mrp, price, is_active, sort_priority, timestamps | `sku` unique; FK product cascade, quality restrict, colour restrict; `price > 0`; `mrp is null or mrp >= price`; inches and seats `> 0` when set; **unique nulls not distinct (product_id, size_label, length_in, width_in, thickness_in, quality_id, colour_id)** (its leading product_id also indexes the FK); index quality_id, colour_id |
-| `addons` | id, category_id, product_id, name, kind, price_unit, size_label, sort_priority, is_active, timestamps | FK category restrict, product cascade; index category_id, product_id. `product_id` null = category-wide (cots); set = one product only (sofas). `size_label` set = only for that size (e.g. King storage) |
+| `addons` | id, category_id, product_id, name, size_label, sort_priority, is_active, timestamps | FK category restrict, product cascade; index category_id, product_id. `product_id` null = category-wide (cots); set = one product only (sofas). `size_label` set = only for that size (e.g. King storage). One fixed price per quality (`addon_prices`), never per seat. Recliners are never add-ons |
 | `addon_prices` | addon_id, quality_id, price | PK (addon_id, quality_id); FKs cascade; `price >= 0`. No row = add-on not offered for that quality |
 
 How each category fits the same tables:
 
-| | Mattress | Cot | Sofa |
-|---|---|---|---|
-| product | Brand + model | Range (Ideal Range Cot … Cushion Back Range Cot): one per range on the client sheets | Range (Affordable Sofa … 3-Step Extend Sofa – Premium): one per row of the client sheet |
-| `brand_id` | Wake Fit… | null | null |
-| variant `size_label` | Single, Queen… | King, Queen, Double, Singles-Jodi, Single | Model column: 3+1+1 / 3+2, 3-Seater… |
-| variant `length_in` x `width_in` | 72 x 36… | 75 x 72 and 78 x 72 (two variants), null for Single | null |
-| variant `seats` | null | null | 5, 3; null for "3 + lounger" |
-| variant `quality_id` | null | the product's own range (one per product; holds warranty, construction and add-on prices) | the product's own range (one per product; holds its add-on prices) |
-| variant `thickness_in` | 6, 8 | null | null |
-| variant `colour_id` | null | Teak, Walnut… | null |
-| add-ons | none | category-wide, priced per quality | per product, priced per quality; recliners are `kind = recliner` |
+| | Mattress | Cot | Sofa | Recliner |
+|---|---|---|---|---|
+| product | Brand + model | Range (Ideal Range Cot … Cushion Back Range Cot): one per range on the client sheets | Range (Affordable Sofa … 3-Step Extend Sofa – Premium): one per row of the client sheet | Affordable Recliner, Premium Recliner, High Back Recliner Seat: every recliner on the sofa sheet's RECLINERS column |
+| `brand_id` | Wake Fit… | null | null | null |
+| variant `size_label` | Single, Queen… | King, Queen, Double, Singles-Jodi, Single | Model column: 3+1+1 / 3+2, 3-Seater… | Type: Manual, Motorized, RRR (rocking, revolving); the seat has Manual and Motorized |
+| variant `length_in` x `width_in` | 72 x 36… | 75 x 72 and 78 x 72 (two variants), null for Single | null | null |
+| variant `seats` | null | null | 5, 3; null for "3 + lounger" | null (the sheet gives none; the seat is one seat by name) |
+| variant `quality_id` | null | the product's own range (one per product; holds warranty, construction and add-on prices) | the product's own range (one per product; holds its add-on prices) | the product's own range |
+| variant `thickness_in` | 6, 8 | null | null | null |
+| variant `colour_id` | null | Teak, Walnut… | null | null |
+| add-ons | none | category-wide, priced per quality | per product, priced per quality: Add bed, L-shape corner, Center cup holders, Matching center table. No recliners | none |
 
 ### Shop
 | Table | Columns | Keys and checks |
@@ -79,7 +77,7 @@ Cart rows store no prices. Prices are read fresh from the DB on every cart view.
 |---|---|---|
 | `orders` | id, order_number, profile_id, customer_name, customer_phone, address, status, subtotal, advance_paid, expected_delivery (date), salesperson_id, updated_by_id, delivery_photo_url, notes, timestamps | `order_number` unique, default `'CC-' \|\| lpad(nextval('order_number_seq')::text, 5, '0')`; FKs to profiles set null; `advance_paid <= subtotal`; index status, created_at, profile_id |
 | `order_items` | id, order_id, variant_id, product_name, sku, size_label, quality_name, colour_name, custom_length_in, custom_width_in, quantity, unit_mrp, unit_price, line_total, sort_priority | FK order cascade, variant set null; `quantity > 0`; index order_id. Name/SKU/size/quality/colour are **snapshots** |
-| `order_item_addons` | id, order_item_id, addon_id, name, price_unit, price | FK item cascade, addon set null |
+| `order_item_addons` | id, order_item_id, addon_id, name, price | FK item cascade, addon set null. `price` is what one unit of the item paid for the add-on |
 | `order_status_history` | id, order_id, status, note, changed_by_id, changed_at | FK order cascade; index (order_id, changed_at). Filled by trigger |
 
 ### CRM and content
@@ -103,6 +101,7 @@ Cart rows store no prices. Prices are read fresh from the DB on every cart view.
 - `drizzle/0000_init.sql`: the full first schema.
 - `drizzle/0001_priority_and_images.sql`: drops collections, renames every `sort_order` column to `priority`, adds `product_images.is_primary`.
 - `drizzle/0002_sort_priority.sql`: renames every `priority` column to `sort_priority`.
+- `drizzle/0003_addons_without_recliners.sql`: deletes every recliner add-on (prices and cart picks cascade; past orders keep the name and price, `addon_id` set null), then drops `addons.kind`, `addons.price_unit`, `order_item_addons.price_unit` and the `addon_kind` and `price_unit` enums. Run `scripts/add-recliners.ts` after it on an existing database.
 
 After any schema change, run `bunx drizzle-kit generate`: it must say **no changes** once the migration is written. That is the drift check.
 
@@ -144,9 +143,9 @@ Files in `src/db/seed/`, one per area, data in `src/db/seed/data/`. Ids are made
 
 | Data | Source |
 |---|---|
-| Categories: Mattresses, Cots, Sofas | client |
+| Categories: Mattresses, Cots, Sofas, Recliners | client |
 | Cot qualities, prices, add-ons | `docs/pricelist/cot-pricelist` (from client photos) |
-| Sofa ranges, prices, recliners, additional options | `docs/client/sofa-price-list-nov-2026.pdf` (clean copy: `docs/pricelist/sofa-pricelist`) |
+| Sofa ranges, prices, recliners, additional options | `docs/client/sofa-price-list-nov-2026.pdf` (clean copies: `docs/pricelist/sofa-pricelist` and `docs/pricelist/recliner-pricelist`). Its RECLINERS column is the Recliners category only (Affordable and Premium rows: standalone recliners; the two High Back rows: High Back Recliner Seat). Existing databases get the category and any missing recliner with `scripts/add-recliners.ts` (safe to rerun) |
 | Mattress brands, models, prices | current code (demo, flagged) |
 | Colours: Teak, Walnut, Honey, Natural | requirements PDF |
 | Staff profiles | Neon Auth users whose email is in `SEED_STAFF_EMAILS` (default `test@cotandcouch.com`) become admin |
@@ -158,9 +157,10 @@ Seeded counts (checked after `db:seed`):
 |---|---|
 | Cot products / variants | 8 (one per range) / 228 = 4 finishes x 57 size rows (6 ranges x 8, Royal 6, Cushion Back 3) |
 | Sofa products / variants | 12 (one per range row) / 15 (every model row of the sofa price list) |
+| Recliner products / variants | 3 / 8 (Affordable and Premium Recliner: Manual, Motorized, RRR; High Back Recliner Seat: Manual, Motorized) |
 | Mattress variants | 240 = 30 products x 4 sizes x 2 thicknesses |
-| Qualities | 20 (8 cot ranges, 12 sofa ranges) |
-| Add-ons / prices | 34 / 97 (cot: 12 add-ons, 75 prices = 9 x 8 ranges + 3 Cushion Back extras; sofa: 22 add-ons, 22 prices) |
-| Orders | 3 (CC-00001 to CC-00003), 5 history rows written by the trigger |
+| Qualities | 23 (8 cot ranges, 12 sofa ranges, 3 recliners) |
+| Add-ons / prices | 24 / 87 (cot: 12 add-ons, 75 prices = 9 x 8 ranges + 3 Cushion Back extras; sofa: 12 add-ons, 12 prices; recliners: none) |
+| Orders | 3 (CC-00001 to CC-00003; CC-00002 is a Luxury High Back sofa with cup holders plus 2 manual High Back Recliner Seats), 5 history rows written by the trigger |
 
 Not seeded: Range 7, Range 8 (on no client sheet). The Cushion Back "Premium 2,800 / Royal 6,800 / Heavy cushion 6,800" extras are seeded as add-ons offered only on the Cushion Back Range Cot, named as on the sheet; their meaning is still to confirm. 78-inch variants have no MRP (price = base price + the sheet's extra). The sofa "per seat" column is not stored (it is information, not a price anyone pays).

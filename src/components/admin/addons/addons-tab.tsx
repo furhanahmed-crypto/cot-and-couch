@@ -56,9 +56,7 @@ type AddonsTabProps = { addons: AddonAdminRow[]; qualities: QualityAdminRow[]; s
 export function AddonsTab({ addons, qualities, scope }: AddonsTabProps) {
   const columns: DirectoryColumn<AddonAdminRow>[] = [
     { key: "name", header: "Add-on", cell: (addon) => <span className="font-medium">{addon.name}</span> },
-    { key: "kind", header: "Shown as", cell: (addon) => (addon.kind === "recliner" ? "Recliner" : "Additional option") },
     { key: "size", header: "Size", cell: (addon) => addon.sizeLabel ?? "All sizes" },
-    { key: "unit", header: "Price", cell: (addon) => (addon.priceUnit === "per_seat" ? "Per seat" : "One price") },
     {
       key: "status",
       header: "Status",
@@ -76,7 +74,7 @@ export function AddonsTab({ addons, qualities, scope }: AddonsTabProps) {
         columns={columns}
         rows={addons}
         getRowKey={(addon) => addon.id}
-        emptyState={<EmptyState icon={PackagePlus} title="No add-ons yet" description="Add extras like storage, hydraulics or recliners." />}
+        emptyState={<EmptyState icon={PackagePlus} title="No add-ons yet" description="Add extras like storage, hydraulics or a pull-out bed." />}
       />
       {qualities.length ? (
         <AddonPriceGrid addons={addons} qualities={qualities} />

@@ -1,7 +1,8 @@
 // Source: docs/client/sofa-price-list-nov-2026.pdf ("Sofa Price List - All Ranges and Categories").
 // Each row of the sheet's RANGE column is one product, named as on the sheet.
 // The "(… /SEAT)" figures are information only and are not stored.
-import type { AddonKind, PriceUnit } from "@/constants/products";
+// The sheet's RECLINERS column is not here: every recliner it prices is a product of the
+// Recliners category (./recliners.ts). Sofa add-ons are only the "Additional options".
 
 type SofaVariantSeed = {
   /** The "Model" column of the price list. */
@@ -11,48 +12,40 @@ type SofaVariantSeed = {
   price: number;
 };
 
-type SofaAddonSeed = { name: string; kind: AddonKind; priceUnit: PriceUnit; price: number };
+/** One fixed price for the range. */
+type SofaAddonSeed = { name: string; price: number };
 
-export type SofaProductSeed = {
+/** One range row of a sofa-style price list (sofas, recliners). */
+export type RangeProductSeed = {
   name: string;
   slug: string;
   variants: SofaVariantSeed[];
   addons: SofaAddonSeed[];
 };
 
-const recliner = (name: string, price: number, priceUnit: PriceUnit = "fixed"): SofaAddonSeed => ({ name, kind: "recliner", priceUnit, price });
-const option = (name: string, price: number): SofaAddonSeed => ({ name, kind: "addon", priceUnit: "fixed", price });
+const option = (name: string, price: number): SofaAddonSeed => ({ name, price });
 const CENTER_TABLE = option("Matching center table (3 x 2 ft)", 12000);
 
-export const SOFA_PRODUCTS: SofaProductSeed[] = [
+export const SOFA_PRODUCTS: RangeProductSeed[] = [
   {
     name: "Affordable Sofa", slug: "affordable-sofa",
     variants: [{ sizeLabel: "3+1+1 / 3+2", seats: 5, price: 29800 }, { sizeLabel: "3-Seater", seats: 3, price: 18800 }],
-    addons: [
-      recliner("Manual recliner", 21800), recliner("Motorized recliner", 25800), recliner("RRR", 25800),
-      option("Add bed", 14500), option("L-shape sofa (extra for corner)", 2500),
-    ],
+    addons: [option("Add bed", 14500), option("L-shape sofa (extra for corner)", 2500)],
   },
   {
     name: "Premium Sofa", slug: "premium-sofa",
     variants: [{ sizeLabel: "3+1+1 / 3+2", seats: 5, price: 35800 }, { sizeLabel: "3-Seater", seats: 3, price: 22800 }],
-    addons: [
-      recliner("Manual recliner", 25800), recliner("Motor recliner", 29800), recliner("RRR", 27800),
-      option("Add bed", 14500), option("L-shape sofa (extra for corner)", 3500),
-    ],
+    addons: [option("Add bed", 14500), option("L-shape sofa (extra for corner)", 3500)],
   },
   {
     name: "Luxury High Back", slug: "luxury-high-back",
     variants: [{ sizeLabel: "3+1+1 / 3+2", seats: 5, price: 49800 }],
-    addons: [
-      recliner("Add manual recliner", 9000, "per_seat"), recliner("Add motor", 14500, "per_seat"),
-      option("Add bed", 16500), option("Center cup holders (extra)", 3500),
-    ],
+    addons: [option("Add bed", 16500), option("Center cup holders (extra)", 3500)],
   },
   {
     name: "Premium Luxury High Back", slug: "premium-luxury-high-back",
     variants: [{ sizeLabel: "3+1+1 / 3+2", seats: 5, price: 59800 }],
-    addons: [recliner("Add manual recliner", 9000, "per_seat"), recliner("Add motor", 14500, "per_seat"), option("Add bed", 16500), CENTER_TABLE],
+    addons: [option("Add bed", 16500), CENTER_TABLE],
   },
   { name: "3-Seater Sofacumbed", slug: "3-seater-sofacumbed", variants: [{ sizeLabel: "Sofacumbed", seats: 3, price: 34800 }], addons: [CENTER_TABLE] },
   {

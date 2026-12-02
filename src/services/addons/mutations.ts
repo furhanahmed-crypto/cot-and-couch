@@ -21,10 +21,10 @@ export async function createAddon(data: AddonData): Promise<void> {
   await db.insert(addons).values(data);
 }
 
-/** Category and product stay as they were: only name, kind, unit, size and order change. */
+/** Category and product stay as they were: only name, size, status and order change. */
 export async function updateAddon(id: string, data: AddonData): Promise<void> {
   const changes = {
-    name: data.name, kind: data.kind, priceUnit: data.priceUnit, sizeLabel: data.sizeLabel,
+    name: data.name, sizeLabel: data.sizeLabel,
     isActive: data.isActive, sortPriority: data.sortPriority,
   };
   await db.update(addons).set(changes).where(eq(addons.id, id));

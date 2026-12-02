@@ -347,6 +347,8 @@ body:has([data-cta-bar]:not([style*="display: none"] [data-cta-bar])) [data-back
  * the same palette as the rest of the site. Sonner is unstyled; these rules only colour the chip.
  */
 [data-sonner-toast] [data-icon] {
+  /* Sonner's loading spinner is absolutely centred: relative keeps it inside the chip, off the text. */
+  position: relative;
   display: grid;
   place-items: center;
   width: 2rem;

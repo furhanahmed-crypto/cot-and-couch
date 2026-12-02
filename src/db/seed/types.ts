@@ -1,5 +1,3 @@
-import type { PriceUnit } from "@/constants/products";
-
 /** A variant the seed created, with what an order snapshot needs. */
 export type SeededVariant = {
   id: string;
@@ -18,7 +16,6 @@ export type SeededVariant = {
 export type SeededAddon = {
   id: string;
   name: string;
-  priceUnit: PriceUnit;
   /** Price by quality id. */
   prices: Record<string, number>;
 };

@@ -77,7 +77,7 @@ async function listOrderItems(orderId: string): Promise<OrderDetailItem[]> {
     unitMrp: toRupeesOrNull(item.unitMrp), unitPrice: toRupees(item.unitPrice), lineTotal: toRupees(item.lineTotal),
     addons: addonRows
       .filter((addon) => addon.orderItemId === item.id)
-      .map((addon) => ({ id: addon.id, name: addon.name, priceUnit: addon.priceUnit, price: toRupees(addon.price) })),
+      .map((addon) => ({ id: addon.id, name: addon.name, price: toRupees(addon.price) })),
   }));
 }
 

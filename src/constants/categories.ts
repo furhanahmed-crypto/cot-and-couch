@@ -3,6 +3,7 @@ export const CATEGORY_SLUGS = {
   mattresses: "mattresses",
   cots: "cots",
   sofas: "sofas",
+  recliners: "recliners",
 } as const;
 
 export type CategorySlug = (typeof CATEGORY_SLUGS)[keyof typeof CATEGORY_SLUGS];
@@ -29,6 +30,8 @@ const VARIANT_FIELDS: Record<string, VariantFields> = {
   [CATEGORY_SLUGS.mattresses]: { dimensions: true, thickness: true, seats: false, colour: false },
   [CATEGORY_SLUGS.cots]: { dimensions: true, thickness: false, seats: false, colour: true },
   [CATEGORY_SLUGS.sofas]: { dimensions: false, thickness: false, seats: true, colour: false },
+  // The sheet prices recliners by type only (Manual, Motorized, RRR).
+  [CATEGORY_SLUGS.recliners]: { dimensions: false, thickness: false, seats: false, colour: false },
 };
 
 export function getVariantFields(categorySlug: string): VariantFields {
@@ -40,10 +43,21 @@ export function hasProductAddons(categorySlug: string): boolean {
   return categorySlug === CATEGORY_SLUGS.sofas;
 }
 
-/** The size chips' title on the product page. The sofa price list calls it "Model". */
+/** The size chips' title on the product page. The sofa price list calls it "Model"; recliners come in types. */
+const SIZE_AXIS_LABELS: Record<string, string> = {
+  [CATEGORY_SLUGS.sofas]: "Model",
+  [CATEGORY_SLUGS.recliners]: "Type",
+};
+
 export function getSizeAxisLabel(categorySlug: string): string {
-  return categorySlug === CATEGORY_SLUGS.sofas ? "Model" : "Size";
+  return SIZE_AXIS_LABELS[categorySlug] ?? "Size";
 }
+
+const SOFA_SHEET_NOTES = [
+  "Any design and any customisation in size, fabric or design pattern will be manufactured.",
+  "Sofas are manufactured fresh, on order. Delivery takes 3 to 10 days depending on the model.",
+  "Prices vary for modern designs / premium fabrics selected.",
+];
 
 /** Notes printed on the client's price list, shown on that category's product pages. */
 const CATEGORY_NOTES: Record<string, string[]> = {
@@ -53,12 +67,9 @@ const CATEGORY_NOTES: Record<string, string[]> = {
     "Prices for Pandiri cots and heavy carving make teakwood will be given as per design selected.",
     "After service available.",
   ],
-  // Source: docs/pricelist/sofa-pricelist (footer of the client's sofa sheet).
-  [CATEGORY_SLUGS.sofas]: [
-    "Any design and any customisation in size, fabric or design pattern will be manufactured.",
-    "Sofas are manufactured fresh, on order. Delivery takes 3 to 10 days depending on the model.",
-    "Prices vary for modern designs / premium fabrics selected.",
-  ],
+  // Source: docs/pricelist/sofa-pricelist (footer of the client's sofa sheet, which also prices recliners).
+  [CATEGORY_SLUGS.sofas]: SOFA_SHEET_NOTES,
+  [CATEGORY_SLUGS.recliners]: SOFA_SHEET_NOTES,
 };
 
 export function getCategoryNotes(categorySlug: string): string[] {

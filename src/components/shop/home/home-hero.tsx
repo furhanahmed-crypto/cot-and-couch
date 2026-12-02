@@ -100,7 +100,7 @@ export function HomeHero({ photos, categories }: { photos: GalleryPhoto[]; categ
             </a>
           </div>
           <HeroTrust categories={categories} />
-          <nav aria-label="Categories" className="fade-up-delay grid grid-cols-3 gap-4">
+          <nav aria-label="Categories" className="fade-up-delay grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
             {categories.map((category) => (
               <Link key={category.id} href={ROUTES.category(category.slug)} className="group border-t-2 border-foreground pt-3 font-heading text-base sm:text-lg">
                 {category.name}

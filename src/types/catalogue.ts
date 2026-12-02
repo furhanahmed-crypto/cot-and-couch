@@ -1,5 +1,3 @@
-import type { AddonKind, PriceUnit } from "@/constants/products";
-
 export type CategoryItem = {
   id: string;
   name: string;
@@ -63,8 +61,6 @@ export type VariantOption = {
 export type AddonOption = {
   id: string;
   name: string;
-  kind: AddonKind;
-  priceUnit: PriceUnit;
   /** Only offered for variants of this size. */
   sizeLabel: string | null;
   /** Price by quality id. No entry = not offered for that quality. */

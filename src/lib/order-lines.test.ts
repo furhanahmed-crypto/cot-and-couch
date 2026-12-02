@@ -9,12 +9,12 @@ const cot: OrderLineVariant = {
   id: "v-cot", productId: "p-cot", categoryId: "c-cot", productName: "Cot", sku: "COT-KING",
   sizeLabel: "King", qualityId: "q-teak", qualityName: "Teak", colourName: "Walnut", seats: null, mrp: 30000, price: 25000,
 };
-const recliner: OrderLineAddon = {
-  id: "a-recliner", name: "Recliner", kind: "recliner", priceUnit: "per_seat", sizeLabel: null,
-  prices: { "q-gold": 3000 }, categoryId: "c-sofa", productId: "p-sofa", isActive: true,
+const bed: OrderLineAddon = {
+  id: "a-bed", name: "Add bed", sizeLabel: null,
+  prices: { "q-gold": 14500 }, categoryId: "c-sofa", productId: "p-sofa", isActive: true,
 };
 const storage: OrderLineAddon = {
-  id: "a-storage", name: "Storage", kind: "addon", priceUnit: "fixed", sizeLabel: "King",
+  id: "a-storage", name: "Storage", sizeLabel: "King",
   prices: { "q-teak": 4000 }, categoryId: "c-cot", productId: null, isActive: true,
 };
 
@@ -30,10 +30,10 @@ describe("buildOrderLines", () => {
     expect(subtotal).toBe(58000);
   });
 
-  it("multiplies per-seat add-ons by the variant's seats", () => {
-    const { lines } = buildOrderLines([request("v-sofa", ["a-recliner"])], [sofa], [recliner]);
-    expect(lines[0]?.addons[0]?.price).toBe(15000);
-    expect(lines[0]?.unitPrice).toBe(65000);
+  it("charges a product add-on once per unit, not per seat", () => {
+    const { lines } = buildOrderLines([request("v-sofa", ["a-bed"])], [sofa], [bed]);
+    expect(lines[0]?.addons[0]).toEqual({ id: "a-bed", name: "Add bed", price: 14500 });
+    expect(lines[0]?.unitPrice).toBe(64500);
   });
 
   it("adds up the subtotal over all lines", () => {
@@ -51,7 +51,7 @@ describe("buildOrderLines", () => {
   });
 
   it("rejects an add-on from another category", () => {
-    expect(() => buildOrderLines([request("v-cot", ["a-recliner"])], [cot], [recliner])).toThrow("not available");
+    expect(() => buildOrderLines([request("v-cot", ["a-bed"])], [cot], [bed])).toThrow("not available");
   });
 
   it("rejects an inactive add-on", () => {

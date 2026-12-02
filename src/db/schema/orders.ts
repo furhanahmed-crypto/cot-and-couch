@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { check, date, index, integer, pgSequence, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { addons } from "./addons";
 import { id, money, timestamps } from "./columns";
-import { orderStatusEnum, priceUnitEnum } from "./enums";
+import { orderStatusEnum } from "./enums";
 import { productVariants } from "./products";
 import { profiles } from "./users";
 
@@ -72,7 +72,7 @@ export const orderItems = pgTable(
   ],
 ).enableRLS();
 
-/** `price` is what was charged for one unit of the item (per-seat already multiplied). */
+/** `price` is what was charged for the add-on on one unit of the item. */
 export const orderItemAddons = pgTable(
   "order_item_addons",
   {
@@ -82,7 +82,6 @@ export const orderItemAddons = pgTable(
       .references(() => orderItems.id, { onDelete: "cascade" }),
     addonId: uuid("addon_id").references(() => addons.id, { onDelete: "set null" }),
     name: text("name").notNull(),
-    priceUnit: priceUnitEnum("price_unit").notNull(),
     price: money("price").notNull(),
   },
   (table) => [

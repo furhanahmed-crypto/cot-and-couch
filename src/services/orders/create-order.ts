@@ -62,7 +62,7 @@ export async function createOrder(data: NewOrderData, staffId: string): Promise<
   const itemRows = toItemRows(orderId, lines);
   const addonRows = lines.flatMap((line, index) =>
     line.addons.map((addon) => ({
-      orderItemId: itemRows[index]!.id, addonId: addon.id, name: addon.name, priceUnit: addon.priceUnit, price: toMoney(addon.price),
+      orderItemId: itemRows[index]!.id, addonId: addon.id, name: addon.name, price: toMoney(addon.price),
     })),
   );
   const insertOrder = db.insert(orders).values({

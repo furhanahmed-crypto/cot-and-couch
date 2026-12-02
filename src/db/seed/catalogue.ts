@@ -7,6 +7,7 @@ const CATEGORIES: { name: string; slug: CategorySlug }[] = [
   { name: "Mattresses", slug: CATEGORY_SLUGS.mattresses },
   { name: "Cots", slug: CATEGORY_SLUGS.cots },
   { name: "Sofas", slug: CATEGORY_SLUGS.sofas },
+  { name: "Recliners", slug: CATEGORY_SLUGS.recliners },
 ];
 
 // Wood finishes named in docs/client/phase1-requirements.pdf.

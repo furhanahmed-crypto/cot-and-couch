@@ -17,11 +17,9 @@ type DemoOrderInput = {
   lines: { variant: SeededVariant; quantity: number; addons: SeededAddon[] }[];
 };
 
-/** Add-on price for one unit of this variant (per-seat prices times the seat count). */
+/** Add-on price for this variant's quality. */
 function addonUnitPrice(addon: SeededAddon, variant: SeededVariant): number {
-  const price = addon.prices[variant.qualityId ?? ""] ?? 0;
-  if (addon.priceUnit === "per_seat") return price * (variant.seats ?? 1);
-  return price;
+  return addon.prices[variant.qualityId ?? ""] ?? 0;
 }
 
 function buildOrderRows(input: DemoOrderInput) {
@@ -49,7 +47,7 @@ function buildOrderRows(input: DemoOrderInput) {
   };
   const itemAddons = items.flatMap((item) =>
     item.addons.map(({ addon, price }) => ({
-      orderItemId: item.row.id, addonId: addon.id, name: addon.name, priceUnit: addon.priceUnit, price: toMoney(price),
+      orderItemId: item.row.id, addonId: addon.id, name: addon.name, price: toMoney(price),
     })),
   );
   return { order, items: items.map((item) => item.row), itemAddons };

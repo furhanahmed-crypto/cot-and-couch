@@ -68,7 +68,7 @@ export function VariantFormDialog({ open, onOpenChange, context, variant }: Vari
         </FormField>
       ) : null}
       {fields.seats ? (
-        <FormField id="variant-seats" label="Seats" help="Needed for per-seat recliner prices. Empty for e.g. 3 + lounger." error={errors.seats}>
+        <FormField id="variant-seats" label="Seats" help="Shown next to the model. Empty for e.g. 3 + lounger." error={errors.seats}>
           <Input id="variant-seats" type="number" min={1} value={form.seats} onChange={(event) => update({ seats: event.target.value })} />
         </FormField>
       ) : null}

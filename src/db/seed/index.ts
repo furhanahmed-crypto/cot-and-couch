@@ -13,6 +13,7 @@ import { seedDemoCustomers } from "./demo-customers";
 import { seedDemoOrders } from "./demo-orders";
 import { seedMattresses } from "./mattresses";
 import { seedPeople } from "./people";
+import { seedRecliners } from "./recliners";
 import { seedSofas } from "./sofas";
 import type { SeededAddon, SeededVariant } from "./types";
 
@@ -36,6 +37,7 @@ async function seed() {
   const { categoryIds, colours } = await seedCategoriesAndColours();
   const cots = await seedCots(categoryIds.cots, colours);
   const sofas = await seedSofas(categoryIds.sofas);
+  const recliners = await seedRecliners(categoryIds.recliners);
   const mattresses = await seedMattresses(categoryIds.mattresses);
 
   console.log("Seeding people, orders, leads and media…");
@@ -43,6 +45,7 @@ async function seed() {
   const staffId = staff[0]?.id ?? null;
   const cotKing = findVariant(cots.variants, "COT-IDEAL-RANGE-KING-75-TEAK");
   const sofaHighBack = findVariant(sofas.variants, "SOFA-LUXURY-HIGH-BACK-3-1-1-3-2");
+  const reclinerSeat = findVariant(recliners.variants, "RECL-HIGH-BACK-RECLINER-SEAT-MANUAL");
   const mattressQueen = findVariant(mattresses.variants, "MAT-WAKE-FIT-ORTHO-SUPPORT-QUEEN-6IN");
 
   await seedDemoContent();
@@ -64,7 +67,10 @@ async function seed() {
     {
       profileId: customers[1].id, customerName: customers[1].name, customerPhone: customers[1].phone ?? "",
       address: "Test address 2, Gachibowli, Hyderabad", status: "in_production", advanceShare: 0.25, staffId,
-      lines: [{ variant: sofaHighBack, quantity: 1, addons: [findAddon(sofas.addons, "Add manual recliner")] }],
+      lines: [
+        { variant: sofaHighBack, quantity: 1, addons: [findAddon(sofas.addons, "Center cup holders (extra)")] },
+        { variant: reclinerSeat, quantity: 2, addons: [] },
+      ],
     },
     {
       profileId: null, customerName: WALK_IN_CUSTOMER.name, customerPhone: WALK_IN_CUSTOMER.phone,

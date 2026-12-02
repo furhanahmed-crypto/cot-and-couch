@@ -6,7 +6,14 @@ import { MoneyInput } from "@/components/admin/common/money-input";
 import { SaveBar } from "@/components/admin/common/save-bar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useActionToast } from "@/hooks/use-action-toast";
+import { cn } from "@/lib/utils";
 import type { AddonAdminRow, QualityAdminRow } from "@/types/admin-catalogue";
+
+/**
+ * The add-on name column stays put while the prices scroll sideways. It needs its own background
+ * and a z-index above the price inputs (they are `relative`), or scrolled text shows through it.
+ */
+const STICKY_COLUMN = "sticky left-0 z-10 bg-card shadow-[1px_0_0_var(--border)]";
 
 type Grid = Record<string, Record<string, string>>;
 
@@ -61,7 +68,7 @@ export function AddonPriceGrid({ addons, qualities }: AddonPriceGridProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="sticky left-0 bg-card">Add-on</TableHead>
+              <TableHead className={STICKY_COLUMN}>Add-on</TableHead>
               {qualities.map((quality) => (
                 <TableHead key={quality.id} className="min-w-32 text-right">{quality.name}</TableHead>
               ))}
@@ -70,10 +77,9 @@ export function AddonPriceGrid({ addons, qualities }: AddonPriceGridProps) {
           <TableBody>
             {addons.map((addon) => (
               <TableRow key={addon.id}>
-                <TableCell className="sticky left-0 bg-card font-medium">
+                <TableCell className={cn(STICKY_COLUMN, "font-medium")}>
                   {addon.name}
                   {addon.sizeLabel ? <span className="block text-xs font-normal text-muted-foreground">{addon.sizeLabel} only</span> : null}
-                  {addon.priceUnit === "per_seat" ? <span className="block text-xs font-normal text-muted-foreground">Per seat</span> : null}
                 </TableCell>
                 {qualities.map((quality) => (
                   <TableCell key={quality.id}>

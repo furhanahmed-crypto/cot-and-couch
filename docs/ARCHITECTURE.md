@@ -39,13 +39,14 @@ docs/           see docs/README.md
 ```
 ## Catalogue
 
-- **Categories:** Mattresses, Cots, Sofas. The shop shows Cots as "Beds".
+- **Categories:** Mattresses, Cots, Sofas, Recliners. The shop shows Cots as "Beds".
 - Every price is in `product_variants` (and `addon_prices`). Nothing is priced in code.
 - **Mattresses:** product = brand + model. Variants = size x thickness.
 - **Cots:** product = range (8, one per range on the two client sheets). Variants = size (75 and 78 in) x wood finish. Each product's quality is its range, which holds the warranty, the construction and the add-on prices (Affordable sheet or All Categories sheet). Add-ons are category-wide.
-- **Sofas:** product = range (12, one per row of the client sheet). Variants = model (3+1+1 / 3+2, 3-Seater, Bed + Lounger…). Each product's quality is its range; its add-ons and recliners belong to the product (fixed or per seat). Sofa pages title the size "Model", show the seat count and the notes from the client's sofa sheet.
+- **Sofas:** product = range (12, one per row of the client sheet). Variants = model (3+1+1 / 3+2, 3-Seater, Bed + Lounger…). Each product's quality is its range; its add-ons belong to the product (Add bed, L-shape corner, Center cup holders, Matching center table), one fixed price each. Sofas never offer recliners. Sofa pages title the size "Model", show the seat count and the notes from the client's sofa sheet.
+- **Recliners:** a category of their own, fully apart from sofas. Every recliner on the sofa sheet's RECLINERS column is a product: Affordable Recliner, Premium Recliner (types Manual, Motorized, RRR) and High Back Recliner Seat (Manual, Motorized; one seat per unit, made to match the two High Back sofas). No add-ons. Recliner pages title the size "Type" and share the sofa sheet's notes. The seed keeps the sheet order and features Affordable Recliner.
 - **Product page:** `lib/variant-picker.ts` picks one variant from quality, size, thickness and colour. A choice the current quality does not have is shown disabled.
-- **Sort priority:** every list that staff can order uses a `sort_priority` column; lower shows first. Products show by `products.sort_priority` (shop "Recommended" and the admin default). The seed numbers each category by lowest price, cheapest first; staff can change it per product.
+- **Sort priority:** every list that staff can order uses a `sort_priority` column; lower shows first. Products show by `products.sort_priority` (shop "Recommended" and the admin default). The seed numbers each category by lowest price, cheapest first (Recliners keep the sheet order); staff can change it per product.
 - **Product photos** are uploaded in Admin → Products → Images and stored in Cloudflare R2 (`services/storage/r2.ts`, one request per photo, 4 MB max). Staff drag to set the order (`sort_priority`) and mark one photo **primary**: it shows on cards and first in the product gallery. Removing or replacing a photo also deletes its file. No photo → "Photo coming soon".
 - **Product cards** have no "add to cart" button: cots and sofas need choices first, so adding happens on the product page.
 - **Category filters** live in the URL and run in the browser over the category's cards (`lib/product-filters.ts`).
@@ -54,7 +55,7 @@ docs/           see docs/README.md
 
 ## Database
 
-- 24 tables, no prefix, schema in `src/db/schema/`, one migration `drizzle/0000_init.sql`. Full design: [DATABASE.md](./DATABASE.md).
+- 24 tables, no prefix, schema in `src/db/schema/`, migrations in `drizzle/` (`0000_init.sql` onward). Full design: [DATABASE.md](./DATABASE.md).
 - Seed: `src/db/seed/` (client price lists + dummy people, orders, leads, media).
 - Public shop reads are cached (`"use cache"` + `tagShopCache()`); cart, shortlist and orders are read per request.
 - The DB holds seed data only. There are no real customers or orders.
@@ -84,6 +85,7 @@ docs/           see docs/README.md
 `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `NEON_AUTH_JWKS_URL`, `NEON_BRANCH`, `NEXT_PUBLIC_DEV_MODE`.
 Optional: `NEXT_PUBLIC_SITE_URL` (canonical and share-image URLs), `ADMIN_EMAIL` / `ADMIN_PASSWORD` (temporary admin login: server-only, development builds only, adds "Sign in as admin" to `/login`), `SEED_STAFF_EMAILS` (comma-separated Neon Auth emails that `db:seed` makes admin; defaults to `ADMIN_EMAIL`).
 Product photos: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` (Cloudflare R2; without them uploads show "Image storage is not set up yet"). See `.env.example`.
+Domains: the site runs on `https://cot-and-couch.vercel.app` and photos on the bucket's r2.dev address until the client has a real domain. Moving to it changes `NEXT_PUBLIC_SITE_URL`, `R2_PUBLIC_URL`, Neon Auth domains and the saved photo URLs: follow [DOMAIN.md](./DOMAIN.md).
 
 ## Brand
 
