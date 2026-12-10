@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: getR2ImagePatterns(),
   },
+  async redirects() {
+    return [{ source: "/shortlist", destination: "/wishlist", permanent: true }];
+  },
 };
 
 export default nextConfig;

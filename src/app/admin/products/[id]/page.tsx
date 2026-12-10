@@ -12,7 +12,7 @@ import { ProductImagesTab } from "@/components/admin/products/product-images-tab
 import { ProductSpecsTab } from "@/components/admin/products/product-specs-tab";
 import { VariantsTab } from "@/components/admin/products/variants-tab";
 import { buttonVariants } from "@/components/ui/button";
-import { getVariantFields, hasProductAddons } from "@/constants/categories";
+import { hasProductAddons, toVariantFields } from "@/constants/categories";
 import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from "@/constants/products";
 import { ROUTES } from "@/constants/routes";
 import { formatDate } from "@/lib/format";
@@ -30,7 +30,7 @@ export default async function ProductEditorPage({ params }: PageProps<"/admin/pr
   const { product, category } = data;
   const context = {
     productId: product.id,
-    fields: getVariantFields(category.slug),
+    fields: toVariantFields(category),
     qualities: data.qualities,
     colours: data.colours,
     canDelete: isAdmin(profile),

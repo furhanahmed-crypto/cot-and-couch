@@ -112,16 +112,16 @@ Same tabs for every category. Each tab is its own form with its own Save.
 | Basics | Name, slug (filled from the name, editable; a slug another product uses is refused with a toast), category (fixed after create), brand (shown only if the category has brands), description, status, sort priority, featured |
 | Images | Upload photos to R2 (choose or drop several; JPG, PNG, WebP, AVIF, 4 MB each, 20 max). Drag by the handle to set the sort priority (`@dnd-kit`, keyboard works too). Star = make primary. Replace a photo's file, or remove it (asks first). The first photo added becomes primary; removing the primary makes the next one primary |
 | Specs | Label / value rows (e.g. Comfort: Firm, Warranty: 5 years); add / remove |
-| Variants & prices | Table: Size, Quality, Thickness, Seats, Colour, MRP, Price, Active. Columns follow the category (`getVariantFields`). Active is an inline switch; Edit opens a dialog. Filter by quality and size inside the tab. "Add many" dialog: sizes × qualities × colours × thicknesses with one price for all, skips existing rows. SKUs are made automatically. Delete: admin only, never for ordered variants |
+| Variants & prices | Table: Size, Quality, Thickness, Seats, Colour, MRP, Price, Active. Columns follow the category's **Variant fields** toggles (stored on the category). Active is an inline switch; Edit opens a dialog. Filter by quality and size inside the tab. "Add many" dialog: sizes × qualities × colours × thicknesses with one price for all, skips existing rows. SKUs are made automatically. Delete: admin only, never for ordered variants |
 | Add-ons | Sofas only: this product's add-ons (bed, L-shape, cup holders, center table), one price per quality. No recliners: those are products in the Recliners category |
 
 Rules: publishing needs an active variant; the last active variant of a published product cannot be switched off; slug gets `-2` if taken (the saved slug is shown after save); "Last updated" shows the date only (there is no `updated_by` column).
 Fixes today's issue: layout changes per category, range-tabbed variant grid, hidden placeholder prices.
 
 ### Categories `/admin/categories` → `/admin/categories/[id]`
-- List: Name, Products, Active, actions, **Add category** (name, optional slug, active, sort priority). Slug is derived from the name when left blank; after create it is fixed on Details.
-- New categories get every variant field in the product editor until specialised shop behaviour is wired in `constants/categories.ts`.
-- Detail tabs: **Details** (name, active, order; slug read-only) · **Qualities** · **Brands** · **Add-ons** · **Colours** (when the category uses colour variants).
+- List: Name, Products, Active, actions, **Add category** (name, active, sort priority, **variant field toggles**). Slug is generated from the name on create (`name` → kebab-case, uniqueness via `-2`, `-3`…) and is never shown or edited in the admin.
+- **Variant fields** (on create and on Details): Dimensions, Thickness, Seats, Colour — all off by default. Only what staff turn on appears in the product Variants tab. Colour also shows the Colours tab. Size name (King, 3-Seater…) is always available.
+- Detail tabs: **Details** (name, active, order, variant fields) · **Qualities** · **Brands** · **Add-ons** · **Colours** (only when Colour is on). Renaming a category does not change its slug (shop URLs and seeded category keys stay stable).
 - Admin only. Sofa add-ons live on the product (Add-ons tab). Categories are not deleted in the admin.
 
 ### Colours (Category → Colours tab)

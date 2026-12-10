@@ -36,7 +36,7 @@ export const cartQuantitySchema = z.object({
     .max(CART_QUANTITY_MAX, { error: `Quantity can be at most ${CART_QUANTITY_MAX}` }),
 });
 
-export const shortlistSchema = z.object({ productId: idSchema, isShortlisted: z.boolean() });
+export const wishlistSchema = z.object({ productId: idSchema, isWishlisted: z.boolean() });
 
 const CTA_ACTIONS = ["whatsapp", "call", "visit", "callback", "maps"] as const;
 export const ctaSchema = z.object({

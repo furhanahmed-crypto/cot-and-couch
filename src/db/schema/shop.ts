@@ -5,8 +5,8 @@ import { createdAt, id, timestamps } from "./columns";
 import { productVariants, products } from "./products";
 import { profiles } from "./users";
 
-export const shortlistItems = pgTable(
-  "shortlist_items",
+export const wishlistItems = pgTable(
+  "wishlist_items",
   {
     id: id(),
     profileId: uuid("profile_id")
@@ -18,8 +18,8 @@ export const shortlistItems = pgTable(
     createdAt: createdAt(),
   },
   (table) => [
-    unique("shortlist_items_profile_product_key").on(table.profileId, table.productId),
-    index("shortlist_items_product_id_idx").on(table.productId),
+    unique("wishlist_items_profile_product_key").on(table.profileId, table.productId),
+    index("wishlist_items_product_id_idx").on(table.productId),
   ],
 ).enableRLS();
 

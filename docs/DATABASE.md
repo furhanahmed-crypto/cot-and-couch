@@ -24,7 +24,7 @@ Data comes from [../client/](./client/) via the clean price lists in [../priceli
 | `product_status` | draft, published, archived |
 | `order_status` | confirmed, in_production, out_for_delivery, delivered, closed, issue |
 | `lead_intent` | hot, warm, cold |
-| `lead_event_type` | view, shortlist, cta, login |
+| `lead_event_type` | view, wishlist, cta, login |
 | `media_type` | gallery, reel |
 
 ## 3. Tables
@@ -38,7 +38,7 @@ Data comes from [../client/](./client/) via the clean price lists in [../priceli
 ### Catalogue
 | Table | Columns | Keys and checks |
 |---|---|---|
-| `categories` | id, name, slug, sort_priority, is_active, timestamps | `slug` unique |
+| `categories` | id, name, slug, sort_priority, is_active, use_dimensions, use_thickness, use_seats, use_colour, timestamps | `slug` unique; four `use_*` booleans default false — which variant columns the admin product editor shows for products in this category |
 | `brands` | id, category_id, name, slug, sort_priority, is_active, timestamps | FK category restrict; unique (category_id, slug) |
 | `qualities` | id, category_id, name, slug, description, warranty_years, sort_priority, is_active, timestamps | FK category restrict; unique (category_id, slug); `warranty_years > 0` or null |
 | `colours` | id, name, hex, sort_priority, is_active, timestamps | `name` unique; hex matches `^#[0-9A-Fa-f]{6}$` |
@@ -66,7 +66,7 @@ How each category fits the same tables:
 ### Shop
 | Table | Columns | Keys and checks |
 |---|---|---|
-| `shortlist_items` | id, profile_id, product_id, created_at | FKs cascade; unique (profile_id, product_id) |
+| `wishlist_items` | id, profile_id, product_id, created_at | FKs cascade; unique (profile_id, product_id) |
 | `cart_items` | id, profile_id, variant_id, quantity, custom_length_in, custom_width_in, timestamps | FKs cascade; `quantity between 1 and 20`; custom L and W both null or both `> 0`; index profile_id |
 | `cart_item_addons` | cart_item_id, addon_id | PK both; FKs cascade |
 

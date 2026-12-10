@@ -21,7 +21,7 @@ export function RecentlyViewedSection() {
     }
 
     void load();
-    // "Clear browse history" in the account menu empties the list while this page is open.
+    // localStorage can change in another tab while this page is open.
     window.addEventListener(RECENTLY_VIEWED_EVENT, load);
     return () => {
       isCancelled = true;

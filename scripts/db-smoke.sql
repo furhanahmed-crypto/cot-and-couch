@@ -95,9 +95,9 @@ BEGIN
   END;
 
   BEGIN
-    INSERT INTO shortlist_items (profile_id, product_id) VALUES (profile_id, product_id);
-    INSERT INTO shortlist_items (profile_id, product_id) VALUES (profile_id, product_id);
-    RAISE EXCEPTION 'FAIL: same product shortlisted twice';
+    INSERT INTO wishlist_items (profile_id, product_id) VALUES (profile_id, product_id);
+    INSERT INTO wishlist_items (profile_id, product_id) VALUES (profile_id, product_id);
+    RAISE EXCEPTION 'FAIL: same product wishlisted twice';
   EXCEPTION WHEN unique_violation THEN checks := checks + 1;
   END;
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ProductPhoto } from "@/components/shared/product-image";
-import { ShortlistButton } from "@/components/shop/shortlist-button";
+import { WishlistButton } from "@/components/shop/wishlist-button";
 import { ROUTES } from "@/constants/routes";
 import { formatPrice } from "@/lib/format";
 import { EMPTY_FILTERS, getCardPrice, type CardPrice } from "@/lib/product-filters";
@@ -18,8 +18,8 @@ type ProductCardProps = {
   /** Opens the product page on this quality. */
   qualityId?: string | null;
   className?: string;
-  refreshOnShortlistChange?: boolean;
-  /** Admin preview: same look, but no links or shortlist button. */
+  refreshOnWishlistChange?: boolean;
+  /** Admin preview: same look, but no links or wishlist button. */
   isPreview?: boolean;
 };
 
@@ -37,7 +37,7 @@ function ColourSwatches({ colours }: { colours: ProductCardItem["colours"] }) {
 }
 
 /** The whole card opens the product (the title link stretches over it); only the heart sits above. */
-export function ProductCard({ card, price, qualityId, className, refreshOnShortlistChange, isPreview = false }: ProductCardProps) {
+export function ProductCard({ card, price, qualityId, className, refreshOnWishlistChange, isPreview = false }: ProductCardProps) {
   const shown = price ?? getCardPrice(card, EMPTY_FILTERS);
 
   return (
@@ -56,7 +56,7 @@ export function ProductCard({ card, price, qualityId, className, refreshOnShortl
         ) : null}
       </div>
       {isPreview ? null : (
-        <ShortlistButton productId={card.id} className="absolute right-2 top-2 z-10 size-8 bg-background/90 backdrop-blur" refreshOnChange={refreshOnShortlistChange} />
+        <WishlistButton productId={card.id} className="absolute right-2 top-2 z-10 size-8 bg-background/90 backdrop-blur" refreshOnChange={refreshOnWishlistChange} />
       )}
 
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">

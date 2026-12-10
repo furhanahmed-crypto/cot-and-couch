@@ -21,22 +21,39 @@ export function getCategoryCoverImage(slug: string): string {
   return `/images/${slug}/cover.jpg`;
 }
 
-/** Which variant fields a category uses in the admin. Unknown categories get all of them. */
-export type VariantFields = { dimensions: boolean; thickness: boolean; seats: boolean; colour: boolean };
+/**
+ * Which optional axes show on product variants for a category.
+ * Stored on `categories` (admin toggles). Size label is always available.
+ */
+export type VariantFields = {
+  dimensions: boolean;
+  thickness: boolean;
+  seats: boolean;
+  colour: boolean;
+};
 
-const ALL_VARIANT_FIELDS: VariantFields = { dimensions: true, thickness: true, seats: true, colour: true };
+/** Map a category row's flags into the shape the product editor expects. */
+export function toVariantFields(category: {
+  useDimensions: boolean;
+  useThickness: boolean;
+  useSeats: boolean;
+  useColour: boolean;
+}): VariantFields {
+  return {
+    dimensions: category.useDimensions,
+    thickness: category.useThickness,
+    seats: category.useSeats,
+    colour: category.useColour,
+  };
+}
 
-const VARIANT_FIELDS: Record<string, VariantFields> = {
+/** Seed / migration defaults that match the client price lists. */
+export const SEED_VARIANT_FIELDS: Record<CategorySlug, VariantFields> = {
   [CATEGORY_SLUGS.mattresses]: { dimensions: true, thickness: true, seats: false, colour: false },
   [CATEGORY_SLUGS.cots]: { dimensions: true, thickness: false, seats: false, colour: true },
   [CATEGORY_SLUGS.sofas]: { dimensions: false, thickness: false, seats: true, colour: false },
-  // The sheet prices recliners by type only (Manual, Motorized, RRR).
   [CATEGORY_SLUGS.recliners]: { dimensions: false, thickness: false, seats: false, colour: false },
 };
-
-export function getVariantFields(categorySlug: string): VariantFields {
-  return VARIANT_FIELDS[categorySlug] ?? ALL_VARIANT_FIELDS;
-}
 
 /** Sofas have add-ons per product; cots have them per category. */
 export function hasProductAddons(categorySlug: string): boolean {

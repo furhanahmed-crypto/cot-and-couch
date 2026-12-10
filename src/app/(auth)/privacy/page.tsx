@@ -27,9 +27,9 @@ export default function PrivacyPage() {
         <StoreNotice />
       </Suspense>
       <ul className="list-disc space-y-2 pl-5">
-        <li>What we keep: your name, email, area (if you add it) and what you view, shortlist and ask about.</li>
+        <li>What we keep: your name, email, area (if you add it) and what you view, wishlist and ask about.</li>
         <li>Why: to show you relevant products and to follow up on visit, call and callback requests.</li>
-        <li>Your shortlist and cart are saved to your {BRAND.name} account.</li>
+        <li>Your wishlist and cart are saved to your {BRAND.name} account.</li>
         <li>We only send offers on WhatsApp if you ask us to.</li>
       </ul>
       <Link href={ROUTES.register} className="inline-block font-medium text-foreground underline underline-offset-4">

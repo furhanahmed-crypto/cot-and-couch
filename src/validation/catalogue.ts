@@ -5,7 +5,6 @@ import {
   optionalTextSchema,
   priceSchema,
   requiredText,
-  slugSchema,
   sortPrioritySchema,
 } from "./common";
 
@@ -17,22 +16,22 @@ export const colourFormSchema = z.object({
 });
 export type ColourFormInput = z.input<typeof colourFormSchema>;
 
-/** Edit existing category: name, active and order only (slug stays fixed after create). */
+/** Which optional axes products in this category may use on variants. */
+const variantFieldFlags = {
+  useDimensions: z.boolean(),
+  useThickness: z.boolean(),
+  useSeats: z.boolean(),
+  useColour: z.boolean(),
+};
+
+/** Create / edit category: name, active, order, variant axes. Slug is generated from the name on create and never edited. */
 export const categoryFormSchema = z.object({
   name: requiredText("Name", 60),
   isActive: z.boolean(),
   sortPriority: sortPrioritySchema,
+  ...variantFieldFlags,
 });
 export type CategoryFormInput = z.input<typeof categoryFormSchema>;
-
-/** Create category: slug is set once; leave blank to derive it from the name. */
-export const createCategoryFormSchema = categoryFormSchema.extend({
-  slug: z.preprocess(
-    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
-    slugSchema.optional(),
-  ),
-});
-export type CreateCategoryFormInput = z.input<typeof createCategoryFormSchema>;
 
 export const qualityFormSchema = z.object({
   categoryId: idSchema,

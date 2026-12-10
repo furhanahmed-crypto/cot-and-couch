@@ -68,7 +68,15 @@ export type ProductEditorData = {
     brandId: string | null;
     updatedAt: string;
   };
-  category: { id: string; name: string; slug: string };
+  category: {
+    id: string;
+    name: string;
+    slug: string;
+    useDimensions: boolean;
+    useThickness: boolean;
+    useSeats: boolean;
+    useColour: boolean;
+  };
   brands: OptionItem[];
   qualities: QualityAdminRow[];
   colours: (OptionItem & { hex: string; isActive: boolean })[];

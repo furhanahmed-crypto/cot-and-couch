@@ -7,7 +7,7 @@ const APP_TABLES = [
   schema.categories, schema.brands, schema.qualities, schema.colours,
   schema.products, schema.productImages, schema.productSpecs, schema.productVariants,
   schema.addons, schema.addonPrices,
-  schema.shortlistItems, schema.cartItems, schema.cartItemAddons,
+  schema.wishlistItems, schema.cartItems, schema.cartItemAddons,
   schema.orders, schema.orderItems, schema.orderItemAddons, schema.orderStatusHistory,
   schema.leads, schema.leadEvents, schema.media,
 ];

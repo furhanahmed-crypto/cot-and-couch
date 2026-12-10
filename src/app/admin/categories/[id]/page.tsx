@@ -10,7 +10,6 @@ import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { UrlTabs } from "@/components/admin/common/url-tabs";
 import { ColoursTab } from "@/components/admin/colours/colours-tab";
 import { buttonVariants } from "@/components/ui/button";
-import { getVariantFields } from "@/constants/categories";
 import { ROUTES } from "@/constants/routes";
 import { requireAdminPage } from "@/services/auth/require-staff";
 import { getCategoryDetail } from "@/services/categories/queries";
@@ -24,8 +23,7 @@ export default async function CategoryDetailPage({ params }: PageProps<"/admin/c
   const detail = await getCategoryDetail(id);
   if (!detail) notFound();
   const { category } = detail;
-  // Colours belong to the categories whose variants have one (today only Cots).
-  const usesColours = getVariantFields(category.slug).colour;
+  const usesColours = category.useColour;
   const colours = usesColours ? await listColoursForAdmin() : [];
 
   return (

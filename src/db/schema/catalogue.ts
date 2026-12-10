@@ -10,13 +10,21 @@ import {
 } from "drizzle-orm/pg-core";
 import { id, timestamps } from "./columns";
 
-/** Mattresses, Cots, Sofas. */
+/** Mattresses, Cots, Sofas, Recliners… Variant axes are chosen by staff per category. */
 export const categories = pgTable("categories", {
   id: id(),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   sortPriority: integer("sort_priority").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
+  /** Show length × width (inches) on variants. */
+  useDimensions: boolean("use_dimensions").notNull().default(false),
+  /** Show thickness (inches) on variants. */
+  useThickness: boolean("use_thickness").notNull().default(false),
+  /** Show seat count on variants (sofas). */
+  useSeats: boolean("use_seats").notNull().default(false),
+  /** Show colour on variants; also unlocks the Colours tab. */
+  useColour: boolean("use_colour").notNull().default(false),
   ...timestamps,
 }).enableRLS();
 

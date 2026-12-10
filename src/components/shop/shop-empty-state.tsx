@@ -9,7 +9,7 @@ type ShopEmptyStateProps = {
   action?: { label: string; href: string };
 };
 
-/** Shown when a list (cart, shortlist, orders, search) has nothing in it. */
+/** Shown when a list (cart, wishlist, orders, search) has nothing in it. */
 export function ShopEmptyState({ icon: Icon, title, description, action }: ShopEmptyStateProps) {
   return (
     <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-14 text-center">

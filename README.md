@@ -1,6 +1,6 @@
 # Cot & Couch
 
-Showroom website for Cot & Couch: product catalogue, shortlist and saved cart for customers, and a staff console at `/admin`.
+Showroom website for Cot & Couch: product catalogue, wishlist and saved cart for customers, and a staff console at `/admin`.
 
 ## Setup
 

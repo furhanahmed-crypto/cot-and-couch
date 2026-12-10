@@ -6,7 +6,6 @@ import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/
 import { EmptyState } from "@/components/admin/common/empty-state";
 import { RowActions } from "@/components/admin/common/row-actions";
 import { StatusBadge } from "@/components/admin/common/status-badge";
-import { getVariantFields } from "@/constants/categories";
 import { ROUTES } from "@/constants/routes";
 import { requireAdminPage } from "@/services/auth/require-staff";
 import { listCategoriesForAdmin } from "@/services/categories/queries";
@@ -48,7 +47,7 @@ function CategoryActions(category: CategoryAdminRow) {
         { label: "Qualities", href: ROUTES.admin.category(category.id, "qualities") },
         { label: "Brands", href: ROUTES.admin.category(category.id, "brands") },
         { label: "Add-ons", href: ROUTES.admin.category(category.id, "addons") },
-        ...(getVariantFields(category.slug).colour ? [{ label: "Colours", href: ROUTES.admin.category(category.id, "colours") }] : []),
+        ...(category.useColour ? [{ label: "Colours", href: ROUTES.admin.category(category.id, "colours") }] : []),
         { label: "View products", href: ROUTES.admin.productsIn({ category: category.id }) },
       ]}
     />

@@ -7,13 +7,22 @@ import { FormDialog } from "@/components/admin/common/form-dialog";
 import { FormField } from "@/components/admin/common/form-field";
 import { Input } from "@/components/ui/input";
 import { useActionToast } from "@/hooks/use-action-toast";
+import { VariantFieldToggles } from "./variant-field-toggles";
+
+const NEW_CATEGORY = {
+  name: "",
+  isActive: true,
+  sortPriority: "0",
+  useDimensions: false,
+  useThickness: false,
+  useSeats: false,
+  useColour: false,
+};
 
 type CategoryFormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
-
-const NEW_CATEGORY = { name: "", slug: "", isActive: true, sortPriority: "0" };
 
 export function CategoryFormDialog({ open, onOpenChange }: CategoryFormDialogProps) {
   const [form, setForm] = useState(NEW_CATEGORY);
@@ -38,31 +47,17 @@ export function CategoryFormDialog({ open, onOpenChange }: CategoryFormDialogPro
       open={open}
       onOpenChange={onOpenChange}
       title="Add category"
-      description="New categories use every variant field until you wire specialised shop behaviour in code."
+      description="Turn on only the variant options this category needs. Nothing is selected by default."
       submitLabel="Add category"
       isPending={isPending}
       onSubmit={save}
     >
-      <FormField id="category-name" label="Name" error={errors.name}>
+      <FormField id="category-name" label="Name" help="The shop URL is built from this name automatically." error={errors.name}>
         <Input
           id="category-name"
           value={form.name}
           aria-invalid={Boolean(errors.name)}
           onChange={(event) => setForm({ ...form, name: event.target.value })}
-        />
-      </FormField>
-      <FormField
-        id="category-slug"
-        label="Slug"
-        help="Leave blank to build it from the name. Lowercase letters, numbers and dashes only."
-        error={errors.slug}
-      >
-        <Input
-          id="category-slug"
-          value={form.slug}
-          placeholder="e.g. dining-tables"
-          aria-invalid={Boolean(errors.slug)}
-          onChange={(event) => setForm({ ...form, slug: event.target.value })}
         />
       </FormField>
       <FormField id="category-sort-priority" label="Sort priority" help="Lower numbers show first." error={errors.sortPriority}>
@@ -80,6 +75,15 @@ export function CategoryFormDialog({ open, onOpenChange }: CategoryFormDialogPro
         help="Inactive categories are hidden in the shop."
         checked={form.isActive}
         onCheckedChange={(isActive) => setForm({ ...form, isActive })}
+      />
+      <VariantFieldToggles
+        value={{
+          useDimensions: form.useDimensions,
+          useThickness: form.useThickness,
+          useSeats: form.useSeats,
+          useColour: form.useColour,
+        }}
+        onChange={(fields) => setForm({ ...form, ...fields })}
       />
     </FormDialog>
   );

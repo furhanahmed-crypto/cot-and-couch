@@ -38,7 +38,7 @@ export const leads = pgTable(
   ],
 ).enableRLS();
 
-/** What a lead did: viewed a product, shortlisted, tapped Call / WhatsApp… */
+/** What a lead did: viewed a product, wishlisted, tapped Call / WhatsApp… */
 export const leadEvents = pgTable(
   "lead_events",
   {

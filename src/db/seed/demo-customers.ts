@@ -8,12 +8,12 @@ import type { SeededAddon, SeededVariant } from "./types";
 type DemoCustomerInput = {
   customers: SeededPerson[];
   staffId: string | null;
-  /** Products the first customer viewed and shortlisted. */
-  shortlistProductIds: string[];
+  /** Products the first customer viewed and wishlisted. */
+  wishlistProductIds: string[];
   cartLines: { customerIndex: number; variant: SeededVariant; addons: SeededAddon[] }[];
 };
 
-/** A lead per demo customer, with a few events, a shortlist and cart lines. */
+/** A lead per demo customer, with a few events, a wishlist and cart lines. */
 export async function seedDemoCustomers(input: DemoCustomerInput) {
   const leads = input.customers.map((customer, index) => ({
     id: newId(),
@@ -27,8 +27,8 @@ export async function seedDemoCustomers(input: DemoCustomerInput) {
   }));
   const firstLeadId = leads[0].id;
   const events = [
-    ...input.shortlistProductIds.map((productId) => ({ leadId: firstLeadId, type: "view" as const, productId })),
-    ...input.shortlistProductIds.map((productId) => ({ leadId: firstLeadId, type: "shortlist" as const, productId })),
+    ...input.wishlistProductIds.map((productId) => ({ leadId: firstLeadId, type: "view" as const, productId })),
+    ...input.wishlistProductIds.map((productId) => ({ leadId: firstLeadId, type: "wishlist" as const, productId })),
     { leadId: firstLeadId, type: "cta" as const, details: { action: "whatsapp" } },
   ];
   const cartItems = input.cartLines.map((line) => ({
@@ -43,8 +43,8 @@ export async function seedDemoCustomers(input: DemoCustomerInput) {
   await db.batch([
     db.insert(schema.leads).values(leads),
     db.insert(schema.leadEvents).values(events),
-    db.insert(schema.shortlistItems).values(
-      input.shortlistProductIds.map((productId) => ({ profileId: input.customers[0].id, productId })),
+    db.insert(schema.wishlistItems).values(
+      input.wishlistProductIds.map((productId) => ({ profileId: input.customers[0].id, productId })),
     ),
     db.insert(schema.cartItems).values(cartItems),
     db.insert(schema.cartItemAddons).values(cartItemAddons),

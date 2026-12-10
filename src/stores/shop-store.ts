@@ -2,35 +2,35 @@
 
 import { create } from "zustand";
 import { getCartCountAction } from "@/app/(shop)/cart/actions";
-import { getShortlistIdsAction } from "@/app/(shop)/shortlist/actions";
+import { getWishlistIdsAction } from "@/app/(shop)/wishlist/actions";
 
 type ShopStore = {
   cartCount: number;
-  shortlistIds: string[];
+  wishlistIds: string[];
   isLoaded: boolean;
   load: () => Promise<void>;
   setCartCount: (count: number) => void;
-  setShortlisted: (productId: string, isShortlisted: boolean) => void;
+  setWishlisted: (productId: string, isWishlisted: boolean) => void;
 };
 
 /** Header badges and heart buttons. The database stays the source of truth. */
 export const useShopStore = create<ShopStore>((set, get) => ({
   cartCount: 0,
-  shortlistIds: [],
+  wishlistIds: [],
   isLoaded: false,
 
   load: async () => {
     if (get().isLoaded) return;
-    const [cartCount, shortlistIds] = await Promise.all([getCartCountAction(), getShortlistIdsAction()]);
-    set({ cartCount, shortlistIds, isLoaded: true });
+    const [cartCount, wishlistIds] = await Promise.all([getCartCountAction(), getWishlistIdsAction()]);
+    set({ cartCount, wishlistIds, isLoaded: true });
   },
 
   setCartCount: (cartCount) => set({ cartCount }),
 
-  setShortlisted: (productId, isShortlisted) =>
+  setWishlisted: (productId, isWishlisted) =>
     set((state) => ({
-      shortlistIds: isShortlisted
-        ? [productId, ...state.shortlistIds.filter((id) => id !== productId)]
-        : state.shortlistIds.filter((id) => id !== productId),
+      wishlistIds: isWishlisted
+        ? [productId, ...state.wishlistIds.filter((id) => id !== productId)]
+        : state.wishlistIds.filter((id) => id !== productId),
     })),
 }));

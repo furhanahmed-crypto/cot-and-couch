@@ -37,7 +37,16 @@ async function findOrCreateCategory(): Promise<{ id: string; isNew: boolean }> {
   if (existing) return { id: existing.id, isNew: false };
   const [{ last }] = await db.select({ last: max(schema.categories.sortPriority) }).from(schema.categories);
   const id = newId();
-  await db.insert(schema.categories).values({ id, name: "Recliners", slug: CATEGORY_SLUGS.recliners, sortPriority: (last ?? 0) + 1 });
+  await db.insert(schema.categories).values({
+    id,
+    name: "Recliners",
+    slug: CATEGORY_SLUGS.recliners,
+    sortPriority: (last ?? 0) + 1,
+    useDimensions: false,
+    useThickness: false,
+    useSeats: false,
+    useColour: false,
+  });
   return { id, isNew: true };
 }
 

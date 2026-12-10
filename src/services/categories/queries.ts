@@ -10,6 +10,10 @@ const categoryColumns = {
   slug: categories.slug,
   isActive: categories.isActive,
   sortPriority: categories.sortPriority,
+  useDimensions: categories.useDimensions,
+  useThickness: categories.useThickness,
+  useSeats: categories.useSeats,
+  useColour: categories.useColour,
   productCount: count(products.id),
 };
 

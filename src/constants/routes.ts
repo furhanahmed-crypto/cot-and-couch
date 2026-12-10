@@ -7,7 +7,7 @@ export const ROUTES = {
   /** With a quality id, the product page opens on that quality. */
   product: (slug: string, qualityId?: string | null) =>
     qualityId ? `/product/${slug}?quality=${qualityId}` : `/product/${slug}`,
-  shortlist: "/shortlist",
+  wishlist: "/wishlist",
   cart: "/cart",
   search: "/search",
   orders: "/my-orders",

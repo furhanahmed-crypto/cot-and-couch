@@ -1,4 +1,4 @@
-import { CATEGORY_SLUGS, type CategorySlug } from "@/constants/categories";
+import { CATEGORY_SLUGS, SEED_VARIANT_FIELDS, type CategorySlug } from "@/constants/categories";
 import * as schema from "@/db/schema";
 import { db } from "./db";
 import { newId } from "./helpers";
@@ -21,11 +21,18 @@ const COLOURS = [
 export type SeededColour = { id: string; name: string };
 
 export async function seedCategoriesAndColours() {
-  const categoryRows = CATEGORIES.map((category, index) => ({
-    id: newId(),
-    ...category,
-    sortPriority: index + 1,
-  }));
+  const categoryRows = CATEGORIES.map((category, index) => {
+    const fields = SEED_VARIANT_FIELDS[category.slug];
+    return {
+      id: newId(),
+      ...category,
+      sortPriority: index + 1,
+      useDimensions: fields.dimensions,
+      useThickness: fields.thickness,
+      useSeats: fields.seats,
+      useColour: fields.colour,
+    };
+  });
   const colourRows = COLOURS.map((colour, index) => ({
     id: newId(),
     ...colour,

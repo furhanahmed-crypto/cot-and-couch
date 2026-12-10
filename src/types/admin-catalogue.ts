@@ -15,6 +15,10 @@ export type CategoryAdminRow = {
   isActive: boolean;
   sortPriority: number;
   productCount: number;
+  useDimensions: boolean;
+  useThickness: boolean;
+  useSeats: boolean;
+  useColour: boolean;
 };
 
 export type QualityAdminRow = {

@@ -33,7 +33,7 @@ const HELP_LINKS: FooterLink[] = [
   { label: "About us", href: ROUTES.about },
   { label: "Contact us", href: ROUTES.contact },
   { label: "Search", href: ROUTES.search },
-  { label: "Shortlist", href: ROUTES.shortlist },
+  { label: "Wishlist", href: ROUTES.wishlist },
   { label: "Cart", href: ROUTES.cart },
   { label: "My orders", href: ROUTES.orders },
   { label: "Questions", href: `${ROUTES.home}#faq` },

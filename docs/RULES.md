@@ -34,7 +34,7 @@ Keep files focused. Split by meaning (child component, service, type) when a fil
 | Constants | SCREAMING_SNAKE_CASE | `PAGE_SIZE`, `CATEGORY_SLUGS` |
 | DB tables / columns | snake_case, plural tables | `product_variants.size_label` |
 
-Use the client's words, one name per idea: **Quality**, **Size**, **Add-on**, **Recliner**, **Shortlist**. "Recliner" always means a product in the Recliners category, never an add-on.
+Use the client's words, one name per idea: **Quality**, **Size**, **Add-on**, **Recliner**, **Wishlist**. "Recliner" always means a product in the Recliners category, never an add-on.
 
 ## Where code goes
 
@@ -47,7 +47,7 @@ Use the client's words, one name per idea: **Quality**, **Size**, **Add-on**, **
 | `types/` | Types used in 2+ files. A type used in one file stays in that file |
 | `constants/` | Fixed values: routes, category slugs, statuses with labels |
 | `lib/` | Small pure helpers (format, money, pricing, slug, filters) |
-| `stores/` | The one Zustand store (cart count, shortlist ids) |
+| `stores/` | The one Zustand store (cart count, wishlist ids) |
 | `hooks/` | React hooks used in several places |
 
 Imports: `@/…` across folders, `./…` inside the same folder. Named exports only (Next.js pages and layouts are the exception).

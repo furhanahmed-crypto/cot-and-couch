@@ -15,10 +15,8 @@ import {
 import type { ActionResult } from "@/types/action";
 import {
   categoryFormSchema,
-  createCategoryFormSchema,
   qualityFormSchema,
   type CategoryFormInput,
-  type CreateCategoryFormInput,
   type QualityFormInput,
 } from "@/validation/catalogue";
 import { idSchema } from "@/validation/common";
@@ -30,8 +28,8 @@ function refresh() {
   revalidateShopCache();
 }
 
-export async function createCategoryAction(input: CreateCategoryFormInput): Promise<ActionResult> {
-  const parsed = createCategoryFormSchema.safeParse(input);
+export async function createCategoryAction(input: CategoryFormInput): Promise<ActionResult> {
+  const parsed = categoryFormSchema.safeParse(input);
   if (!parsed.success) return validationError(parsed.error);
   try {
     await requireStaff("admin");

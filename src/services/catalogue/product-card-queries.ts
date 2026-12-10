@@ -76,7 +76,7 @@ export async function listFeaturedProductCards(): Promise<ProductCardItem[]> {
   return toProductCards(await selectPublishedProducts(eq(products.isFeatured, true)));
 }
 
-/** Cards in the same order as `ids` (recently viewed, shortlist). */
+/** Cards in the same order as `ids` (recently viewed, wishlist). */
 export async function listProductCardsByIds(ids: string[]): Promise<ProductCardItem[]> {
   if (!ids.length) return [];
   const cards = await toProductCards(await selectPublishedProducts(inArray(products.id, ids)));

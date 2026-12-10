@@ -132,7 +132,7 @@ export function ProductPageSkeleton() {
   );
 }
 
-export function ShortlistPageSkeleton() {
+export function WishlistPageSkeleton() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
       <Skeleton className="mb-2 h-3 w-16" />

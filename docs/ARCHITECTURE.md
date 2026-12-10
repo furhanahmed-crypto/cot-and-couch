@@ -12,18 +12,18 @@ This page describes the code as it is. Coding rules are in [RULES.md](./RULES.md
 | Database | Neon Postgres + Drizzle ORM (`neon-http` driver) |
 | Auth | Neon Auth (email + password, cookie sessions) |
 | Validation | Zod (`src/validation/`) |
-| Client state | One Zustand store (`src/stores/shop-store.ts`): cart count and shortlist ids. "Recently viewed" ids live in `localStorage` (`src/lib/recently-viewed.ts`) |
+| Client state | One Zustand store (`src/stores/shop-store.ts`): cart count and wishlist ids. "Recently viewed" ids live in `localStorage` (`src/lib/recently-viewed.ts`) |
 
 ## Folders
 
 ```
 src/
-  app/          (shop) pages + actions.ts (home, catalogue, product, cart, shortlist, search, about, contact,
+  app/          (shop) pages + actions.ts (home, catalogue, product, cart, wishlist, search, about, contact,
                 my-orders), (auth) login/register/privacy, admin/<screen>/ page.tsx + actions.ts
                 (dashboard, products, categories (+ colours tab), orders, leads, media, settings, team)
   components/   ui/ (shadcn), shop/, admin/ (shell, common/, one folder per screen), shared/
   services/     one folder per area: queries.ts / mutations.ts for the shop, admin-queries.ts / admin-mutations.ts
-                for the admin (catalogue, cart, shortlist, orders, leads, products, categories, addons, colours,
+                for the admin (catalogue, cart, wishlist, orders, leads, products, categories, addons, colours,
                 media, settings, users, storage (R2), dashboard, auth)
   validation/   Zod schemas for user input, one file per area (common, shop, catalogue, products, orders, leads,
                 media, settings, team)
@@ -41,6 +41,7 @@ docs/           see docs/README.md
 ## Catalogue
 
 - **Categories:** Mattresses, Cots, Sofas, Recliners. The shop shows Cots as "Beds".
+- **Variant fields:** each category stores which optional axes the product editor shows (`use_dimensions`, `use_thickness`, `use_seats`, `use_colour`). Staff set these on create/Details. Defaults are all off; seed and migration backfill the four known categories. Size label is always available. The shop PDP stays data-driven (only shows axes present on variants).
 - Every price is in `product_variants` (and `addon_prices`). Nothing is priced in code.
 - **Mattresses:** product = brand + model. Variants = size x thickness.
 - **Cots:** product = range (8, one per range on the two client sheets). Variants = size (75 and 78 in) x wood finish. Each product's quality is its range, which holds the warranty, the construction and the add-on prices (Affordable sheet or All Categories sheet). Add-ons are category-wide.
@@ -52,13 +53,13 @@ docs/           see docs/README.md
 - **Product cards** have no "add to cart" button: cots and sofas need choices first, so adding happens on the product page.
 - **Category filters** live in the URL and run in the browser over the category's cards (`lib/product-filters.ts`).
 - **Recently viewed:** the product page saves its id in this browser's `localStorage` (newest first, at most 16). The home page reads the ids and loads the cards from the server; removed or unpublished products are left out. "Clear browse history" in the account menu empties it.
-- **Customer activity** (views, shortlist, call / WhatsApp / visit / callback taps, logins) is saved as lead events for staff.
+- **Customer activity** (views, wishlist, call / WhatsApp / visit / callback taps, logins) is saved as lead events for staff.
 
 ## Database
 
 - 24 tables, no prefix, schema in `src/db/schema/`, migrations in `drizzle/` (`0000_init.sql` onward). Full design: [DATABASE.md](./DATABASE.md).
 - Seed: `src/db/seed/` (client price lists + dummy people, orders, leads, media).
-- Public shop reads are cached (`"use cache"` + `tagShopCache()`); cart, shortlist and orders are read per request.
+- Public shop reads are cached (`"use cache"` + `tagShopCache()`); cart, wishlist and orders are read per request.
 - The DB holds seed data only. There are no real customers or orders.
 
 ## Admin

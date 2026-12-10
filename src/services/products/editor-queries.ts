@@ -17,17 +17,38 @@ function toVariantAdminRow(row: ProductVariantRow): VariantAdminRow {
   };
 }
 
-/** Lists for the editor's selects: all brands of the category and every colour. */
-async function listChoices(categoryId: string) {
-  return Promise.all([
-    db.select({ id: brands.id, name: brands.name }).from(brands).where(eq(brands.categoryId, categoryId)).orderBy(asc(brands.sortPriority)),
-    db.select({ id: colours.id, name: colours.name, hex: colours.hex, isActive: colours.isActive }).from(colours).orderBy(asc(colours.sortPriority)),
-  ]);
+type ColourChoice = { id: string; name: string; hex: string; isActive: boolean };
+
+/** Brands of the category; colours only when this category uses colour on variants. */
+async function listChoices(categoryId: string, useColour: boolean) {
+  const brandRows = db
+    .select({ id: brands.id, name: brands.name })
+    .from(brands)
+    .where(eq(brands.categoryId, categoryId))
+    .orderBy(asc(brands.sortPriority));
+  const colourRows: Promise<ColourChoice[]> = useColour
+    ? db
+        .select({ id: colours.id, name: colours.name, hex: colours.hex, isActive: colours.isActive })
+        .from(colours)
+        .orderBy(asc(colours.sortPriority))
+    : Promise.resolve([]);
+  return Promise.all([brandRows, colourRows]);
 }
 
 export async function getProductEditorData(id: string): Promise<ProductEditorData | null> {
   const [found] = await db
-    .select({ product: products, category: { id: categories.id, name: categories.name, slug: categories.slug } })
+    .select({
+      product: products,
+      category: {
+        id: categories.id,
+        name: categories.name,
+        slug: categories.slug,
+        useDimensions: categories.useDimensions,
+        useThickness: categories.useThickness,
+        useSeats: categories.useSeats,
+        useColour: categories.useColour,
+      },
+    })
     .from(products)
     .innerJoin(categories, eq(categories.id, products.categoryId))
     .where(eq(products.id, id));
@@ -35,7 +56,7 @@ export async function getProductEditorData(id: string): Promise<ProductEditorDat
   const { product, category } = found;
 
   const [[brandRows, colourRows], categoryDetail, images, specs, variants, addons, isOrdered] = await Promise.all([
-    listChoices(category.id),
+    listChoices(category.id, category.useColour),
     getCategoryDetail(category.id),
     db.select().from(productImages).where(eq(productImages.productId, id)).orderBy(asc(productImages.sortPriority)),
     db.select().from(productSpecs).where(eq(productSpecs.productId, id)).orderBy(asc(productSpecs.sortPriority)),

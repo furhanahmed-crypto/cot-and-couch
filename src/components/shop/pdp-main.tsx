@@ -9,7 +9,7 @@ import { PdpGallery } from "@/components/shop/pdp-gallery";
 import { PdpNotes } from "@/components/shop/pdp-notes";
 import { PdpOptions } from "@/components/shop/pdp-options";
 import { PdpPrice } from "@/components/shop/pdp-price";
-import { ShortlistButton } from "@/components/shop/shortlist-button";
+import { WishlistButton } from "@/components/shop/wishlist-button";
 import { Button } from "@/components/ui/button";
 import { getCategoryNotes, getSizeAxisLabel } from "@/constants/categories";
 import { useActionToast } from "@/hooks/use-action-toast";
@@ -79,7 +79,7 @@ export function PdpMain({ product, initialQualityId }: PdpMainProps) {
             <h1 className="font-heading text-3xl leading-tight tracking-tight text-balance break-words md:text-4xl">{product.name}</h1>
             {product.description ? <p className="text-pretty text-muted-foreground">{product.description}</p> : null}
           </div>
-          <ShortlistButton productId={product.id} className="size-10 shrink-0" />
+          <WishlistButton productId={product.id} className="size-10 shrink-0" />
         </div>
 
         <PdpPrice price={variant.price} mrp={variant.mrp} addonTotal={addonTotal} />

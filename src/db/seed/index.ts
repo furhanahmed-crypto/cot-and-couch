@@ -52,7 +52,7 @@ async function seed() {
   await seedDemoCustomers({
     customers,
     staffId,
-    shortlistProductIds: [cots.productIds[0], sofas.productIds[1]],
+    wishlistProductIds: [cots.productIds[0], sofas.productIds[1]],
     cartLines: [
       { customerIndex: 0, variant: cotKing, addons: [findAddon(cots.addons, "Hydraulics (extra)")] },
       { customerIndex: 1, variant: mattressQueen, addons: [] },

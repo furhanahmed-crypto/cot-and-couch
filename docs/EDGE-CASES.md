@@ -16,13 +16,13 @@ Each case says what must happen. Check the related cases in tests or the browser
 - Add-ons have one price per quality, never per seat. A customer who wants recliner seats on a High Back sofa adds the High Back Recliner Seat (Recliners) to the cart, quantity = seats.
 - Add-on deactivated while in a cart → removed from the cart line with a notice.
 
-## Cart and shortlist
+## Cart and wishlist
 - Variant deactivated or product unpublished while in a cart → line shows "No longer available"; it is not counted in totals.
 - Price changed after adding → cart always shows the current price (no stored price).
 - Quantity outside 1–20 → rejected.
 - Custom size: both length and width, whole inches, 24–96 → else rejected.
-- Same product shortlisted twice → ignored (unique constraint), no error toast.
-- Logged-out user → shortlist / cart buttons send to `/login` and return afterwards.
+- Same product wishlisted twice → ignored (unique constraint), no error toast.
+- Logged-out user → wishlist / cart buttons send to `/login` and return afterwards.
 
 ## Orders
 - Product or variant deleted later → order still shows the snapshot name, SKU, size, quality, colour and prices.

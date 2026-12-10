@@ -17,7 +17,7 @@ export const BRAND = {
   name: "Cot & Couch",
   tagline: "Teakwood beds, sofas and mattresses, made to last.",
   description:
-    "Browse beds, sofas and mattresses from the Cot & Couch showroom in Lingampally, Hyderabad. See prices, shortlist favourites and plan your visit.",
+    "Browse beds, sofas and mattresses from the Cot & Couch showroom in Lingampally, Hyderabad. See prices, save favourites to your wishlist and plan your visit.",
   city: "Hyderabad",
   locality: "Lingampally",
   siteUrl: resolveSiteUrl(),
@@ -91,7 +91,7 @@ export const BRAND = {
     headline: "A showroom you can sit in before you buy.",
     lead: "Cot & Couch is a furniture showroom in Lingampally, Hyderabad. We make and sell teakwood beds, sofas and mattresses you can try on the floor — then take home when they feel right.",
     paragraphs: [
-      "Browse ranges and prices online, shortlist what you like, then visit us to sit, lie down and compare. Our team helps you pick size, finish and add-ons that fit your room.",
+      "Browse ranges and prices online, save what you like to your wishlist, then visit us to sit, lie down and compare. Our team helps you pick size, finish and add-ons that fit your room.",
       "Sofas are made fresh to order. Beds come in clear quality ranges with warranties printed on our price lists. Mattress brands we stock are ones we trust for everyday sleep.",
     ],
   },
@@ -100,7 +100,7 @@ export const BRAND = {
   auth: {
     headline: "Furniture you can sit on before you buy.",
     loginTitle: "Welcome back",
-    loginDescription: "Sign in to see prices, your shortlist and your cart.",
+    loginDescription: "Sign in to see prices, your wishlist and your cart.",
     registerTitle: "Create your account",
     registerDescription: "Save favourites, build a cart and book a showroom visit.",
     highlights: [
