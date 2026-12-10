@@ -36,6 +36,7 @@ Each case says what must happen. Check the related cases in tests or the browser
 
 ## Admin data
 - Delete category / quality / brand / colour that is in use → blocked with "Used by N products. Deactivate it instead."
+- Delete Mattresses / Cots / Sofas / Recliners → blocked ("built into the shop"); deactivate instead. Empty custom categories delete with their unused qualities, brands and add-ons.
 - Delete product that appears in an order → blocked; archive instead.
 - New product name that would collide on slug → create gets `name-2`, `name-3`… automatically. Renaming an existing product does not change its slug (shop URLs stay stable). Race on create still surfaces as "Another product already uses that link…".
 - Photo upload: wrong type or over 4 MB → refused before upload; more than 20 photos → refused; storage not set up → "Image storage is not set up yet"; upload stored but DB save fails → the file is deleted again.

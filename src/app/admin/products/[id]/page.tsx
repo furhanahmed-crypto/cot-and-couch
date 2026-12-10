@@ -8,6 +8,7 @@ import { ProductEditorLayout } from "@/components/admin/products/product-editor-
 import { StatusBadge } from "@/components/admin/common/status-badge";
 import { UrlTabs } from "@/components/admin/common/url-tabs";
 import { ProductBasicsForm } from "@/components/admin/products/product-basics-form";
+import { ProductDeleteButton } from "@/components/admin/products/product-delete-button";
 import { ProductImagesTab } from "@/components/admin/products/product-images-tab";
 import { ProductSpecsTab } from "@/components/admin/products/product-specs-tab";
 import { VariantsTab } from "@/components/admin/products/variants-tab";
@@ -93,6 +94,7 @@ export default async function ProductEditorPage({ params }: PageProps<"/admin/pr
                 View in shop <ExternalLink className="size-3.5" />
               </Link>
             ) : null}
+            {isAdmin(profile) ? <ProductDeleteButton productId={product.id} name={product.name} /> : null}
           </>
         }
       />

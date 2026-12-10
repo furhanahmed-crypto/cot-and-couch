@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { FolderTree } from "lucide-react";
 import { AddCategoryButton } from "@/components/admin/categories/add-category-button";
+import { CategoryRowActions } from "@/components/admin/categories/category-row-actions";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
-import { RowActions } from "@/components/admin/common/row-actions";
 import { StatusBadge } from "@/components/admin/common/status-badge";
 import { ROUTES } from "@/constants/routes";
 import { requireAdminPage } from "@/services/auth/require-staff";
@@ -38,22 +38,6 @@ const COLUMNS: DirectoryColumn<CategoryAdminRow>[] = [
   },
 ];
 
-function CategoryActions(category: CategoryAdminRow) {
-  return (
-    <RowActions
-      label={category.name}
-      actions={[
-        { label: "Edit details", href: ROUTES.admin.category(category.id) },
-        { label: "Qualities", href: ROUTES.admin.category(category.id, "qualities") },
-        { label: "Brands", href: ROUTES.admin.category(category.id, "brands") },
-        { label: "Add-ons", href: ROUTES.admin.category(category.id, "addons") },
-        ...(category.useColour ? [{ label: "Colours", href: ROUTES.admin.category(category.id, "colours") }] : []),
-        { label: "View products", href: ROUTES.admin.productsIn({ category: category.id }) },
-      ]}
-    />
-  );
-}
-
 export default async function CategoriesPage() {
   await requireAdminPage();
   const categories = await listCategoriesForAdmin();
@@ -67,7 +51,7 @@ export default async function CategoriesPage() {
       />
       <DirectoryTable
         columns={COLUMNS}
-        actions={CategoryActions}
+        actions={(category) => <CategoryRowActions category={category} />}
         label="Categories"
         rows={categories}
         getRowKey={(category) => category.id}

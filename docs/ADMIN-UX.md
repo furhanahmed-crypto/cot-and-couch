@@ -122,7 +122,7 @@ Fixes today's issue: layout changes per category, range-tabbed variant grid, hid
 - List: Name, Products, Active, actions, **Add category** (name, active, sort priority, **variant field toggles**). Slug is generated from the name on create (`name` → kebab-case, uniqueness via `-2`, `-3`…) and is never shown or edited in the admin.
 - **Variant fields** (on create and on Details): Dimensions, Thickness, Seats, Colour — all off by default. Only what staff turn on appears in the product Variants tab. Colour also shows the Colours tab. Size name (King, 3-Seater…) is always available.
 - Detail tabs: **Details** (name, active, order, variant fields) · **Qualities** · **Brands** · **Add-ons** · **Colours** (only when Colour is on). Renaming a category does not change its slug (shop URLs and seeded category keys stay stable).
-- Admin only. Sofa add-ons live on the product (Add-ons tab). Categories are not deleted in the admin.
+- Admin only. Sofa add-ons live on the product (Add-ons tab). **Delete** (list menu and Details): empty custom categories only — products block delete; Mattresses / Cots / Sofas / Recliners cannot be deleted (deactivate instead).
 
 ### Colours (Category → Colours tab)
 

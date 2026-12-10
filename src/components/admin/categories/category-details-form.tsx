@@ -8,6 +8,7 @@ import { SaveBar } from "@/components/admin/common/save-bar";
 import { Input } from "@/components/ui/input";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { CategoryAdminRow } from "@/types/admin-catalogue";
+import { CategoryDeleteButton } from "./category-delete-button";
 import { VariantFieldToggles } from "./variant-field-toggles";
 
 function toForm(category: CategoryAdminRow) {
@@ -66,6 +67,9 @@ export function CategoryDetailsForm({ category }: { category: CategoryAdminRow }
         onChange={(fields) => setForm({ ...form, ...fields })}
       />
       <SaveBar isDirty={isDirty} isPending={isPending} onSave={save} onReset={() => setForm(saved)} />
+      <div className="border-t border-border pt-4">
+        <CategoryDeleteButton categoryId={category.id} name={category.name} />
+      </div>
     </div>
   );
 }

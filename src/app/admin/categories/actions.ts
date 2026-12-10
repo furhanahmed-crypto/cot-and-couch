@@ -8,6 +8,7 @@ import { requireStaff } from "@/services/auth/require-staff";
 import {
   createCategory,
   createQuality,
+  deleteCategory,
   deleteQuality,
   updateCategory,
   updateQuality,
@@ -51,6 +52,19 @@ export async function updateCategoryAction(id: string, input: CategoryFormInput)
     await updateCategory(parsedId.data, parsed.data);
   } catch (error) {
     return toActionError(error, "Could not save the category");
+  }
+  refresh();
+  return actionOk();
+}
+
+export async function deleteCategoryAction(id: string): Promise<ActionResult> {
+  const parsed = idSchema.safeParse(id);
+  if (!parsed.success) return validationError(parsed.error);
+  try {
+    await requireStaff("admin");
+    await deleteCategory(parsed.data);
+  } catch (error) {
+    return toActionError(error, "Could not delete the category");
   }
   refresh();
   return actionOk();

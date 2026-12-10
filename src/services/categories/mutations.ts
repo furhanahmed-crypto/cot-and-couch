@@ -45,6 +45,26 @@ export async function createCategory(data: CategoryData): Promise<void> {
   );
 }
 
+/**
+ * Removes an empty category and its unused qualities, brands and add-ons.
+ * Seeded shop categories (mattresses, cots, sofas, recliners) and any category with products stay.
+ */
+export async function deleteCategory(id: string): Promise<void> {
+  const [category] = await db.select({ slug: categories.slug }).from(categories).where(eq(categories.id, id));
+  if (!category) throw new AppError("This category no longer exists");
+  if (SHOP_CATEGORY_SLUGS.has(category.slug)) {
+    throw new AppError("This category is built into the shop. Deactivate it instead.");
+  }
+  const [row] = await db.select({ total: count() }).from(products).where(eq(products.categoryId, id));
+  assertNotInUse(row?.total ?? 0);
+  await db.batch([
+    db.delete(addons).where(eq(addons.categoryId, id)),
+    db.delete(brands).where(eq(brands.categoryId, id)),
+    db.delete(qualities).where(eq(qualities.categoryId, id)),
+    db.delete(categories).where(eq(categories.id, id)),
+  ]);
+}
+
 /** A slug from the name that no other row in this category uses. */
 async function pickSlug(table: typeof qualities | typeof brands, categoryId: string, name: string, ownId?: string) {
   const ownFilter = ownId ? ne(table.id, ownId) : undefined;
