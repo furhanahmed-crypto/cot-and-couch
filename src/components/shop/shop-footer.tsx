@@ -10,7 +10,6 @@ import { FooterWordmark } from "@/components/shop/footer/footer-wordmark";
 import { ShowroomClock } from "@/components/shop/footer/showroom-clock";
 import { BRAND } from "@/constants/brand";
 import { ROUTES } from "@/constants/routes";
-import { tagShopCache } from "@/lib/cache-tags";
 import { cn } from "@/lib/utils";
 import { listCategories } from "@/services/catalogue/category-queries";
 import { getStoreInfo } from "@/services/settings/queries";
@@ -114,8 +113,6 @@ function ClosingScene({ whatsappHref, visitHref }: { whatsappHref: string | null
  * the brand name cropped huge at the bottom. Store details come from Admin → Store.
  */
 export async function ShopFooter() {
-  "use cache";
-  tagShopCache();
   const [categories, store] = await Promise.all([listCategories(), getStoreInfo()]);
   const shopLinks: FooterLink[] = [
     ...categories.map((category) => ({ label: category.name, href: ROUTES.category(category.slug) })),

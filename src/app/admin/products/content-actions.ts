@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
-import { revalidateShopCache } from "@/lib/cache-tags";
 import { requireStaff } from "@/services/auth/require-staff";
 import { saveProductSpecs } from "@/services/products/content-mutations";
 import type { ActionResult } from "@/types/action";
@@ -11,7 +10,6 @@ import { productSpecsSchema, type ProductSpecsInput } from "@/validation/product
 
 function refresh() {
   revalidatePath(ROUTES.admin.products, "layout");
-  revalidateShopCache();
 }
 
 export async function saveProductSpecsAction(input: ProductSpecsInput): Promise<ActionResult> {

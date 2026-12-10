@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
-import { revalidateShopCache } from "@/lib/cache-tags";
 import { createAddon, deleteAddon, saveAddonPriceGrid, updateAddon } from "@/services/addons/mutations";
 import { includesCategoryAddon } from "@/services/addons/queries";
 import { requireStaff } from "@/services/auth/require-staff";
@@ -18,7 +17,6 @@ import { idSchema } from "@/validation/common";
 function refresh() {
   revalidatePath(ROUTES.admin.categories, "layout");
   revalidatePath(ROUTES.admin.products, "layout");
-  revalidateShopCache();
 }
 
 /** Admin for category-wide add-ons (as stored in the DB), team for product add-ons. */

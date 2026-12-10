@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
-import { revalidateShopCache } from "@/lib/cache-tags";
 import { requireStaff } from "@/services/auth/require-staff";
 import { createColour, deleteColour, updateColour } from "@/services/colours/mutations";
 import type { ActionResult } from "@/types/action";
@@ -13,7 +12,6 @@ import { idSchema } from "@/validation/common";
 function refresh() {
   // Colours are managed on the category page of every category that uses them.
   revalidatePath(ROUTES.admin.categories, "layout");
-  revalidateShopCache();
 }
 
 export async function createColourAction(input: ColourFormInput): Promise<ActionResult> {

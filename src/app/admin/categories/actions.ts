@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
-import { revalidateShopCache } from "@/lib/cache-tags";
 import { requireStaff } from "@/services/auth/require-staff";
 import {
   createCategory,
@@ -22,11 +21,12 @@ import {
 } from "@/validation/catalogue";
 import { idSchema } from "@/validation/common";
 
-/** Category pages, product pages (they show qualities) and the shop. */
+/** Category pages, product pages (they show qualities) and the shop (hero, header, footer). */
 function refresh() {
   revalidatePath(ROUTES.admin.categories, "layout");
   revalidatePath(ROUTES.admin.products, "layout");
-  revalidateShopCache();
+  revalidatePath(ROUTES.home, "layout");
+  revalidatePath(ROUTES.catalogue);
 }
 
 export async function createCategoryAction(input: CategoryFormInput): Promise<ActionResult> {

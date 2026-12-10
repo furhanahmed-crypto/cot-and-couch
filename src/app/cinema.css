@@ -11,15 +11,15 @@
 }
 
 :root {
-  /* Warm dark stage for the closing scene; glow matches brand terracotta */
-  --cinema: #22150f;
+  /* Deep orange stage (darkened primary — not coffee brown) */
+  --cinema: #b34718;
   --cinema-foreground: #fff8f0;
-  --cinema-glow: #c65d2e;
+  --cinema-glow: #e8924a;
   --cinema-ease: cubic-bezier(0.2, 0.7, 0, 1);
 }
 
 .dark {
-  --cinema: #120e0b;
+  --cinema: #8f3612;
   --cinema-foreground: #fff8f0;
   --cinema-glow: #e07840;
 }

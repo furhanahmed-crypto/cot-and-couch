@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
-import { revalidateShopCache } from "@/lib/cache-tags";
 import { requireStaff } from "@/services/auth/require-staff";
 import {
   addProductImage,
@@ -25,7 +24,6 @@ import { imageFileSchema, imageOrderSchema } from "@/validation/products";
 
 function refresh() {
   revalidatePath(ROUTES.admin.products, "layout");
-  revalidateShopCache();
 }
 
 /** Uploads one photo (the browser sends several one at a time) and adds it last. */

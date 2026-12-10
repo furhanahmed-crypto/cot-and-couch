@@ -35,11 +35,11 @@ export async function VisitSection() {
           <ol className="space-y-1 border-l border-border pl-5">
             {details.map((item) => (
               <li key={item.label} className="relative py-3">
-                <span aria-hidden className="absolute top-5 -left-[1.6rem] size-2.5 rounded-full border-2 border-card bg-foreground" />
+                <span aria-hidden className="absolute top-5 -left-[1.6rem] size-2.5 rounded-full border-2 border-card bg-primary" />
                 <div className="flex gap-3">
-                  <item.icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  <item.icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                   <div className="min-w-0 text-sm">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{item.label}</p>
+                    <p className="text-xs font-medium uppercase tracking-wide text-primary">{item.label}</p>
                     {item.href ? (
                       <a href={item.href} target={item.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="mt-1 block leading-relaxed underline-offset-4 hover:underline">
                         {item.body}

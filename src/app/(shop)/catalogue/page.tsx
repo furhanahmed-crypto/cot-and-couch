@@ -5,14 +5,11 @@ import Link from "next/link";
 import { SHOP_PAGE_CLASS, ShopPageHeader } from "@/components/shop/shop-page-header";
 import { CatalogueIndexSkeleton } from "@/components/shop/shop-skeletons";
 import { ROUTES } from "@/constants/routes";
-import { tagShopCache } from "@/lib/cache-tags";
 import { listCategories } from "@/services/catalogue/category-queries";
 
 export const metadata: Metadata = { title: "Catalogue", description: "Beds, sofas and mattresses from our Lingampally showroom." };
 
 async function CatalogueIndexContent() {
-  "use cache";
-  tagShopCache();
   const cats = await listCategories();
   return (
     <div className={SHOP_PAGE_CLASS}>

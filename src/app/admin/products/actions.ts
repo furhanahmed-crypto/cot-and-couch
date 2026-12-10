@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
-import { revalidateShopCache } from "@/lib/cache-tags";
 import { requireStaff } from "@/services/auth/require-staff";
 import { createProduct, deleteProduct, setProductStatus, updateProductBasics } from "@/services/products/mutations";
 import type { ActionResult } from "@/types/action";
@@ -14,7 +13,8 @@ import { productBasicsSchema, productStatusSchema, type ProductBasicsInput } fro
 function refresh() {
   revalidatePath(ROUTES.admin.products, "layout");
   revalidatePath(ROUTES.admin.root);
-  revalidateShopCache();
+  revalidatePath(ROUTES.home, "layout");
+  revalidatePath(ROUTES.catalogue);
 }
 
 export async function createProductAction(input: ProductBasicsInput): Promise<ActionResult<{ id: string }>> {

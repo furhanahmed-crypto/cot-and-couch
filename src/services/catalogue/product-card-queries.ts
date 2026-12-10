@@ -9,7 +9,6 @@ import {
   productVariants,
   products,
 } from "@/db/schema";
-import { tagShopCache } from "@/lib/cache-tags";
 import type { ProductCardItem } from "@/types/catalogue";
 import { toCardVariant, uniqueColours } from "./mappers";
 
@@ -65,14 +64,10 @@ async function toProductCards(rows: ProductBaseRow[]): Promise<ProductCardItem[]
 }
 
 export async function listProductCardsByCategory(categoryId: string): Promise<ProductCardItem[]> {
-  "use cache";
-  tagShopCache();
   return toProductCards(await selectPublishedProducts(eq(products.categoryId, categoryId)));
 }
 
 export async function listFeaturedProductCards(): Promise<ProductCardItem[]> {
-  "use cache";
-  tagShopCache();
   return toProductCards(await selectPublishedProducts(eq(products.isFeatured, true)));
 }
 

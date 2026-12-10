@@ -33,6 +33,7 @@ export function RecentlyViewedSection() {
 
   return (
     <section>
+      <p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-primary">Continue browsing</p>
       <h2 className="mb-4 font-heading text-2xl">Recently viewed</h2>
       <div className={PRODUCT_GRID_CLASS}>
         {cards.map((card) => (

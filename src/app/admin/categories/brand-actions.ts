@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
-import { revalidateShopCache } from "@/lib/cache-tags";
 import { requireStaff } from "@/services/auth/require-staff";
 import { createBrand, deleteBrand, updateBrand } from "@/services/categories/mutations";
 import type { ActionResult } from "@/types/action";
@@ -13,7 +12,6 @@ import { idSchema } from "@/validation/common";
 function refresh() {
   revalidatePath(ROUTES.admin.categories, "layout");
   revalidatePath(ROUTES.admin.products, "layout");
-  revalidateShopCache();
 }
 
 export async function createBrandAction(input: BrandFormInput): Promise<ActionResult> {

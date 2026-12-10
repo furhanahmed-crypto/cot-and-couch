@@ -1,7 +1,6 @@
 import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { brands, categories, colours, productVariants, products, qualities } from "@/db/schema";
-import { tagShopCache } from "@/lib/cache-tags";
 import type { BrandItem, CategoryItem, ColourItem, QualityItem } from "@/types/catalogue";
 import { toCategoryItem, toQualityItem } from "./mappers";
 
@@ -12,8 +11,6 @@ export type CategoryFacets = {
 };
 
 export async function listCategories(): Promise<CategoryItem[]> {
-  "use cache";
-  tagShopCache();
   const rows = await db
     .select({ id: categories.id, name: categories.name, slug: categories.slug })
     .from(categories)
@@ -23,8 +20,6 @@ export async function listCategories(): Promise<CategoryItem[]> {
 }
 
 export async function getCategoryBySlug(slug: string): Promise<CategoryItem | null> {
-  "use cache";
-  tagShopCache();
   const [row] = await db
     .select({ id: categories.id, name: categories.name, slug: categories.slug })
     .from(categories)
@@ -46,8 +41,6 @@ function publishedVariantsIn(categoryId: string) {
 
 /** Filter options for a category page: only values some published product uses. */
 export async function getCategoryFacets(categoryId: string): Promise<CategoryFacets> {
-  "use cache";
-  tagShopCache();
   const variantIds = publishedVariantsIn(categoryId);
   const [qualityRows, brandRows, colourRows] = await Promise.all([
     db

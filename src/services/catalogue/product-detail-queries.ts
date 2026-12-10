@@ -13,7 +13,6 @@ import {
   qualities,
 } from "@/db/schema";
 import { getShopCategoryName } from "@/constants/categories";
-import { tagShopCache } from "@/lib/cache-tags";
 import { toRupees } from "@/lib/money";
 import type { AddonOption, ProductDetail } from "@/types/catalogue";
 import { toQualityItem, toVariantOption, uniqueColours } from "./mappers";
@@ -59,8 +58,6 @@ async function listAddonsFor(productId: string, categoryId: string): Promise<Add
 }
 
 export async function getProductDetailBySlug(slug: string): Promise<ProductDetail | null> {
-  "use cache";
-  tagShopCache();
   const found = await findPublishedProduct(slug);
   if (!found) return null;
   const { product } = found;

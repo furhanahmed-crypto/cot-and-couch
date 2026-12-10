@@ -1,13 +1,10 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { media, products } from "@/db/schema";
-import { tagShopCache } from "@/lib/cache-tags";
 import type { GalleryPhoto, ReelItem } from "@/types/shop";
 
 /** Published delivery photos for the home page hero. */
 export async function listGalleryPhotos(): Promise<GalleryPhoto[]> {
-  "use cache";
-  tagShopCache();
   const rows = await db
     .select({
       id: media.id, imageUrl: media.imageUrl, area: media.area, deliveryMonth: media.deliveryMonth,
@@ -22,8 +19,6 @@ export async function listGalleryPhotos(): Promise<GalleryPhoto[]> {
 
 /** Published reels. With a tag (category slug, product slug…), only reels carrying it. */
 export async function listReels(tag?: string): Promise<ReelItem[]> {
-  "use cache";
-  tagShopCache();
   const rows = await db
     .select()
     .from(media)

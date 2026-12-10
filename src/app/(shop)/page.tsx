@@ -31,13 +31,14 @@ async function HomeContent() {
       <HomeHero photos={gallery} categories={categories} />
       <div className={SECTION_STACK}>
         <section>
+          <p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-primary">Browse</p>
           <h2 className="mb-4 font-heading text-2xl">Shop by category</h2>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {categories.map((category) => (
-              <Link key={category.id} href={ROUTES.category(category.slug)} className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
+              <Link key={category.id} href={ROUTES.category(category.slug)} className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted ring-1 ring-transparent transition-[box-shadow,ring-color] hover:ring-primary/40">
                 <Image src={category.coverImage} alt={category.name} fill className="object-cover transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" sizes="(max-width:1024px) 50vw, 25vw" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                <span className="absolute bottom-3 left-4 font-heading text-lg text-white md:text-2xl">{category.name}</span>
+                <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
+                <span className="absolute bottom-3 left-4 font-heading text-lg text-stone md:text-2xl">{category.name}</span>
               </Link>
             ))}
           </div>

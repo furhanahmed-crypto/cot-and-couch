@@ -16,6 +16,7 @@ Colours follow Cot & Couch Instagram: creamy surfaces, deep brown text, burnt-or
 - Defined in `src/app/globals.css`. Aliases: `--ink` = text brown, `--brass` = terracotta, `--stone` = cream.
 - Light mode: cream page, white cards, terracotta CTAs (not coffee-brown buttons).
 - Dark mode: warm near-black (`#16110E`), cream text, brighter terracotta (`#E07840`) for CTAs.
+- Cinema bands (Featured + footer): deep orange (`#B34718` / dark `#8F3612`), not espresso; glow is a lighter primary tint.
 - No green, teal or purple. No loud gradients on the UI chrome.
 - Body text must meet WCAG AA contrast. Terracotta is for actions and short emphasis.
 

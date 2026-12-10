@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
-import { revalidateShopCache } from "@/lib/cache-tags";
 import { requireStaff } from "@/services/auth/require-staff";
 import { bulkCreateVariants } from "@/services/products/bulk-variants";
 import { createVariant, deleteVariant, setVariantActive, updateVariant } from "@/services/products/variant-mutations";
@@ -19,7 +18,8 @@ import {
 
 function refresh() {
   revalidatePath(ROUTES.admin.products, "layout");
-  revalidateShopCache();
+  revalidatePath(ROUTES.home, "layout");
+  revalidatePath(ROUTES.catalogue);
 }
 
 export async function createVariantAction(input: VariantFormInput): Promise<ActionResult> {

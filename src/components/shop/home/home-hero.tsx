@@ -49,8 +49,39 @@ function HeroTrust({ categories }: { categories: CategoryItem[] }) {
   );
 }
 
+/** Cover tiles for each shop category — brown ink wash, cream label. */
+function HeroCategories({ categories }: { categories: CategoryItem[] }) {
+  return (
+    <nav aria-label="Categories" className="fade-up-delay grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+      {categories.map((category) => (
+        <Link
+          key={category.id}
+          href={ROUTES.category(category.slug)}
+          className="group relative aspect-[5/4] overflow-hidden rounded-2xl bg-muted ring-1 ring-border/70"
+        >
+          <Image
+            src={category.coverImage}
+            alt=""
+            fill
+            className="object-cover transition duration-500 group-hover:scale-[1.04] motion-reduce:transition-none"
+            sizes="(max-width:640px) 45vw, 12vw"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10 transition-opacity duration-300 group-hover:via-ink/65"
+          />
+          <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1.5 p-2.5 font-heading text-sm leading-tight text-stone sm:p-3 sm:text-base">
+            {category.name}
+            <ArrowRight className="size-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+          </span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 /**
- * Slanted bars in the primary brown, two in the top-left corner and two in the bottom-right: a
+ * Slanted bars in terracotta, two in the top-left corner and two in the bottom-right: a
  * tall faint one behind the content and a short solid one tucked into the corner. The faint bars
  * are light enough for the copy to keep full contrast; the solid bars only show inside the
  * hero's top and bottom padding, clear of any text.
@@ -100,18 +131,7 @@ export function HomeHero({ photos, categories }: { photos: GalleryPhoto[]; categ
             </a>
           </div>
           <HeroTrust categories={categories} />
-          <nav aria-label="Categories" className="fade-up-delay flex flex-wrap gap-x-4 gap-y-3">
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                href={ROUTES.category(category.slug)}
-                className="group min-w-[7.5rem] flex-1 basis-0 border-t-2 border-foreground pt-3 font-heading text-base sm:min-w-[8.5rem] sm:text-lg"
-              >
-                {category.name}
-                <ArrowRight className="ml-1 inline size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </Link>
-            ))}
-          </nav>
+          <HeroCategories categories={categories} />
         </div>
         <div className="hero-exit relative lg:col-span-4">
           <HeroVisual photos={photos} />

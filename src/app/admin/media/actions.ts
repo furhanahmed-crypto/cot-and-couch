@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
-import { revalidateShopCache } from "@/lib/cache-tags";
 import { requireStaff } from "@/services/auth/require-staff";
 import {
   createGalleryPhoto,
@@ -27,7 +26,6 @@ import {
 
 function refresh() {
   revalidatePath(ROUTES.admin.media);
-  revalidateShopCache();
 }
 
 /** Creates the photo when `id` is null, otherwise updates it. */
