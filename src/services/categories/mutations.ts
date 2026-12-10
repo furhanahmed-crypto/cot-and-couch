@@ -1,7 +1,8 @@
 import { and, count, countDistinct, eq, ne } from "drizzle-orm";
 import type { z } from "zod";
+import { CATEGORY_SLUGS } from "@/constants/categories";
 import { db } from "@/db";
-import { brands, categories, productVariants, products, qualities } from "@/db/schema";
+import { addons, brands, categories, productVariants, products, qualities } from "@/db/schema";
 import { AppError } from "@/lib/action-result";
 import { assertNotInUse, withUniqueMessage } from "@/lib/db-errors";
 import { makeUniqueSlug, toSlug } from "@/lib/slug";
@@ -10,6 +11,8 @@ import type {
   categoryFormSchema,
   qualityFormSchema,
 } from "@/validation/catalogue";
+
+const SHOP_CATEGORY_SLUGS = new Set<string>(Object.values(CATEGORY_SLUGS));
 
 type CategoryData = z.output<typeof categoryFormSchema>;
 type QualityData = z.output<typeof qualityFormSchema>;
