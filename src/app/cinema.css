@@ -11,17 +11,17 @@
 }
 
 :root {
-  /* Deep espresso stage for the closing scene */
+  /* Warm dark stage for the closing scene; glow matches brand terracotta */
   --cinema: #22150f;
-  --cinema-foreground: #f6f1eb;
-  --cinema-glow: #b08259;
+  --cinema-foreground: #fff8f0;
+  --cinema-glow: #c65d2e;
   --cinema-ease: cubic-bezier(0.2, 0.7, 0, 1);
 }
 
 .dark {
-  --cinema: #120d0b;
-  --cinema-foreground: #f5f0eb;
-  --cinema-glow: #8a6547;
+  --cinema: #120e0b;
+  --cinema-foreground: #fff8f0;
+  --cinema-glow: #e07840;
 }
 
 /* ---------- Film grain: a fine animated noise over a scene ---------- */

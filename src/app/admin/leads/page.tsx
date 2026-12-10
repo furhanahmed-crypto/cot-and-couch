@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/admin/common/empty-state";
 import { StatusBadge } from "@/components/admin/common/status-badge";
 import { TablePagination } from "@/components/admin/common/table-pagination";
 import { LeadOpenLink } from "@/components/admin/leads/lead-open-link";
+import { LeadRowActions } from "@/components/admin/leads/lead-row-actions";
 import { LeadSheet } from "@/components/admin/leads/lead-sheet";
 import { LeadsToolbar } from "@/components/admin/leads/leads-toolbar";
 import { LEAD_INTENT_LABELS, LEAD_INTENT_TONES } from "@/constants/leads";
@@ -47,6 +48,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
       <LeadsToolbar staff={staff} />
       <DirectoryTable
         columns={COLUMNS}
+        actions={(row) => <LeadRowActions leadId={row.id} name={row.name} canDelete={isAdmin(profile)} />}
         label="Leads"
         rows={result.items}
         getRowKey={(row) => row.id}

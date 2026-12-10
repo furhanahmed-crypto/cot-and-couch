@@ -134,12 +134,12 @@ Colours only apply to categories whose variants have a colour (today: Cots), so 
 - Columns: Order no., Customer, Phone, Items, Total, Advance, Balance, Status, Expected delivery, Created.
 - **Order detail** `/admin/orders/[id]`: customer card, items (snapshots), totals, status timeline (from history), "Change status" (select + note), advance paid, expected delivery, delivery photo URL.
 - **New order** `/admin/orders/new`: customer (search existing or type name + phone), add items with a product → variant picker, add-ons, custom size; totals computed on the server.
-- Done as: the address is required (the `orders` table needs it). Picking a customer from the search links the order to their account, so it shows in their My orders. The person creating the order is saved as the salesperson. Only active variants of published products can be sold; a custom size does not change the price ("the showroom will confirm"). "Change status" confirms `closed` and `issue`; the note is stored on that history row; choosing the current status does nothing. Payment and delivery (advance, expected delivery, delivery photo link, notes) is one card with its own Save. Orders are not deleted from the admin.
+- Done as: the address is required (the `orders` table needs it). Picking a customer from the search links the order to their account, so it shows in their My orders. The person creating the order is saved as the salesperson. Only active variants of published products can be sold; a custom size does not change the price ("the showroom will confirm"). "Change status" confirms `closed` and `issue`; the note is stored on that history row; choosing the current status does nothing. Payment and delivery (advance, expected delivery, delivery photo link, notes) is one card with its own Save. Delete (admin only, confirm) lives on the order detail header; items and status history cascade.
 
 ### Leads `/admin/leads`
 - Toolbar: search (name, phone) · Intent · Assigned to · Follow-up (done / pending).
-- Columns: Name, Phone, Area, Intent, Assigned to, Last seen, Follow-up.
-- Row opens a side sheet: details, activity timeline (events), edit intent / assignee / follow-up. Delete: admin only, confirm.
+- Columns: Name, Phone, Area, Intent, Assigned to, Last seen, Follow-up. Row "…" menu: Open (sheet) · Delete (admin only, confirm).
+- Row / Open opens a side sheet: details, activity timeline (events), edit intent / assignee / follow-up. Delete also in the sheet: admin only, confirm.
 - Done as: the sheet is opened by `?lead=<id>` and keeps the filters and page. "Assigned to" lists admin and team members (checked on the server); `?assigned=none` shows leads nobody has. Deleting a lead removes its activity; the customer's account and orders stay.
 
 ### Media `/admin/media`

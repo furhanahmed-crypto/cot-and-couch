@@ -53,10 +53,10 @@ export const BRAND = {
 
   /** Mirrors the tokens in src/app/globals.css (used where CSS variables cannot reach). */
   colors: {
-    primary: "#3e2723", // espresso
-    secondary: "#ebded1", // sand
-    background: "#f6f1eb", // cream
-    backgroundDark: "#0c0a09",
+    primary: "#c65d2e", // terracotta
+    secondary: "#f0e2d4", // sand
+    background: "#fff8f0", // cream
+    backgroundDark: "#16110e",
   },
 
   seo: {

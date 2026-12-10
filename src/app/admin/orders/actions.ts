@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
 import { requireStaff } from "@/services/auth/require-staff";
-import { changeOrderStatus, updateOrderDetails } from "@/services/orders/admin-mutations";
+import { changeOrderStatus, deleteOrder, updateOrderDetails } from "@/services/orders/admin-mutations";
 import { createOrder } from "@/services/orders/create-order";
 import { listOrderVariantOptions, searchCustomers } from "@/services/orders/new-order-queries";
 import type { ActionResult } from "@/types/action";
@@ -64,6 +64,20 @@ export async function updateOrderDetailsAction(orderId: string, input: OrderDeta
     return toActionError(error, "Could not save the order");
   }
   refresh(parsedId.data);
+  return actionOk();
+}
+
+/** Admin only. Cascades items, add-ons and status history. */
+export async function deleteOrderAction(orderId: string): Promise<ActionResult> {
+  const parsed = idSchema.safeParse(orderId);
+  if (!parsed.success) return validationError(parsed.error);
+  try {
+    await requireStaff("admin");
+    await deleteOrder(parsed.data);
+  } catch (error) {
+    return toActionError(error, "Could not delete the order");
+  }
+  refresh();
   return actionOk();
 }
 

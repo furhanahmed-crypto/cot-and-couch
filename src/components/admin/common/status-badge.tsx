@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 /**
- * Badge tones from the brand palette only (espresso, terracotta, sand, red).
+ * Badge tones from the brand palette only (ink, terracotta, sand, red).
  * Which status gets which tone lives in constants/ next to the status list.
  */
 type BadgeTone = "neutral" | "outline" | "accent" | "strong" | "danger";

@@ -1,22 +1,23 @@
 # Design
 
 A calm, premium furniture showroom. Photography first, plenty of space, clear prices in INR.
-The current theme is final: do not change colours or fonts.
+Colours follow Cot & Couch Instagram: creamy surfaces, deep brown text, burnt-orange actions.
 
 ## Colours
 
 | Token | Hex | Use |
 |---|---|---|
-| Cream | `#F6F1EB` | Page background (light) |
-| Sand | `#EBDED1` | Muted surfaces |
-| Espresso | `#3E2723` | Brand, text, admin sidebar |
-| Terracotta | `#D47C4A` | Accents, prices, focus rings |
+| Cream | `#FFF8F0` | Page background (light) |
+| Sand | `#F0E2D4` | Muted / secondary surfaces |
+| Ink | `#3A2418` | Body and heading text |
+| Terracotta | `#C65D2E` | Primary buttons, active nav, focus rings, accents |
 | White | `#FFFFFF` | Cards, modals |
 
-- Defined in `src/app/globals.css`. Aliases: `--ink` = espresso, `--brass` = terracotta, `--stone` = cream.
-- Dark mode: near-black surfaces (`#0c0a09`), cream text, terracotta accents.
-- No green, teal or purple. No loud gradients.
-- Body text must meet WCAG AA contrast. Terracotta is for short emphasis only.
+- Defined in `src/app/globals.css`. Aliases: `--ink` = text brown, `--brass` = terracotta, `--stone` = cream.
+- Light mode: cream page, white cards, terracotta CTAs (not coffee-brown buttons).
+- Dark mode: warm near-black (`#16110E`), cream text, brighter terracotta (`#E07840`) for CTAs.
+- No green, teal or purple. No loud gradients on the UI chrome.
+- Body text must meet WCAG AA contrast. Terracotta is for actions and short emphasis.
 
 ## Fonts
 
@@ -31,7 +32,7 @@ Loaded with `next/font/google` in the root layout as `--font-display` and `--fon
 
 - Content width `max-w-7xl`, centered.
 - Shop grid: 2 columns on mobile, 3–4 on desktop.
-- Admin: light sidebar (white fading to sand) with the current page as an elevated espresso pill; content on cream; lists use `DirectoryTable` with a ⋯ menu per row.
+- Admin: cream sidebar with the current page as an elevated terracotta pill; content on cream; lists use `DirectoryTable` with a ⋯ menu per row.
 
 ## Components and motion
 

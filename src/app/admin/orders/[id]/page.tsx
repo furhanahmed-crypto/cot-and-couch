@@ -5,6 +5,7 @@ import { AdminBreadcrumbs } from "@/components/admin/common/admin-breadcrumbs";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { SectionCard } from "@/components/admin/common/section-card";
 import { StatusBadge } from "@/components/admin/common/status-badge";
+import { OrderDeleteButton } from "@/components/admin/orders/order-delete-button";
 import { OrderDetailsForm } from "@/components/admin/orders/order-details-form";
 import { OrderItemsCard } from "@/components/admin/orders/order-items-card";
 import { OrderStatusCard } from "@/components/admin/orders/order-status-card";
@@ -13,12 +14,12 @@ import { ORDER_STATUS_LABELS, ORDER_STATUS_TONES } from "@/constants/orders";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { formatDate, formatPhone } from "@/lib/format";
-import { requireStaffPage } from "@/services/auth/require-staff";
+import { isAdmin, requireStaffPage } from "@/services/auth/require-staff";
 import { getOrderForAdmin } from "@/services/orders/admin-queries";
 import { idSchema } from "@/validation/common";
 
 export default async function OrderDetailPage({ params }: PageProps<"/admin/orders/[id]">) {
-  await requireStaffPage();
+  const profile = await requireStaffPage();
   const { id } = await params;
   if (!idSchema.safeParse(id).success) notFound();
   const order = await getOrderForAdmin(id);
@@ -30,7 +31,12 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
       <AdminPageHeader
         title={order.orderNumber}
         description={`Created ${formatDate(order.createdAt)}${order.salespersonName ? ` by ${order.salespersonName}` : ""}`}
-        action={<StatusBadge label={ORDER_STATUS_LABELS[order.status]} tone={ORDER_STATUS_TONES[order.status]} />}
+        action={
+          <>
+            <StatusBadge label={ORDER_STATUS_LABELS[order.status]} tone={ORDER_STATUS_TONES[order.status]} />
+            {isAdmin(profile) ? <OrderDeleteButton orderId={order.id} orderNumber={order.orderNumber} /> : null}
+          </>
+        }
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">

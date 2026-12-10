@@ -30,7 +30,7 @@ function formatSizeLabel(variant: Pick<VariantOption, "sizeLabel" | "lengthIn" |
 function chipClass(isSelected: boolean): string {
   return cn(
     "cursor-pointer rounded-lg px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through",
-    // Same elevated look as the buttons (globals.css): espresso when chosen, raised white otherwise.
+    // Same elevated look as the buttons (globals.css): terracotta when chosen, raised white otherwise.
     isSelected ? "btn-elevated btn-primary" : "btn-elevated btn-outline",
   );
 }

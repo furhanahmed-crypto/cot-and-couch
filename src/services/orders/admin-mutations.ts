@@ -53,3 +53,9 @@ export async function updateOrderDetails(orderId: string, data: OrderDetailsData
     })
     .where(eq(orders.id, orderId));
 }
+
+/** Items, add-ons and status history cascade. Products and the customer account stay. */
+export async function deleteOrder(orderId: string): Promise<void> {
+  const deleted = await db.delete(orders).where(eq(orders.id, orderId)).returning({ id: orders.id });
+  if (!deleted.length) throw new AppError("This order no longer exists");
+}
