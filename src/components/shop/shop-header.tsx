@@ -84,10 +84,10 @@ export function ShopHeader({ categories, phone }: ShopHeaderProps) {
           <ShopNavLink href={ROUTES.contact} className={NAV_LINK}>
             Contact
           </ShopNavLink>
-          <ShopNavLink href={ROUTES.cart} className={cn(NAV_LINK, "relative")}>
+          <ShopNavLink href={ROUTES.cart} className={cn(NAV_LINK, "inline-flex items-center")}>
             Cart
             {cartCount > 0 ? (
-              <span className="ml-1.5 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+              <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground">
                 {cartCount > MAX_BADGE ? `${MAX_BADGE}+` : cartCount}
               </span>
             ) : null}

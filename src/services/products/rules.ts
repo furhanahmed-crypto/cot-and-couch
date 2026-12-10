@@ -1,8 +1,8 @@
-import { and, count, eq, ne } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { brands, orderItems, productVariants, products } from "@/db/schema";
 import { AppError } from "@/lib/action-result";
-import { toSlug } from "@/lib/slug";
+import { makeUniqueSlug, toSlug } from "@/lib/slug";
 
 /** A product can be published only with at least one active variant (a price to show). */
 export async function assertCanPublish(productId: string): Promise<void> {
@@ -19,21 +19,14 @@ export async function assertBrandInCategory(brandId: string | null, categoryId: 
   if (brand?.categoryId !== categoryId) throw new AppError("This brand is not in the product's category");
 }
 
-export const SLUG_TAKEN_MESSAGE = "This slug is already used by another product. Choose a different one.";
+export const SLUG_TAKEN_MESSAGE = "Another product already uses that link. Try a slightly different name.";
 
-/**
- * The product's slug: the one typed, or one made from the name when the field is empty.
- * Throws when another product already uses it (the admin picks a different one).
- */
-export async function checkProductSlug(wanted: string, name: string, ownId?: string): Promise<string> {
-  const slug = wanted || toSlug(name);
-  if (!slug) throw new AppError("Name must contain letters or numbers");
-  const [taken] = await db
-    .select({ id: products.id })
-    .from(products)
-    .where(ownId ? and(eq(products.slug, slug), ne(products.id, ownId)) : eq(products.slug, slug));
-  if (taken) throw new AppError(SLUG_TAKEN_MESSAGE);
-  return slug;
+/** Slug from the product name; appends -2, -3… when taken. Used only on create. */
+export async function allocateProductSlug(name: string): Promise<string> {
+  const base = toSlug(name);
+  if (!base) throw new AppError("Name must contain letters or numbers");
+  const rows = await db.select({ slug: products.slug }).from(products);
+  return makeUniqueSlug(base, rows.map((row) => row.slug));
 }
 
 /** True when any variant of the product appears in an order. */

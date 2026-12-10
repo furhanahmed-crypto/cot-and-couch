@@ -30,16 +30,16 @@ export async function createProductAction(input: ProductBasicsInput): Promise<Ac
   }
 }
 
-export async function updateProductBasicsAction(id: string, input: ProductBasicsInput): Promise<ActionResult<{ slug: string }>> {
+export async function updateProductBasicsAction(id: string, input: ProductBasicsInput): Promise<ActionResult> {
   const parsedId = idSchema.safeParse(id);
   const parsed = productBasicsSchema.safeParse(input);
   if (!parsedId.success) return validationError(parsedId.error);
   if (!parsed.success) return validationError(parsed.error);
   try {
     await requireStaff();
-    const result = await updateProductBasics(parsedId.data, parsed.data);
+    await updateProductBasics(parsedId.data, parsed.data);
     refresh();
-    return actionOk(result);
+    return actionOk();
   } catch (error) {
     return toActionError(error, "Could not save the product");
   }

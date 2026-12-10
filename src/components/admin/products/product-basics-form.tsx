@@ -19,7 +19,6 @@ import type { OptionItem } from "@/types/admin-products";
 
 type ProductBasicsValues = {
   name: string;
-  slug: string;
   categoryId: string;
   brandId: string;
   description: string;
@@ -32,6 +31,8 @@ type ProductBasicsValues = {
 type ProductBasicsFormProps = {
   /** Omit to create a new product. */
   productId?: string;
+  /** Existing shop slug (edit only); kept for the live preview, never edited. */
+  productSlug?: string;
   initial: ProductBasicsValues;
   categories: OptionItem[];
   /** Brands by category id. */
@@ -40,11 +41,10 @@ type ProductBasicsFormProps = {
 
 const toOptions = (items: OptionItem[]) => items.map((item) => ({ value: item.id, label: item.name }));
 
-export function ProductBasicsForm({ productId, initial, categories, brandsByCategory }: ProductBasicsFormProps) {
+export function ProductBasicsForm({ productId, productSlug = "", initial, categories, brandsByCategory }: ProductBasicsFormProps) {
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
   const [form, setForm] = useState(initial);
-  const [isSlugEdited, setIsSlugEdited] = useState(Boolean(productId));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { run, isPending } = useActionToast();
   const isNew = !productId;
@@ -53,10 +53,19 @@ export function ProductBasicsForm({ productId, initial, categories, brandsByCate
 
   const draftContext = useProductDraft();
 
+  function syncDraft(values: ProductBasicsValues) {
+    draftContext?.setDraft({
+      name: values.name,
+      slug: isNew ? toSlug(values.name) : productSlug,
+      description: values.description,
+      brandId: values.brandId,
+    });
+  }
+
   function update(changes: Partial<ProductBasicsValues>) {
     const next = { ...form, ...changes };
     setForm(next);
-    draftContext?.setDraft({ name: next.name, slug: next.slug, description: next.description, brandId: next.brandId });
+    syncDraft(next);
   }
 
   function save() {
@@ -72,9 +81,8 @@ export function ProductBasicsForm({ productId, initial, categories, brandsByCate
     run(
       () => updateProductBasicsAction(productId, form),
       { loading: "Saving…", success: "Product saved", error: "Could not save the product" },
-      ({ slug }) => {
-        setForm({ ...form, slug });
-        setSaved({ ...form, slug });
+      () => {
+        setSaved(form);
         setErrors({});
       },
       setErrors,
@@ -83,20 +91,13 @@ export function ProductBasicsForm({ productId, initial, categories, brandsByCate
 
   return (
     <div className="max-w-2xl space-y-4">
-      <FormField id="product-name" label="Name" error={errors.name}>
-        <Input id="product-name" value={form.name} aria-invalid={Boolean(errors.name)} onChange={(event) => update({ name: event.target.value, slug: isSlugEdited ? form.slug : toSlug(event.target.value) })} />
-      </FormField>
-      <FormField id="product-slug" label="Slug" help="The link: /product/your-slug. Made from the name; edit it if you like. Each product needs its own." error={errors.slug}>
-        <Input
-          id="product-slug"
-          value={form.slug}
-          aria-invalid={Boolean(errors.slug)}
-          onChange={(event) => {
-            // An empty slug follows the name again (and is made from the name on save).
-            setIsSlugEdited(event.target.value !== "");
-            update({ slug: event.target.value });
-          }}
-        />
+      <FormField
+        id="product-name"
+        label="Name"
+        help={isNew ? "The shop URL is built from this name automatically." : "Renaming does not change the shop URL."}
+        error={errors.name}
+      >
+        <Input id="product-name" value={form.name} aria-invalid={Boolean(errors.name)} onChange={(event) => update({ name: event.target.value })} />
       </FormField>
       <FormField id="product-category" label="Category" help={isNew ? "Cannot be changed later." : "Fixed after the product is created."} error={errors.categoryId}>
         <OptionSelect id="product-category" value={form.categoryId} disabled={!isNew} options={toOptions(categories)} isInvalid={Boolean(errors.categoryId)} onChange={(categoryId) => update({ categoryId, brandId: "" })} />
@@ -123,7 +124,15 @@ export function ProductBasicsForm({ productId, initial, categories, brandsByCate
           {isPending ? "Adding…" : "Add product"}
         </Button>
       ) : (
-        <SaveBar isDirty={isDirty} isPending={isPending} onSave={save} onReset={() => setForm(saved)} />
+        <SaveBar
+          isDirty={isDirty}
+          isPending={isPending}
+          onSave={save}
+          onReset={() => {
+            setForm(saved);
+            syncDraft(saved);
+          }}
+        />
       )}
     </div>
   );

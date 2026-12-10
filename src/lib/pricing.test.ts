@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { getAddonUnitPrice, getUnitTotal, listOfferedAddons, listProductQualities } from "@/lib/pricing";
 
 const king = { qualityId: "ideal", sizeLabel: "King", seats: null };
-const sofa = { qualityId: "affordable", sizeLabel: "3+1+1 / 3+2", seats: 5 };
+const sofa = { qualityId: "affordable", sizeLabel: "3+1+1", seats: 5 };
 
 describe("getAddonUnitPrice", () => {
   test("returns the price for the variant's quality", () => {

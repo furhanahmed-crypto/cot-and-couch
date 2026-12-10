@@ -26,25 +26,31 @@ export type RangeProductSeed = {
 const option = (name: string, price: number): SofaAddonSeed => ({ name, price });
 const CENTER_TABLE = option("Matching center table (3 x 2 ft)", 12000);
 
+/** Sheet lists "3+1+1 / 3+2" as one priced row; the shop sells them as two model choices at that price. */
+const fiveSeatModels = (price: number): SofaVariantSeed[] => [
+  { sizeLabel: "3+1+1", seats: 5, price },
+  { sizeLabel: "3+2", seats: 5, price },
+];
+
 export const SOFA_PRODUCTS: RangeProductSeed[] = [
   {
     name: "Affordable Sofa", slug: "affordable-sofa",
-    variants: [{ sizeLabel: "3+1+1 / 3+2", seats: 5, price: 29800 }, { sizeLabel: "3-Seater", seats: 3, price: 18800 }],
+    variants: [...fiveSeatModels(29800), { sizeLabel: "3-Seater", seats: 3, price: 18800 }],
     addons: [option("Add bed", 14500), option("L-shape sofa (extra for corner)", 2500)],
   },
   {
     name: "Premium Sofa", slug: "premium-sofa",
-    variants: [{ sizeLabel: "3+1+1 / 3+2", seats: 5, price: 35800 }, { sizeLabel: "3-Seater", seats: 3, price: 22800 }],
+    variants: [...fiveSeatModels(35800), { sizeLabel: "3-Seater", seats: 3, price: 22800 }],
     addons: [option("Add bed", 14500), option("L-shape sofa (extra for corner)", 3500)],
   },
   {
     name: "Luxury High Back", slug: "luxury-high-back",
-    variants: [{ sizeLabel: "3+1+1 / 3+2", seats: 5, price: 49800 }],
+    variants: fiveSeatModels(49800),
     addons: [option("Add bed", 16500), option("Center cup holders (extra)", 3500)],
   },
   {
     name: "Premium Luxury High Back", slug: "premium-luxury-high-back",
-    variants: [{ sizeLabel: "3+1+1 / 3+2", seats: 5, price: 59800 }],
+    variants: fiveSeatModels(59800),
     addons: [option("Add bed", 16500), CENTER_TABLE],
   },
   { name: "3-Seater Sofacumbed", slug: "3-seater-sofacumbed", variants: [{ sizeLabel: "Sofacumbed", seats: 3, price: 34800 }], addons: [CENTER_TABLE] },

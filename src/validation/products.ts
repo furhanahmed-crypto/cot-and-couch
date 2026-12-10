@@ -9,16 +9,14 @@ import {
   optionalTextSchema,
   priceSchema,
   requiredText,
-  slugSchema,
 } from "./common";
 
 const MAX_SPECS = 30;
 const MAX_BULK_VARIANTS = 500;
 
+/** Basics form: slug is generated on create and never edited. */
 export const productBasicsSchema = z.object({
   name: requiredText("Name"),
-  /** Empty = made from the name. */
-  slug: slugSchema.or(z.literal("")).default(""),
   categoryId: idSchema,
   brandId: optionalIdSchema,
   description: optionalTextSchema,

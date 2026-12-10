@@ -43,7 +43,16 @@ export default async function ProductEditorPage({ params }: PageProps<"/admin/pr
       content: (
         <ProductBasicsForm
           productId={product.id}
-          initial={{ ...product, categoryId: category.id, brandId: product.brandId ?? "", description: product.description ?? "", sortPriority: String(product.sortPriority) }}
+          productSlug={product.slug}
+          initial={{
+            name: product.name,
+            categoryId: category.id,
+            brandId: product.brandId ?? "",
+            description: product.description ?? "",
+            status: product.status,
+            isFeatured: product.isFeatured,
+            sortPriority: String(product.sortPriority),
+          }}
           categories={[{ id: category.id, name: category.name }]}
           brandsByCategory={{ [category.id]: data.brands }}
         />

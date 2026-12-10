@@ -49,7 +49,7 @@ export function VariantFormDialog({ open, onOpenChange, context, variant }: Vari
 
   return (
     <FormDialog open={open} onOpenChange={onOpenChange} title={variant ? `Edit ${variant.sku}` : "Add variant"} submitLabel={variant ? "Save variant" : "Add variant"} isPending={isPending} onSubmit={save}>
-      <FormField id="variant-size" label="Size" help="As the client writes it, e.g. King, Queen, 3+1+1 / 3+2." error={errors.sizeLabel}>
+      <FormField id="variant-size" label="Size" help="As the client writes it, e.g. King, Queen, 3+1+1, 3+2." error={errors.sizeLabel}>
         <Input id="variant-size" value={form.sizeLabel} aria-invalid={Boolean(errors.sizeLabel)} onChange={(event) => update({ sizeLabel: event.target.value })} />
       </FormField>
       {fields.dimensions ? (

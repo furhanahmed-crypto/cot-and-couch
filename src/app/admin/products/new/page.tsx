@@ -16,7 +16,7 @@ export default async function NewProductPage() {
       <AdminPageHeader title="Add product" description="Start with the basics. Variants, prices and images come next." />
       <ProductBasicsForm
         initial={{
-          name: "", slug: "", categoryId: choices.categories[0]?.id ?? "", brandId: "", description: "",
+          name: "", categoryId: choices.categories[0]?.id ?? "", brandId: "", description: "",
           status: "draft", isFeatured: false, sortPriority: "",
         }}
         categories={choices.categories}

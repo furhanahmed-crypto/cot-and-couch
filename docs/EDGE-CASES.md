@@ -37,7 +37,7 @@ Each case says what must happen. Check the related cases in tests or the browser
 ## Admin data
 - Delete category / quality / brand / colour that is in use → blocked with "Used by N products. Deactivate it instead."
 - Delete product that appears in an order → blocked; archive instead.
-- Product slug already used by another product → save is refused with the toast "This slug is already used by another product. Choose a different one." (also caught by the unique index if two saves race).
+- New product name that would collide on slug → create gets `name-2`, `name-3`… automatically. Renaming an existing product does not change its slug (shop URLs stay stable). Race on create still surfaces as "Another product already uses that link…".
 - Photo upload: wrong type or over 4 MB → refused before upload; more than 20 photos → refused; storage not set up → "Image storage is not set up yet"; upload stored but DB save fails → the file is deleted again.
 - Photo order changed by someone else meanwhile (photo added or removed) → reorder refused, "Reload and try again"; the screen puts the old order back.
 - Two staff editing the same product → last save wins; editor shows "Last updated <date>" (no `updated_by` column, so no name).

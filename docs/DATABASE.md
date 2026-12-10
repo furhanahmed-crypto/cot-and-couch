@@ -42,7 +42,7 @@ Data comes from [../client/](./client/) via the clean price lists in [../priceli
 | `brands` | id, category_id, name, slug, sort_priority, is_active, timestamps | FK category restrict; unique (category_id, slug) |
 | `qualities` | id, category_id, name, slug, description, warranty_years, sort_priority, is_active, timestamps | FK category restrict; unique (category_id, slug); `warranty_years > 0` or null |
 | `colours` | id, name, hex, sort_priority, is_active, timestamps | `name` unique; hex matches `^#[0-9A-Fa-f]{6}$` |
-| `products` | id, category_id, brand_id, name, slug, description, status, is_featured, sort_priority, timestamps | `slug` unique; FK category restrict, brand restrict; index (category_id, status), brand_id |
+| `products` | id, category_id, brand_id, name, slug, description, status, is_featured, sort_priority, timestamps | `slug` unique (auto from name on create, never edited in admin); FK category restrict, brand restrict; index (category_id, status), brand_id |
 | `product_images` | id, product_id, url, alt, sort_priority, is_primary, created_at | FK product cascade; index (product_id, sort_priority); **at most one `is_primary` per product** (partial unique index). Files live in Cloudflare R2 |
 | `product_specs` | id, product_id, label, value, sort_priority | FK product cascade; unique (product_id, label) |
 | `product_variants` | id, product_id, sku, size_label, length_in, width_in, thickness_in, seats, quality_id, colour_id, mrp, price, is_active, sort_priority, timestamps | `sku` unique; FK product cascade, quality restrict, colour restrict; `price > 0`; `mrp is null or mrp >= price`; inches and seats `> 0` when set; **unique nulls not distinct (product_id, size_label, length_in, width_in, thickness_in, quality_id, colour_id)** (its leading product_id also indexes the FK); index quality_id, colour_id |
@@ -55,7 +55,7 @@ How each category fits the same tables:
 |---|---|---|---|---|
 | product | Brand + model | Range (Ideal Range Cot … Cushion Back Range Cot): one per range on the client sheets | Range (Affordable Sofa … 3-Step Extend Sofa – Premium): one per row of the client sheet | Affordable Recliner, Premium Recliner, High Back Recliner Seat: every recliner on the sofa sheet's RECLINERS column |
 | `brand_id` | Wake Fit… | null | null | null |
-| variant `size_label` | Single, Queen… | King, Queen, Double, Singles-Jodi, Single | Model column: 3+1+1 / 3+2, 3-Seater… | Type: Manual, Motorized, RRR (rocking, revolving); the seat has Manual and Motorized |
+| variant `size_label` | Single, Queen… | King, Queen, Double, Singles-Jodi, Single | Model column: 3+1+1, 3+2, 3-Seater… (sheet "3+1+1 / 3+2" → two variants, same price) | Type: Manual, Motorized, RRR (rocking, revolving); the seat has Manual and Motorized |
 | variant `length_in` x `width_in` | 72 x 36… | 75 x 72 and 78 x 72 (two variants), null for Single | null | null |
 | variant `seats` | null | null | 5, 3; null for "3 + lounger" | null (the sheet gives none; the seat is one seat by name) |
 | variant `quality_id` | null | the product's own range (one per product; holds warranty, construction and add-on prices) | the product's own range (one per product; holds its add-on prices) | the product's own range |
@@ -156,7 +156,7 @@ Seeded counts (checked after `db:seed`):
 | | Count |
 |---|---|
 | Cot products / variants | 8 (one per range) / 228 = 4 finishes x 57 size rows (6 ranges x 8, Royal 6, Cushion Back 3) |
-| Sofa products / variants | 12 (one per range row) / 15 (every model row of the sofa price list) |
+| Sofa products / variants | 12 (one per range row) / 19 (sheet model rows; "3+1+1 / 3+2" stored as two variants) |
 | Recliner products / variants | 3 / 8 (Affordable and Premium Recliner: Manual, Motorized, RRR; High Back Recliner Seat: Manual, Motorized) |
 | Mattress variants | 240 = 30 products x 4 sizes x 2 thicknesses |
 | Qualities | 23 (8 cot ranges, 12 sofa ranges, 3 recliners) |

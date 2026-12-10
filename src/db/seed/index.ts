@@ -44,7 +44,7 @@ async function seed() {
   const { staff, customers } = await seedPeople();
   const staffId = staff[0]?.id ?? null;
   const cotKing = findVariant(cots.variants, "COT-IDEAL-RANGE-KING-75-TEAK");
-  const sofaHighBack = findVariant(sofas.variants, "SOFA-LUXURY-HIGH-BACK-3-1-1-3-2");
+  const sofaHighBack = findVariant(sofas.variants, "SOFA-LUXURY-HIGH-BACK-3-1-1");
   const reclinerSeat = findVariant(recliners.variants, "RECL-HIGH-BACK-RECLINER-SEAT-MANUAL");
   const mattressQueen = findVariant(mattresses.variants, "MAT-WAKE-FIT-ORTHO-SUPPORT-QUEEN-6IN");
 

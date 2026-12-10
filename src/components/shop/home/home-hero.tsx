@@ -100,9 +100,13 @@ export function HomeHero({ photos, categories }: { photos: GalleryPhoto[]; categ
             </a>
           </div>
           <HeroTrust categories={categories} />
-          <nav aria-label="Categories" className="fade-up-delay grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+          <nav aria-label="Categories" className="fade-up-delay flex flex-wrap gap-x-4 gap-y-3">
             {categories.map((category) => (
-              <Link key={category.id} href={ROUTES.category(category.slug)} className="group border-t-2 border-foreground pt-3 font-heading text-base sm:text-lg">
+              <Link
+                key={category.id}
+                href={ROUTES.category(category.slug)}
+                className="group min-w-[7.5rem] flex-1 basis-0 border-t-2 border-foreground pt-3 font-heading text-base sm:min-w-[8.5rem] sm:text-lg"
+              >
                 {category.name}
                 <ArrowRight className="ml-1 inline size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 function ShopNavLabel({ children }: { children: React.ReactNode }) {
   const { pending } = useLinkStatus();
   return (
-    <span className={cn(pending && "text-foreground")}>{children}</span>
+    <span className={cn("inline-flex items-center", pending && "text-foreground")}>{children}</span>
   );
 }
 
