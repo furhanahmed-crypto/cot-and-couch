@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FolderTree } from "lucide-react";
+import { AddCategoryButton } from "@/components/admin/categories/add-category-button";
 import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { DirectoryTable, type DirectoryColumn } from "@/components/admin/common/directory-table";
 import { EmptyState } from "@/components/admin/common/empty-state";
@@ -60,14 +61,24 @@ export default async function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Categories" description="Qualities, brands, add-ons and colours of each category." />
+      <AdminPageHeader
+        title="Categories"
+        description="Qualities, brands, add-ons and colours of each category."
+        action={<AddCategoryButton />}
+      />
       <DirectoryTable
         columns={COLUMNS}
         actions={CategoryActions}
         label="Categories"
         rows={categories}
         getRowKey={(category) => category.id}
-        emptyState={<EmptyState icon={FolderTree} title="No categories" description="Categories are created with the database. Ask your developer to add them." />}
+        emptyState={
+          <EmptyState
+            icon={FolderTree}
+            title="No categories"
+            description="Add a category to start listing products for it."
+          />
+        }
       />
     </div>
   );

@@ -68,13 +68,13 @@ TanStack Table is **not** added: server-side filters and pagination through the 
 
 ```
 Overview      Dashboard
-Catalogue     Products · Categories · Colours        (Categories, Colours: admin only)
+Catalogue     Products · Categories                  (Categories: admin only; Colours on category tabs)
 Sales         Orders · Leads
-Content       Media
+Content       Media (page still at /admin/media; hidden from the sidebar)
 Settings      Store · Team                                         (admin only)
 ```
 
-Team role: Dashboard, Products (no delete), Orders, Leads, Media. Admin: everything.
+Team role: Dashboard, Products (no delete), Orders, Leads. Admin: those plus Categories, Store, Team. Media stays reachable at `/admin/media` but is not linked in the sidebar.
 
 **Moving between related things.** Detail pages have breadcrumbs (`AdminBreadcrumbs`). Related lists open as filtered URLs built by `ROUTES.admin.productsIn({ category, brand?, quality? })` and `ROUTES.admin.ordersMatching(text)`:
 
@@ -119,10 +119,10 @@ Rules: publishing needs an active variant; the last active variant of a publishe
 Fixes today's issue: layout changes per category, range-tabbed variant grid, hidden placeholder prices.
 
 ### Categories `/admin/categories` → `/admin/categories/[id]`
-- List: Name, Products, Active, actions.
-- Detail tabs: **Details** (name, active, order; the slug is fixed because code depends on it; categories are not created or deleted in the admin) · **Qualities** (table + dialog: name, body / construction, warranty years) · **Brands** (table + dialog) · **Add-ons** (category-wide add-ons, optionally for one size; price grid: rows = add-ons, columns = qualities, empty cell = not offered; one Save for the grid).
-- Admin only. Sofa add-ons live on the product (Add-ons tab), and the team may edit those; who may change an add-on is checked from the database.
-- Fixes today's issue: brands, ranges, widths and templates mixed in one 936-line screen; brands editable from two places.
+- List: Name, Products, Active, actions, **Add category** (name, optional slug, active, sort priority). Slug is derived from the name when left blank; after create it is fixed on Details.
+- New categories get every variant field in the product editor until specialised shop behaviour is wired in `constants/categories.ts`.
+- Detail tabs: **Details** (name, active, order; slug read-only) · **Qualities** · **Brands** · **Add-ons** · **Colours** (when the category uses colour variants).
+- Admin only. Sofa add-ons live on the product (Add-ons tab). Categories are not deleted in the admin.
 
 ### Colours (Category → Colours tab)
 

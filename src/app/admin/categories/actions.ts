@@ -5,9 +5,22 @@ import { ROUTES } from "@/constants/routes";
 import { actionOk, toActionError, validationError } from "@/lib/action-result";
 import { revalidateShopCache } from "@/lib/cache-tags";
 import { requireStaff } from "@/services/auth/require-staff";
-import { createQuality, deleteQuality, updateCategory, updateQuality } from "@/services/categories/mutations";
+import {
+  createCategory,
+  createQuality,
+  deleteQuality,
+  updateCategory,
+  updateQuality,
+} from "@/services/categories/mutations";
 import type { ActionResult } from "@/types/action";
-import { categoryFormSchema, qualityFormSchema, type CategoryFormInput, type QualityFormInput } from "@/validation/catalogue";
+import {
+  categoryFormSchema,
+  createCategoryFormSchema,
+  qualityFormSchema,
+  type CategoryFormInput,
+  type CreateCategoryFormInput,
+  type QualityFormInput,
+} from "@/validation/catalogue";
 import { idSchema } from "@/validation/common";
 
 /** Category pages, product pages (they show qualities) and the shop. */
@@ -15,6 +28,19 @@ function refresh() {
   revalidatePath(ROUTES.admin.categories, "layout");
   revalidatePath(ROUTES.admin.products, "layout");
   revalidateShopCache();
+}
+
+export async function createCategoryAction(input: CreateCategoryFormInput): Promise<ActionResult> {
+  const parsed = createCategoryFormSchema.safeParse(input);
+  if (!parsed.success) return validationError(parsed.error);
+  try {
+    await requireStaff("admin");
+    await createCategory(parsed.data);
+  } catch (error) {
+    return toActionError(error, "Could not add the category");
+  }
+  refresh();
+  return actionOk();
 }
 
 export async function updateCategoryAction(id: string, input: CategoryFormInput): Promise<ActionResult> {

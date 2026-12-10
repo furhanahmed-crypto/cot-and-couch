@@ -38,6 +38,12 @@ export function ShopMobileMenu({ categories }: { categories: CategoryItem[] }) {
           <Link href={ROUTES.search} onClick={() => setOpen(false)} className="mt-2 flex items-center gap-2 rounded-lg border-t border-border px-3 pt-4 pb-2.5 text-sm hover:bg-muted">
             <Search className="size-4" aria-hidden /> Search the catalogue
           </Link>
+          <Link href={ROUTES.about} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-sm hover:bg-muted">
+            About us
+          </Link>
+          <Link href={ROUTES.contact} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-sm hover:bg-muted">
+            Contact us
+          </Link>
         </nav>
         <div className="mt-auto flex items-center justify-between border-t border-border px-6 py-3 text-sm text-muted-foreground">
           Appearance

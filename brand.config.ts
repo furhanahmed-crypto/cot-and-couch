@@ -86,6 +86,16 @@ export const BRAND = {
     lead: "Every bed, sofa and mattress is on our floor. Sit, lie down, take your time, then choose the one that feels like home.",
   },
 
+  /** About Us page. Contact details still come from Admin → Store. */
+  about: {
+    headline: "A showroom you can sit in before you buy.",
+    lead: "Cot & Couch is a furniture showroom in Lingampally, Hyderabad. We make and sell teakwood beds, sofas and mattresses you can try on the floor — then take home when they feel right.",
+    paragraphs: [
+      "Browse ranges and prices online, shortlist what you like, then visit us to sit, lie down and compare. Our team helps you pick size, finish and add-ons that fit your room.",
+      "Sofas are made fresh to order. Beds come in clear quality ranges with warranties printed on our price lists. Mattress brands we stock are ones we trust for everyday sleep.",
+    ],
+  },
+
   /** Copy for the sign-in and sign-up screens. */
   auth: {
     headline: "Furniture you can sit on before you buy.",

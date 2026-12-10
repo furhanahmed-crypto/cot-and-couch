@@ -39,4 +39,6 @@ Loaded with `next/font/google` in the root layout as `--font-display` and `--fon
 - Buttons, tabs and option chips are "elevated" (`btn-elevated` + `btn-primary` / `btn-secondary` / `btn-outline` / `btn-destructive` in `globals.css`): a soft gradient face, a slightly darker border, an inner highlight and a low shadow. Inputs, textareas and select triggers keep the plain shadcn style; menus use `surface-overlay`. Active tabs and segmented switches use the primary button look.
 - Icons: `lucide-react`, 16–20px.
 - Light hover motion only (scale ≤ 1.02). Respect `prefers-reduced-motion`.
+- Theme toggle: circle view-transition from the button (850ms, DayFlow-style). Instant when reduced motion or no View Transitions API.
 - Product images need alt text (product name).
+- Shop floating actions: Contact + WhatsApp fixed bottom-right on every shop page.

@@ -33,7 +33,8 @@ export function BackToTop() {
       aria-hidden={!isVisible}
       tabIndex={isVisible ? 0 : -1}
       className={cn(
-        "fixed cursor-pointer right-4 bottom-4 z-30 grid size-12 place-items-center rounded-full border border-border bg-card/90 text-foreground shadow-lg backdrop-blur outline-none transition duration-300 ease-[cubic-bezier(0.2,0.7,0,1)] hover:-translate-y-1 hover:shadow-xl active:translate-y-0 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:right-6 md:bottom-6",
+        /* bottom comes from globals.css so it clears the Contact / WhatsApp FABs */
+        "fixed right-4 bottom-4 z-30 grid size-12 cursor-pointer place-items-center rounded-full border border-border bg-card/90 text-foreground shadow-lg backdrop-blur outline-none transition duration-300 ease-[cubic-bezier(0.2,0.7,0,1)] hover:-translate-y-1 hover:shadow-xl active:translate-y-0 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:right-6",
         isVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
       )}
     >

@@ -12,6 +12,8 @@ export const ROUTES = {
   search: "/search",
   orders: "/my-orders",
   privacy: "/privacy",
+  about: "/about",
+  contact: "/contact",
   admin: {
     root: "/admin",
     products: "/admin/products",

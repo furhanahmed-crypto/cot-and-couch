@@ -49,11 +49,12 @@ test("readChoice ignores unknown values", () => {
 describe("admin nav", () => {
   test("team users do not see admin-only screens", () => {
     const labels = getAdminNav(false).flatMap((section) => section.items.map((item) => item.label));
-    expect(labels).toEqual(["Dashboard", "Products", "Orders", "Leads", "Media"]);
+    expect(labels).toEqual(["Dashboard", "Products", "Orders", "Leads"]);
   });
 
   test("admins see every screen", () => {
-    expect(getAdminNav(true).flatMap((section) => section.items)).toHaveLength(8); // Colours live on the category page; Collections were removed
+    // Media is hidden from the sidebar; Colours live on the category page.
+    expect(getAdminNav(true).flatMap((section) => section.items)).toHaveLength(7);
   });
 
   test("dashboard is active only on /admin; other items also on sub-pages", () => {

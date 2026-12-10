@@ -30,6 +30,8 @@ const PILL_GHOST = cn(PILL_BASE, "border border-cinema-foreground/20 text-cinema
 const STAGGER_MS = 120;
 
 const HELP_LINKS: FooterLink[] = [
+  { label: "About us", href: ROUTES.about },
+  { label: "Contact us", href: ROUTES.contact },
   { label: "Search", href: ROUTES.search },
   { label: "Shortlist", href: ROUTES.shortlist },
   { label: "Cart", href: ROUTES.cart },

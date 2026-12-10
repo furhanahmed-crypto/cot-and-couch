@@ -2,17 +2,42 @@ import { and, count, countDistinct, eq, ne } from "drizzle-orm";
 import type { z } from "zod";
 import { db } from "@/db";
 import { brands, categories, productVariants, products, qualities } from "@/db/schema";
-import { assertNotInUse } from "@/lib/db-errors";
+import { AppError } from "@/lib/action-result";
+import { assertNotInUse, withUniqueMessage } from "@/lib/db-errors";
 import { makeUniqueSlug, toSlug } from "@/lib/slug";
-import type { brandFormSchema, categoryFormSchema, qualityFormSchema } from "@/validation/catalogue";
+import type {
+  brandFormSchema,
+  categoryFormSchema,
+  createCategoryFormSchema,
+  qualityFormSchema,
+} from "@/validation/catalogue";
 
 type CategoryData = z.output<typeof categoryFormSchema>;
+type CreateCategoryData = z.output<typeof createCategoryFormSchema>;
 type QualityData = z.output<typeof qualityFormSchema>;
 type BrandData = z.output<typeof brandFormSchema>;
 
-/** Name, active and order only: the slug is fixed because code depends on it. */
+/** Name, active and order only: the slug is fixed after create because shop code keys off it. */
 export async function updateCategory(id: string, data: CategoryData): Promise<void> {
   await db.update(categories).set(data).where(eq(categories.id, id));
+}
+
+/** New category. Slug comes from the form or from the name; duplicates get -2, -3… */
+export async function createCategory(data: CreateCategoryData): Promise<void> {
+  const rows = await db.select({ slug: categories.slug }).from(categories);
+  const baseSlug = data.slug?.trim() || toSlug(data.name);
+  if (!baseSlug) throw new AppError("Enter a name or a slug");
+  const slug = makeUniqueSlug(baseSlug, rows.map((row) => row.slug));
+  await withUniqueMessage(
+    () =>
+      db.insert(categories).values({
+        name: data.name,
+        slug,
+        isActive: data.isActive,
+        sortPriority: data.sortPriority,
+      }),
+    "A category with that slug already exists",
+  );
 }
 
 /** A slug from the name that no other row in this category uses. */

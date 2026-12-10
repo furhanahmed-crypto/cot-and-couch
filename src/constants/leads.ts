@@ -22,4 +22,5 @@ export const LEAD_CTA_LABELS: Record<string, string> = {
   visit: "Visit the showroom",
   callback: "Call me back",
   maps: "Directions",
+  enquiry: "Enquiry form",
 };

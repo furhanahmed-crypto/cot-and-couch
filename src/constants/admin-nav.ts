@@ -1,7 +1,6 @@
 import {
   Boxes,
   FolderTree,
-  Images,
   LayoutDashboard,
   ReceiptText,
   Settings,
@@ -21,7 +20,10 @@ type AdminNavItem = {
 
 type AdminNavSection = { title: string; items: AdminNavItem[] };
 
-/** Sidebar of the team console. Team users see everything not marked admin-only. */
+/**
+ * Sidebar of the team console. Team users see everything not marked admin-only.
+ * Media stays at `/admin/media` but is not linked here (gallery / reels are edited by URL or later).
+ */
 const ADMIN_NAV: AdminNavSection[] = [
   { title: "Overview", items: [{ label: "Dashboard", href: ROUTES.admin.root, icon: LayoutDashboard }] },
   {
@@ -38,7 +40,6 @@ const ADMIN_NAV: AdminNavSection[] = [
       { label: "Leads", href: ROUTES.admin.leads, icon: UserRound },
     ],
   },
-  { title: "Content", items: [{ label: "Media", href: ROUTES.admin.media, icon: Images }] },
   {
     title: "Settings",
     items: [

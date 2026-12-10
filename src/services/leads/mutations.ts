@@ -43,3 +43,42 @@ export async function recordLeadEvent(input: LeadEventInput): Promise<void> {
     db.update(leads).set({ lastSeenAt: sql`now()` }).where(eq(leads.id, lead.id)),
   ]);
 }
+
+type GuestEnquiryInput = {
+  name: string;
+  phone: string;
+  message: string;
+  email?: string;
+  area?: string | null;
+};
+
+/**
+ * Guest Contact Us form: a lead with no account, plus a CTA event staff can read.
+ * Phone matches are not merged here (keeps the form simple).
+ */
+export async function createGuestEnquiry(input: GuestEnquiryInput): Promise<void> {
+  const [lead] = await db
+    .insert(leads)
+    .values({
+      profileId: null,
+      name: input.name,
+      phone: input.phone,
+      area: input.area ?? null,
+      intent: "warm",
+    })
+    .returning({ id: leads.id });
+
+  if (!lead) return;
+
+  const details: Record<string, string> = {
+    action: "enquiry",
+    message: input.message,
+  };
+  if (input.email) details.email = input.email;
+
+  await db.insert(leadEvents).values({
+    leadId: lead.id,
+    type: "cta",
+    details,
+  });
+}

@@ -18,7 +18,8 @@ This page describes the code as it is. Coding rules are in [RULES.md](./RULES.md
 
 ```
 src/
-  app/          (shop) pages + actions.ts, (auth) login/register, admin/<screen>/ page.tsx + actions.ts
+  app/          (shop) pages + actions.ts (home, catalogue, product, cart, shortlist, search, about, contact,
+                my-orders), (auth) login/register/privacy, admin/<screen>/ page.tsx + actions.ts
                 (dashboard, products, categories (+ colours tab), orders, leads, media, settings, team)
   components/   ui/ (shadcn), shop/, admin/ (shell, common/, one folder per screen), shared/
   services/     one folder per area: queries.ts / mutations.ts for the shop, admin-queries.ts / admin-mutations.ts
@@ -75,7 +76,8 @@ docs/           see docs/README.md
 - Every staff page calls `requireStaffPage()` or `requireAdminPage()` first: the admin layout alone does not stop a page from rendering.
 - `profiles.role` is `admin`, `team` or `customer`.
 - `/admin` checks the role on the server (`getStaffProfile()` in `services/auth/require-staff.ts`) and redirects everyone else to `/`.
-- Team users do not see Categories, Colours, Store or Team in the sidebar; those pages call `requireAdminPage()` and admin-only actions call `requireStaff("admin")`.
+- Team users do not see Categories, Store or Team in the sidebar; those pages call `requireAdminPage()` and admin-only actions call `requireStaff("admin")`. Media is hidden from the sidebar for everyone but `/admin/media` still works.
+- Shop also has `/about` and `/contact` (enquiry form → guest lead). Fixed Contact + WhatsApp FABs sit on every shop page. Theme toggle uses an 850ms circle view-transition (DayFlow-style).
 - Shop actions call `requireProfile()`; an expired session returns "Please sign in again".
 - Authorise by `profile.id` and `role`, never by comparing email strings.
 - Secrets live in `.env.local` (git-ignored). Never commit them.

@@ -5,6 +5,7 @@ import {
   optionalTextSchema,
   priceSchema,
   requiredText,
+  slugSchema,
   sortPrioritySchema,
 } from "./common";
 
@@ -16,13 +17,22 @@ export const colourFormSchema = z.object({
 });
 export type ColourFormInput = z.input<typeof colourFormSchema>;
 
-/** Slug is not editable: code depends on the category slugs. */
+/** Edit existing category: name, active and order only (slug stays fixed after create). */
 export const categoryFormSchema = z.object({
   name: requiredText("Name", 60),
   isActive: z.boolean(),
   sortPriority: sortPrioritySchema,
 });
 export type CategoryFormInput = z.input<typeof categoryFormSchema>;
+
+/** Create category: slug is set once; leave blank to derive it from the name. */
+export const createCategoryFormSchema = categoryFormSchema.extend({
+  slug: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    slugSchema.optional(),
+  ),
+});
+export type CreateCategoryFormInput = z.input<typeof createCategoryFormSchema>;
 
 export const qualityFormSchema = z.object({
   categoryId: idSchema,
