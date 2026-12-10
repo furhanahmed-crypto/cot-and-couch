@@ -60,7 +60,7 @@ docs/           see docs/README.md
 
 - 24 tables, no prefix, schema in `src/db/schema/`, migrations in `drizzle/` (`0000_init.sql` onward). Full design: [DATABASE.md](./DATABASE.md).
 - Seed: `src/db/seed/` (client price lists + dummy people, orders, leads, media).
-- Catalogue, products, variants, media, store settings, cart, wishlist and orders are read per request (no `"use cache"` on shop data).
+- Catalogue, products, variants, media, store settings, cart, wishlist and orders are read per request (no `"use cache"` on shop data). Shop and admin layouts set `export const instant = false` so Cache Components allows that uncached IO; dynamic slots still stream behind `<Suspense>`.
 - The DB holds seed data only. There are no real customers or orders.
 
 ## Admin

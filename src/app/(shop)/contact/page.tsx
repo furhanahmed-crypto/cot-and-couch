@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock3, MapPin, MessageCircle, Phone } from "lucide-react";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: ROUTES.contact },
 };
 
-export default async function ContactPage() {
+async function ContactContent() {
   const store = await getStoreInfo();
   const whatsappHref = store.whatsapp
     ? `https://wa.me/${store.whatsapp}?text=${encodeURIComponent(`Hi ${BRAND.name}, I have a question.`)}`
@@ -85,5 +86,19 @@ export default async function ContactPage() {
         <EnquiryForm />
       </section>
     </div>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-5xl px-4 py-12 md:px-6 md:py-16">
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        </div>
+      }
+    >
+      <ContactContent />
+    </Suspense>
   );
 }
