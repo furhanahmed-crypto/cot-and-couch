@@ -36,13 +36,20 @@ export function listCombos(data: Pick<BulkData, "sizes" | "qualityIds" | "colour
   );
 }
 
-function priceFor(data: BulkData, qualityId: string | null) {
-  const row = data.qualityPrices.find((price) => price.qualityId === qualityId);
-  if (!row) throw new AppError("Enter MRP and price for each quality");
+function priceFor(data: BulkData, combo: Combo) {
+  if (combo.qualityId) {
+    const row = data.qualityPrices.find((price) => price.qualityId === combo.qualityId);
+    if (!row) throw new AppError("Enter MRP and price for each quality");
+    return row;
+  }
+  const row = data.comboPrices.find(
+    (price) => price.sizeLabel === combo.sizeLabel && price.thicknessIn === combo.thicknessIn,
+  );
+  if (!row) throw new AppError("Enter MRP and price for each size and thickness");
   return row;
 }
 
-/** "Add many": creates the missing combinations. Existing ones are left alone. Prices come from each quality. */
+/** "Add many": creates the missing combinations. Existing ones are left alone. */
 export async function bulkCreateVariants(data: BulkData): Promise<{ created: number; skipped: number }> {
   const product = await getVariantProduct(data.productId);
   const names = await getChoiceNames(product, data.qualityIds, data.colourIds, true);
@@ -55,7 +62,7 @@ export async function bulkCreateVariants(data: BulkData): Promise<{ created: num
   const takenSkus = await listTakenSkus();
   const nextSortPriority = existing.reduce((highest, variant) => Math.max(highest, variant.sortPriority), 0) + 1;
   const rows = missing.map((combo, index) => {
-    const priced = priceFor(data, combo.qualityId);
+    const priced = priceFor(data, combo);
     const sku = buildSku(
       product.slug,
       { ...combo, qualitySlug: names.qualitySlug.get(combo.qualityId ?? ""), colourName: names.colourName.get(combo.colourId ?? "") },

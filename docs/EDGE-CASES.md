@@ -13,7 +13,7 @@ Each case says what must happen. Check the related cases in tests or the browser
 
 ## Add-ons
 - Add-on with no price for the chosen quality → not offered.
-- Add-on limited to a size (King storage) → hidden for other sizes and rejected by the server.
+- Add-on limited to a size (Additional storage per size) → hidden for other sizes and rejected by the server.
 - Add-ons have one price per quality, never per seat. A customer who wants recliner seats on a High Back sofa adds the High Back Recliner Seat (Recliners) to the cart, quantity = seats.
 - Add-on deactivated while in a cart → removed from the cart line with a notice.
 

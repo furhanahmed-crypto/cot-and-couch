@@ -10,6 +10,7 @@ import { AdminPageHeader } from "@/components/admin/common/admin-page-header";
 import { UrlTabs } from "@/components/admin/common/url-tabs";
 import { ColoursTab } from "@/components/admin/colours/colours-tab";
 import { buttonVariants } from "@/components/ui/button";
+import { getQualityAxisLabelPlural } from "@/constants/categories";
 import { ROUTES } from "@/constants/routes";
 import { requireAdminPage } from "@/services/auth/require-staff";
 import { getCategoryDetail } from "@/services/categories/queries";
@@ -25,6 +26,7 @@ export default async function CategoryDetailPage({ params }: PageProps<"/admin/c
   const { category } = detail;
   const usesColours = category.useColour;
   const colours = usesColours ? await listColoursForAdmin() : [];
+  const qualitiesLabel = getQualityAxisLabelPlural(category.slug);
 
   return (
     <div className="space-y-6">
@@ -41,7 +43,11 @@ export default async function CategoryDetailPage({ params }: PageProps<"/admin/c
       <UrlTabs
         tabs={[
           { value: "details", label: "Details", content: <CategoryDetailsForm category={category} /> },
-          { value: "qualities", label: `Qualities (${detail.qualities.length})`, content: <QualitiesTab categoryId={category.id} qualities={detail.qualities} /> },
+          {
+            value: "qualities",
+            label: `${qualitiesLabel} (${detail.qualities.length})`,
+            content: <QualitiesTab categoryId={category.id} categorySlug={category.slug} qualities={detail.qualities} />,
+          },
           { value: "brands", label: `Brands (${detail.brands.length})`, content: <BrandsTab categoryId={category.id} brands={detail.brands} /> },
           {
             value: "addons",
@@ -50,6 +56,7 @@ export default async function CategoryDetailPage({ params }: PageProps<"/admin/c
               <AddonsTab
                 addons={detail.addons}
                 qualities={detail.qualities}
+                qualityAxisLabel={qualitiesLabel}
                 scope={{ categoryId: category.id, productId: null, sizeLabels: detail.sizeLabels }}
               />
             ),

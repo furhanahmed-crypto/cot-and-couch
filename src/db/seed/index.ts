@@ -62,7 +62,7 @@ async function seed() {
     {
       profileId: customers[0].id, customerName: customers[0].name, customerPhone: customers[0].phone ?? "",
       address: "Test address 1, Miyapur, Hyderabad", status: "confirmed", advanceShare: 0.2, staffId,
-      lines: [{ variant: cotKing, quantity: 1, addons: [findAddon(cots.addons, "King size (storage)")] }],
+      lines: [{ variant: cotKing, quantity: 1, addons: [findAddon(cots.addons, "Additional storage")] }],
     },
     {
       profileId: customers[1].id, customerName: customers[1].name, customerPhone: customers[1].phone ?? "",

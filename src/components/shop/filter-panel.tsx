@@ -64,9 +64,11 @@ type FilterPanelProps = {
   onChange: (next: ProductFilters) => void;
   /** "Size", or "Model" for sofas. */
   sizeTitle: string;
+  /** "Quality", or "Range" for cots. */
+  qualityTitle?: string;
 };
 
-export function FilterPanel({ filters, options, onChange, sizeTitle }: FilterPanelProps) {
+export function FilterPanel({ filters, options, onChange, sizeTitle, qualityTitle = "Quality" }: FilterPanelProps) {
   function toggleList(field: ListField, value: string) {
     onChange({ ...filters, [field]: toggleValue(filters[field], value) });
   }
@@ -82,7 +84,7 @@ export function FilterPanel({ filters, options, onChange, sizeTitle }: FilterPan
           Clear all
         </Button>
       </div>
-      <CheckboxGroup title="Quality" options={options.qualities} selected={filters.qualityIds} onToggle={(value) => toggleList("qualityIds", value)} />
+      <CheckboxGroup title={qualityTitle} options={options.qualities} selected={filters.qualityIds} onToggle={(value) => toggleList("qualityIds", value)} />
       <CheckboxGroup title="Brand" options={options.brands} selected={filters.brandIds} onToggle={(value) => toggleList("brandIds", value)} />
       <CheckboxGroup title={sizeTitle} options={options.sizes} selected={filters.sizeLabels} onToggle={(value) => toggleList("sizeLabels", value)} />
       {options.specs.map((spec) => (

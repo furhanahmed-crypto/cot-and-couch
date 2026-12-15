@@ -20,12 +20,14 @@ type PlpToolbarProps = {
   qualities: QualityItem[];
   resultCount: number;
   onChange: (next: ProductFilters) => void;
+  /** "All qualities" / "All ranges". */
+  allQualitiesLabel?: string;
   /** The mobile filters button. */
   children: ReactNode;
 };
 
-/** Quality chips, search in category, sort and result count. */
-export function PlpToolbar({ filters, qualities, resultCount, onChange, children }: PlpToolbarProps) {
+/** Quality/range chips, search in category, sort and result count. */
+export function PlpToolbar({ filters, qualities, resultCount, onChange, allQualitiesLabel = "All qualities", children }: PlpToolbarProps) {
   return (
     <div className="mb-4 space-y-3">
       {qualities.length > 1 ? (
@@ -36,7 +38,7 @@ export function PlpToolbar({ filters, qualities, resultCount, onChange, children
             className="shrink-0 cursor-pointer"
             onClick={() => onChange({ ...filters, qualityIds: [] })}
           >
-            All qualities
+            {allQualitiesLabel}
           </Badge>
           {qualities.map((quality) => {
             const isOn = filters.qualityIds.length === 1 && filters.qualityIds[0] === quality.id;

@@ -18,6 +18,8 @@ type PdpOptionsProps = {
   onSelect: (axis: VariantAxis, value: string) => void;
   /** "Size", or "Model" for sofas. */
   sizeTitle: string;
+  /** "Quality", or "Range" for cots. */
+  qualityTitle?: string;
 };
 
 /** "King · 78 x 72 in", or for sofas "3+1+1 · 5 seats". */
@@ -35,8 +37,8 @@ function chipClass(isSelected: boolean): string {
   );
 }
 
-/** Quality, size, thickness and colour chips. Choices not made in the current quality are disabled, not hidden. */
-export function PdpOptions({ variants, selected, qualities, colours, onSelect, sizeTitle }: PdpOptionsProps) {
+/** Quality/range, size, thickness and colour chips. Choices not made in the current quality are disabled, not hidden. */
+export function PdpOptions({ variants, selected, qualities, colours, onSelect, sizeTitle, qualityTitle = "Quality" }: PdpOptionsProps) {
   const choice = toChoice(selected);
   const quality = qualities.find((item) => item.id === selected.qualityId);
 
@@ -79,7 +81,7 @@ export function PdpOptions({ variants, selected, qualities, colours, onSelect, s
 
   return (
     <div className="space-y-5">
-      {renderChips("quality", "Quality", (variant) => qualities.find((item) => item.id === variant.qualityId)?.name ?? "")}
+      {renderChips("quality", qualityTitle, (variant) => qualities.find((item) => item.id === variant.qualityId)?.name ?? "")}
       {quality?.description || quality?.warrantyYears ? (
         <p className="text-sm text-muted-foreground">
           {quality.description}

@@ -84,15 +84,26 @@ type CotAddonSeed = {
   name: string;
   /** Only offered for this size. */
   sizeLabel: CotSize | null;
-  /** Price on each sheet. */
+  /** Price on each sheet (used when storagePrices is not set). */
   prices: Partial<Record<CotPriceList, number>>;
   /** Only offered for this range (quality slug). */
   qualitySlug?: string;
+  /**
+   * Additional storage: Ideal / Optimum / Essential = low; Prime / Premium / Cushion / Royal / Cushion Back = high.
+   * (Sheet only listed King/Queen; Double and Single prices are from the client update.)
+   */
+  storagePrices?: { low: number; high: number };
 };
 
+/** Ranges that use the lower Additional storage prices. */
+export const STORAGE_LOW_RANGE_SLUGS = new Set(["ideal-range", "optimum-range", "essential-range"]);
+
 export const COT_ADDONS: CotAddonSeed[] = [
-  { name: "King size (storage)", sizeLabel: "King", prices: { affordable: 5800, allCategories: 7800 } },
-  { name: "Queen size (storage)", sizeLabel: "Queen", prices: { affordable: 4800, allCategories: 6800 } },
+  { name: "Additional storage", sizeLabel: "King", prices: {}, storagePrices: { low: 5800, high: 7800 } },
+  { name: "Additional storage", sizeLabel: "Queen", prices: {}, storagePrices: { low: 4800, high: 6800 } },
+  { name: "Additional storage", sizeLabel: "Double", prices: {}, storagePrices: { low: 4000, high: 5800 } },
+  { name: "Additional storage", sizeLabel: "Single", prices: {}, storagePrices: { low: 3500, high: 4500 } },
+  { name: "Additional storage", sizeLabel: "Singles-Jodi", prices: {}, storagePrices: { low: 3500, high: 4500 } },
   { name: "Hydraulics (extra)", sizeLabel: null, prices: { affordable: 5500, allCategories: 7500 } },
   { name: "Mobile top", sizeLabel: null, prices: { affordable: 3500, allCategories: 4500 } },
   { name: "Headbox with storage boxes", sizeLabel: null, prices: { affordable: 4500, allCategories: 6500 } },

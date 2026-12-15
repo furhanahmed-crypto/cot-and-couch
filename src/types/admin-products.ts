@@ -38,6 +38,8 @@ export type ProductFilterOptions = {
   categories: OptionItem[];
   brands: OptionItem[];
   qualities: OptionItem[];
+  /** Slug of the selected category filter, when one is chosen (for Quality vs Range label). */
+  categorySlug: string | null;
 };
 
 export type VariantAdminRow = {

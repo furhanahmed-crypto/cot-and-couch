@@ -11,7 +11,8 @@ import { PdpOptions } from "@/components/shop/pdp-options";
 import { PdpPrice } from "@/components/shop/pdp-price";
 import { WishlistButton } from "@/components/shop/wishlist-button";
 import { Button } from "@/components/ui/button";
-import { getCategoryNotes, getSizeAxisLabel } from "@/constants/categories";
+import { isAdditionalStorage } from "@/constants/addons";
+import { getCategoryNotes, getQualityAxisLabel, getSizeAxisLabel } from "@/constants/categories";
 import { useActionToast } from "@/hooks/use-action-toast";
 import { getAddonUnitPrice, getUnitTotal, listOfferedAddons } from "@/lib/pricing";
 import { pickVariant, toChoice, type VariantAxis } from "@/lib/variant-picker";
@@ -38,10 +39,13 @@ export function PdpMain({ product, initialQualityId }: PdpMainProps) {
   if (!variant) return <p className="text-muted-foreground">This product isn&apos;t available to order right now. Ask the showroom for details.</p>;
 
   const offeredAddons = listOfferedAddons(product.addons, variant);
+  const storageAddons = offeredAddons.filter((addon) => isAdditionalStorage(addon.name));
+  const otherAddons = offeredAddons.filter((addon) => !isAdditionalStorage(addon.name));
   // A chosen add-on that the new size or quality does not offer is simply dropped.
   const selectedAddons = offeredAddons.filter((addon) => chosenAddonIds.includes(addon.id));
   const addonTotal = getUnitTotal(0, selectedAddons.map((addon) => getAddonUnitPrice(addon, variant) ?? 0));
   const canCustomSize = variant.lengthIn !== null;
+  const qualityTitle = getQualityAxisLabel(product.categorySlug);
 
   function selectOption(axis: VariantAxis, value: string) {
     const next = pickVariant(variants, { ...toChoice(variant), [axis]: value }, axis);
@@ -85,8 +89,17 @@ export function PdpMain({ product, initialQualityId }: PdpMainProps) {
         <PdpPrice price={variant.price} mrp={variant.mrp} addonTotal={addonTotal} />
 
         <div className="space-y-6 border-y border-border/70 py-6">
-          <PdpOptions variants={variants} selected={variant} qualities={product.qualities} colours={product.colours} onSelect={selectOption} sizeTitle={getSizeAxisLabel(product.categorySlug)} />
-          <PdpAddons addons={offeredAddons} variant={variant} selectedIds={chosenAddonIds} onToggle={toggleAddon} />
+          <PdpOptions
+            variants={variants}
+            selected={variant}
+            qualities={product.qualities}
+            colours={product.colours}
+            onSelect={selectOption}
+            sizeTitle={getSizeAxisLabel(product.categorySlug)}
+            qualityTitle={qualityTitle}
+          />
+          <PdpAddons legend="Additional storage" addons={storageAddons} variant={variant} selectedIds={chosenAddonIds} onToggle={toggleAddon} />
+          <PdpAddons legend="Additional options" addons={otherAddons} variant={variant} selectedIds={chosenAddonIds} onToggle={toggleAddon} />
           {canCustomSize ? <PdpCustomSize value={customSize} onChange={setCustomSize} /> : null}
         </div>
 

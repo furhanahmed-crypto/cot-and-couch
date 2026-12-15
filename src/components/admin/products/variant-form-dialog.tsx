@@ -8,6 +8,7 @@ import { FormField } from "@/components/admin/common/form-field";
 import { MoneyInput } from "@/components/admin/common/money-input";
 import { OptionSelect } from "@/components/admin/common/option-select";
 import { Input } from "@/components/ui/input";
+import { getQualityAxisLabel } from "@/constants/categories";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { VariantAdminRow } from "@/types/admin-products";
 import type { VariantEditorContext } from "./variants-tab";
@@ -73,8 +74,14 @@ export function VariantFormDialog({ open, onOpenChange, context, variant }: Vari
         </FormField>
       ) : null}
       {qualities.length ? (
-        <FormField id="variant-quality" label="Quality" error={errors.qualityId}>
-          <OptionSelect id="variant-quality" value={form.qualityId} noneLabel="No quality" options={qualities.map((quality) => ({ value: quality.id, label: quality.name }))} onChange={(qualityId) => update({ qualityId })} />
+        <FormField id="variant-quality" label={getQualityAxisLabel(context.categorySlug)} error={errors.qualityId}>
+          <OptionSelect
+            id="variant-quality"
+            value={form.qualityId}
+            noneLabel={`No ${getQualityAxisLabel(context.categorySlug).toLowerCase()}`}
+            options={qualities.map((quality) => ({ value: quality.id, label: quality.name }))}
+            onChange={(qualityId) => update({ qualityId })}
+          />
         </FormField>
       ) : null}
       {fields.colour && colours.length ? (

@@ -1,6 +1,14 @@
 import * as schema from "@/db/schema";
 import type { SeededColour } from "./catalogue";
-import { COT_ADDONS, COT_LONG_LENGTH_IN, COT_QUALITIES, COT_SIZES, type CotQualitySeed, type CotSizePrice } from "./data/cots";
+import {
+  COT_ADDONS,
+  COT_LONG_LENGTH_IN,
+  COT_QUALITIES,
+  COT_SIZES,
+  STORAGE_LOW_RANGE_SLUGS,
+  type CotQualitySeed,
+  type CotSizePrice,
+} from "./data/cots";
 import { COT_DESCRIPTIONS } from "./data/descriptions";
 import { db } from "./db";
 import { lowestPriceOf, newId, rankByLowestPrice, toMoney, toSkuPart, toSlug } from "./helpers";
@@ -54,14 +62,16 @@ function toVariantRow(variant: CotVariant, sortPriority: number) {
   };
 }
 
-/** Category-wide add-ons, priced from the sheet each range is on. No price = not offered for that range. */
+/** Category-wide add-ons. Storage uses Ideal/Optimum/Essential vs other ranges; the rest use the sheet price list. */
 function buildAddons(ranges: CotRange[]): SeededAddon[] {
   return COT_ADDONS.map((addon) => ({
     id: newId(),
     name: addon.name,
     prices: Object.fromEntries(
       ranges.flatMap((range) => {
-        const price = addon.prices[range.priceList];
+        const price = addon.storagePrices
+          ? addon.storagePrices[STORAGE_LOW_RANGE_SLUGS.has(range.slug) ? "low" : "high"]
+          : addon.prices[range.priceList];
         const isOffered = price !== undefined && (!addon.qualitySlug || addon.qualitySlug === range.slug);
         return isOffered ? [[range.qualityId, price]] : [];
       }),

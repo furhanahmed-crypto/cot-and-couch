@@ -17,7 +17,7 @@ import { products } from "./products";
  * Extras a customer can add (storage, hydraulics, add bed, center table…). Every add-on has one
  * fixed price per quality. Recliners are products of their own (Recliners category), never add-ons.
  * product_id null = whole category (cots); set = one product only (sofas).
- * size_label set = only for variants of that size (King storage).
+ * size_label set = only for variants of that size (Additional storage per size).
  */
 export const addons = pgTable(
   "addons",

@@ -10,7 +10,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { QualityAdminRow } from "@/types/admin-catalogue";
 
-type QualityFormDialogProps = { open: boolean; onOpenChange: (open: boolean) => void; categoryId: string; quality?: QualityAdminRow };
+type QualityFormDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  categoryId: string;
+  quality?: QualityAdminRow;
+  /** "Quality" or "Range" for cots. */
+  axisLabel?: string;
+};
 
 function toForm(quality?: QualityAdminRow) {
   return {
@@ -22,16 +29,17 @@ function toForm(quality?: QualityAdminRow) {
   };
 }
 
-export function QualityFormDialog({ open, onOpenChange, categoryId, quality }: QualityFormDialogProps) {
+export function QualityFormDialog({ open, onOpenChange, categoryId, quality, axisLabel = "Quality" }: QualityFormDialogProps) {
   const [form, setForm] = useState(() => toForm(quality));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { run, isPending } = useActionToast();
+  const label = axisLabel.toLowerCase();
 
   function save() {
     const input = { ...form, categoryId };
     run(
       () => (quality ? updateQualityAction(quality.id, input) : createQualityAction(input)),
-      { loading: "Saving quality…", success: quality ? "Quality saved" : "Quality added", error: "Could not save the quality" },
+      { loading: `Saving ${label}…`, success: quality ? `${axisLabel} saved` : `${axisLabel} added`, error: `Could not save the ${label}` },
       () => {
         onOpenChange(false);
         if (!quality) setForm(toForm());
@@ -44,9 +52,9 @@ export function QualityFormDialog({ open, onOpenChange, categoryId, quality }: Q
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={quality ? "Edit quality" : "Add quality"}
+      title={quality ? `Edit ${label}` : `Add ${label}`}
       description="The range name, as on the price list (e.g. Ideal Range)."
-      submitLabel={quality ? "Save quality" : "Add quality"}
+      submitLabel={quality ? `Save ${label}` : `Add ${label}`}
       isPending={isPending}
       onSubmit={save}
     >
@@ -64,7 +72,13 @@ export function QualityFormDialog({ open, onOpenChange, categoryId, quality }: Q
           <Input id="quality-sort-priority" type="number" min={0} value={form.sortPriority} onChange={(event) => setForm({ ...form, sortPriority: event.target.value })} />
         </FormField>
       </div>
-      <ActiveSwitchField id="quality-active" label="Active" help="Inactive qualities cannot be chosen for new variants." checked={form.isActive} onCheckedChange={(isActive) => setForm({ ...form, isActive })} />
+      <ActiveSwitchField
+        id="quality-active"
+        label="Active"
+        help={`Inactive ${label}s cannot be chosen for new variants.`}
+        checked={form.isActive}
+        onCheckedChange={(isActive) => setForm({ ...form, isActive })}
+      />
     </FormDialog>
   );
 }

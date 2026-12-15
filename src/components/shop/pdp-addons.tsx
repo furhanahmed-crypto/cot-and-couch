@@ -7,6 +7,7 @@ import { getAddonUnitPrice } from "@/lib/pricing";
 import type { AddonOption, VariantOption } from "@/types/catalogue";
 
 type PdpAddonsProps = {
+  legend: string;
   /** Add-ons offered for the selected variant. */
   addons: AddonOption[];
   variant: VariantOption;
@@ -14,12 +15,12 @@ type PdpAddonsProps = {
   onToggle: (addonId: string) => void;
 };
 
-export function PdpAddons({ addons, variant, selectedIds, onToggle }: PdpAddonsProps) {
+export function PdpAddons({ legend, addons, variant, selectedIds, onToggle }: PdpAddonsProps) {
   if (!addons.length) return null;
 
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-2 text-sm font-medium">Additional options</legend>
+      <legend className="mb-2 text-sm font-medium">{legend}</legend>
       {addons.map((addon) => (
         <Label
           key={addon.id}

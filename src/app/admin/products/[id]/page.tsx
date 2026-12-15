@@ -31,6 +31,7 @@ export default async function ProductEditorPage({ params }: PageProps<"/admin/pr
   const { product, category } = data;
   const context = {
     productId: product.id,
+    categorySlug: category.slug,
     fields: toVariantFields(category),
     qualities: data.qualities,
     colours: data.colours,

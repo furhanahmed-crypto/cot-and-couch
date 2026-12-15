@@ -50,10 +50,16 @@ function AddonRowActions({ addon, scope }: { addon: AddonAdminRow; scope: AddonS
   );
 }
 
-type AddonsTabProps = { addons: AddonAdminRow[]; qualities: QualityAdminRow[]; scope: AddonScope };
+type AddonsTabProps = {
+  addons: AddonAdminRow[];
+  qualities: QualityAdminRow[];
+  scope: AddonScope;
+  /** "Qualities" or "Ranges" for cots. */
+  qualityAxisLabel?: string;
+};
 
 /** Add-on list plus the price grid. Used for category add-ons (cots) and product add-ons (sofas). */
-export function AddonsTab({ addons, qualities, scope }: AddonsTabProps) {
+export function AddonsTab({ addons, qualities, scope, qualityAxisLabel = "Qualities" }: AddonsTabProps) {
   const columns: DirectoryColumn<AddonAdminRow>[] = [
     { key: "name", header: "Add-on", cell: (addon) => <span className="font-medium">{addon.name}</span> },
     { key: "size", header: "Size", cell: (addon) => addon.sizeLabel ?? "All sizes" },
@@ -79,7 +85,9 @@ export function AddonsTab({ addons, qualities, scope }: AddonsTabProps) {
       {qualities.length ? (
         <AddonPriceGrid addons={addons} qualities={qualities} />
       ) : (
-        <p className="text-sm text-muted-foreground">Add a quality first: add-on prices are set per quality.</p>
+        <p className="text-sm text-muted-foreground">
+          Add a {qualityAxisLabel.slice(0, -1).toLowerCase()} first: add-on prices are set per {qualityAxisLabel.slice(0, -1).toLowerCase()}.
+        </p>
       )}
     </div>
   );

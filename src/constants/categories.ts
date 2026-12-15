@@ -70,6 +70,15 @@ export function getSizeAxisLabel(categorySlug: string): string {
   return SIZE_AXIS_LABELS[categorySlug] ?? "Size";
 }
 
+/** Shop and admin label for the quality axis. Cots use "Range" (client wording). */
+export function getQualityAxisLabel(categorySlug: string): string {
+  return categorySlug === CATEGORY_SLUGS.cots ? "Range" : "Quality";
+}
+
+export function getQualityAxisLabelPlural(categorySlug: string): string {
+  return categorySlug === CATEGORY_SLUGS.cots ? "Ranges" : "Qualities";
+}
+
 const SOFA_SHEET_NOTES = [
   "Any design and any customisation in size, fabric or design pattern will be manufactured.",
   "Sofas are manufactured fresh, on order. Delivery takes 3 to 10 days depending on the model.",

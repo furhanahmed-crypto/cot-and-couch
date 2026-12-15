@@ -6,7 +6,7 @@ import type { OptionItem, ProductFilterOptions } from "@/types/admin-products";
 /** Brand and quality filters only make sense once a category is chosen. */
 export async function getProductFilterOptions(categoryId: string | null): Promise<ProductFilterOptions> {
   const [categoryRows, brandRows, qualityRows] = await Promise.all([
-    db.select({ id: categories.id, name: categories.name }).from(categories).orderBy(asc(categories.sortPriority)),
+    db.select({ id: categories.id, name: categories.name, slug: categories.slug }).from(categories).orderBy(asc(categories.sortPriority)),
     categoryId
       ? db.select({ id: brands.id, name: brands.name }).from(brands).where(eq(brands.categoryId, categoryId)).orderBy(asc(brands.sortPriority))
       : Promise.resolve([]),
@@ -14,7 +14,12 @@ export async function getProductFilterOptions(categoryId: string | null): Promis
       ? db.select({ id: qualities.id, name: qualities.name }).from(qualities).where(eq(qualities.categoryId, categoryId)).orderBy(asc(qualities.sortPriority))
       : Promise.resolve([]),
   ]);
-  return { categories: categoryRows, brands: brandRows, qualities: qualityRows };
+  return {
+    categories: categoryRows.map(({ id, name }) => ({ id, name })),
+    brands: brandRows,
+    qualities: qualityRows,
+    categorySlug: categoryRows.find((row) => row.id === categoryId)?.slug ?? null,
+  };
 }
 
 /** Choices for the "Add product" form: categories, brands, and the next sort slot per category. */

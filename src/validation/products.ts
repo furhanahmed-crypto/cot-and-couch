@@ -73,14 +73,27 @@ export type VariantFormInput = z.input<typeof variantFormSchema>;
 
 const qualityPriceSchema = z
   .object({
-    /** Null when no qualities were selected (one shared price for the batch). */
-    qualityId: optionalIdSchema,
+    qualityId: idSchema,
     mrp: priceSchema,
     price: priceSchema,
   })
   .refine((row) => row.mrp >= row.price, { error: "MRP cannot be lower than the price", path: ["mrp"] });
 
-/** "Add many": every size × quality × colour × thickness; each quality has its own MRP and price. */
+/** One MRP/price for a size × thickness when the product has no qualities. */
+const comboPriceSchema = z
+  .object({
+    sizeLabel: requiredText("Size", 80),
+    thicknessIn: optionalInchesSchema,
+    mrp: priceSchema,
+    price: priceSchema,
+  })
+  .refine((row) => row.mrp >= row.price, { error: "MRP cannot be lower than the price", path: ["mrp"] });
+
+function comboPriceKey(sizeLabel: string, thicknessIn: number | null): string {
+  return `${sizeLabel}|${thicknessIn ?? ""}`;
+}
+
+/** "Add many": size × quality × colour × thickness. Prices are per quality, or per size×thickness when no qualities. */
 export const bulkVariantsSchema = z
   .object({
     productId: idSchema,
@@ -90,21 +103,25 @@ export const bulkVariantsSchema = z
     qualityIds: z.array(idSchema).default([]),
     colourIds: z.array(idSchema).default([]),
     thicknessIns: z.array(z.coerce.number().int().positive()).default([]),
-    qualityPrices: z.array(qualityPriceSchema).min(1, { error: "Enter MRP and price for each quality" }),
+    qualityPrices: z.array(qualityPriceSchema).default([]),
+    comboPrices: z.array(comboPriceSchema).default([]),
   })
   .superRefine((input, context) => {
-    if (input.qualityIds.length === 0) {
-      if (input.qualityPrices.length !== 1 || input.qualityPrices[0]?.qualityId !== null) {
-        context.addIssue({ code: "custom", message: "Enter one MRP and price for these variants", path: ["qualityPrices"] });
+    if (input.qualityIds.length > 0) {
+      const priced = new Set(input.qualityPrices.map((row) => row.qualityId));
+      for (const qualityId of input.qualityIds) {
+        if (!priced.has(qualityId)) {
+          context.addIssue({ code: "custom", message: "Enter MRP and price for each selected quality", path: ["qualityPrices"] });
+          return;
+        }
       }
       return;
     }
-    const priced = new Set(input.qualityPrices.map((row) => row.qualityId));
-    for (const qualityId of input.qualityIds) {
-      if (!priced.has(qualityId)) {
-        context.addIssue({ code: "custom", message: "Enter MRP and price for each selected quality", path: ["qualityPrices"] });
-        return;
-      }
+    const thicknesses = input.thicknessIns.length ? input.thicknessIns : [null];
+    const needed = input.sizes.flatMap((size) => thicknesses.map((thicknessIn) => comboPriceKey(size.sizeLabel, thicknessIn)));
+    const have = new Set(input.comboPrices.map((row) => comboPriceKey(row.sizeLabel, row.thicknessIn)));
+    if (needed.some((key) => !have.has(key))) {
+      context.addIssue({ code: "custom", message: "Enter MRP and price for each size and thickness", path: ["comboPrices"] });
     }
   })
   .refine(

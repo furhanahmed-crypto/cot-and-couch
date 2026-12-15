@@ -50,6 +50,24 @@ describe("bulkVariantsSchema", () => {
     });
     expect(result.success).toBe(false);
   });
+
+  test("needs a combo price per size and thickness when there are no qualities", () => {
+    const result = bulkVariantsSchema.safeParse({
+      productId,
+      sizes: [{ sizeLabel: "King" }, { sizeLabel: "Queen" }],
+      thicknessIns: ["6", "8"],
+      comboPrices: [{ sizeLabel: "King", thicknessIn: "6", mrp: "100", price: "90" }],
+    });
+    expect(result.success).toBe(false);
+
+    const ok = bulkVariantsSchema.safeParse({
+      productId,
+      sizes: [{ sizeLabel: "King" }],
+      thicknessIns: ["6"],
+      comboPrices: [{ sizeLabel: "King", thicknessIn: "6", mrp: "100", price: "90" }],
+    });
+    expect(ok.success).toBe(true);
+  });
 });
 
 test("spec labels must be unique", () => {

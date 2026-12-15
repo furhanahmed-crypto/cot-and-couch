@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import { FilterPanel, type FilterOptions } from "@/components/shop/filter-panel";
-import { getSizeAxisLabel } from "@/constants/categories";
+import { getQualityAxisLabel, getQualityAxisLabelPlural, getSizeAxisLabel } from "@/constants/categories";
 import { PlpToolbar } from "@/components/shop/plp-toolbar";
 import { ProductCard } from "@/components/shop/product-card";
 import { SHOP_PAGE_CLASS } from "@/components/shop/shop-page-header";
@@ -54,12 +54,27 @@ export function CategoryPlp({ category, cards, facets }: CategoryPlpProps) {
     router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, { scroll: false });
   }
 
-  const panel = <FilterPanel filters={filters} options={options} onChange={updateFilters} sizeTitle={getSizeAxisLabel(category.slug)} />;
+  const qualityTitle = getQualityAxisLabel(category.slug);
+  const panel = (
+    <FilterPanel
+      filters={filters}
+      options={options}
+      onChange={updateFilters}
+      sizeTitle={getSizeAxisLabel(category.slug)}
+      qualityTitle={qualityTitle}
+    />
+  );
 
   return (
     <div className={SHOP_PAGE_CLASS}>
       <h1 className="mb-5 font-heading text-3xl tracking-tight md:text-4xl">{category.name}</h1>
-      <PlpToolbar filters={filters} qualities={facets.qualities} resultCount={results.length} onChange={updateFilters}>
+      <PlpToolbar
+        filters={filters}
+        qualities={facets.qualities}
+        resultCount={results.length}
+        onChange={updateFilters}
+        allQualitiesLabel={`All ${getQualityAxisLabelPlural(category.slug).toLowerCase()}`}
+      >
         <Sheet>
           <SheetTrigger className={cn(buttonVariants({ variant: "outline" }), "gap-2 md:hidden")}>
             <SlidersHorizontal className="size-4" /> Filters

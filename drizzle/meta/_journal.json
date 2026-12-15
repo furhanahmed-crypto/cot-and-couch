@@ -57,6 +57,13 @@
       "when": 1797200000000,
       "tag": "0007_variant_mrp_required",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797300000000,
+      "tag": "0008_additional_storage_by_size",
+      "breakpoints": true
     }
   ]
 }
