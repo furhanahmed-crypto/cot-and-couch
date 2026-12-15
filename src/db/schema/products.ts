@@ -94,7 +94,7 @@ export const productVariants = pgTable(
     seats: integer("seats"),
     qualityId: uuid("quality_id").references(() => qualities.id, { onDelete: "restrict" }),
     colourId: uuid("colour_id").references(() => colours.id, { onDelete: "restrict" }),
-    mrp: money("mrp"),
+    mrp: money("mrp").notNull(),
     price: money("price").notNull(),
     isActive: boolean("is_active").notNull().default(true),
     sortPriority: integer("sort_priority").notNull().default(0),
@@ -108,7 +108,7 @@ export const productVariants = pgTable(
     index("product_variants_quality_id_idx").on(table.qualityId),
     index("product_variants_colour_id_idx").on(table.colourId),
     check("product_variants_price_check", sql`${table.price} > 0`),
-    check("product_variants_mrp_check", sql`${table.mrp} is null or ${table.mrp} >= ${table.price}`),
+    check("product_variants_mrp_check", sql`${table.mrp} >= ${table.price}`),
     check(
       "product_variants_inches_check",
       sql`coalesce(${table.lengthIn}, 1) > 0 and coalesce(${table.widthIn}, 1) > 0 and coalesce(${table.thicknessIn}, 1) > 0`,

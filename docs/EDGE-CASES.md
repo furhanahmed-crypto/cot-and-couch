@@ -4,7 +4,8 @@ Each case says what must happen. Check the related cases in tests or the browser
 
 ## Prices and variants
 - MRP lower than price, price 0 or negative → rejected (Zod + DB check).
-- MRP missing (client sheets give no Single MRP) → allowed; shop shows the price with no strike-through or discount badge.
+- MRP and price are both required on every variant. Missing MRP → rejected. When MRP equals price, the shop shows no strike-through or discount badge.
+- Sort priority collide on create/edit → the product that already has that number moves to max+1 in the same category; the saved product keeps the chosen number.
 - Two variants with the same size + thickness + quality + colour → blocked by the unique constraint; admin sees "This variant already exists".
 - Quality, brand or colour renamed → nothing breaks (everything joins by id).
 - Product with no active variants → cannot be published ("Add at least one active variant first"); the last active variant of a published product cannot be switched off or deleted.

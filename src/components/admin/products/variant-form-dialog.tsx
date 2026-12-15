@@ -83,7 +83,7 @@ export function VariantFormDialog({ open, onOpenChange, context, variant }: Vari
         </FormField>
       ) : null}
       <div className="grid grid-cols-2 gap-4">
-        <FormField id="variant-mrp" label="MRP" help="Optional." error={errors.mrp}>
+        <FormField id="variant-mrp" label="MRP" error={errors.mrp}>
           <MoneyInput id="variant-mrp" value={form.mrp} aria-invalid={Boolean(errors.mrp)} onValueChange={(mrp) => update({ mrp })} />
         </FormField>
         <FormField id="variant-price" label="Price" error={errors.price}>

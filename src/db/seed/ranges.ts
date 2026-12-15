@@ -37,7 +37,7 @@ function buildVariants(range: Range, skuPrefix: string): SeededVariant[] {
     qualityId: range.qualityId,
     qualityName: range.name,
     colourName: null,
-    mrp: null,
+    mrp: variant.price,
     price: variant.price,
   }));
 }
@@ -98,7 +98,8 @@ export async function seedRangeCategory(seed: RangeCategorySeed): Promise<Seeded
     db.insert(schema.productVariants).values(
       variants.map((variant, index) => ({
         id: variant.id, productId: variant.productId, sku: variant.sku, sizeLabel: variant.sizeLabel,
-        seats: variant.seats, qualityId: variant.qualityId, price: toMoney(variant.price), sortPriority: index + 1,
+        seats: variant.seats, qualityId: variant.qualityId,
+        mrp: toMoney(variant.mrp ?? variant.price), price: toMoney(variant.price), sortPriority: index + 1,
       })),
     ),
     ...addonQueries,

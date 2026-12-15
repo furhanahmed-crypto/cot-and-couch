@@ -98,7 +98,7 @@ Team role: Dashboard, Products (no delete), Orders, Leads. Admin: those plus Cat
 
 ### Products `/admin/products`
 - Toolbar: search (name or SKU) · Category · Status · Brand or Quality (options depend on category) · Sort (Shop order = default, Recently updated, Name, Price).
-- Shop order is `products.sort_priority` (1 = first in its category); the shop's "Recommended" sort uses the same number. The seed numbers each category cheapest first; staff change it with "Sort priority" on the Basics tab. A new product with no number goes last.
+- Shop order is `products.sort_priority` (1 = first in its category); the shop's "Recommended" sort uses the same number. The seed numbers each category cheapest first; staff change it with "Sort priority" on the Basics tab. Add product prefills the next free number for the chosen category; taking an occupied number moves that other product to the end (max + 1).
 - Columns: Image, Name (+ category · brand), Status, Variants, Price range, Updated, actions.
 - The name links to the editor. Row menu: Edit, View in shop, Publish / Unpublish (confirm), Archive (confirm), Delete (admin, only if never ordered).
 - Choosing a category clears the brand and quality filters. The price column is the product's whole range.
@@ -112,7 +112,7 @@ Same tabs for every category. Each tab is its own form with its own Save.
 | Basics | Name, category (fixed after create), brand (shown only if the category has brands), description, status, sort priority, featured. Slug is generated from the name on create and never shown or edited |
 | Images | Upload photos to R2 (choose or drop several; JPG, PNG, WebP, AVIF, 4 MB each, 20 max). Drag by the handle to set the sort priority (`@dnd-kit`, keyboard works too). Star = make primary. Replace a photo's file, or remove it (asks first). The first photo added becomes primary; removing the primary makes the next one primary |
 | Specs | Label / value rows (e.g. Comfort: Firm, Warranty: 5 years); add / remove |
-| Variants & prices | Table: Size, Quality, Thickness, Seats, Colour, MRP, Price, Active. Columns follow the category's **Variant fields** toggles (stored on the category). Active is an inline switch; Edit opens a dialog. Filter by quality and size inside the tab. "Add many" dialog: sizes × qualities × colours × thicknesses with one price for all, skips existing rows. SKUs are made automatically. Delete: admin only, never for ordered variants |
+| Variants & prices | Table: Size, Quality, Thickness, Seats, Colour, MRP, Price, Active. Columns follow the category's **Variant fields** toggles (stored on the category). Active is an inline switch; Edit opens a dialog. Filter by quality and size inside the tab. "Add many" dialog: sizes × qualities × colours × thicknesses; **MRP and price per selected quality** (or one pair when no qualities). Both required. Skips existing rows. SKUs are made automatically. Delete: admin only, never for ordered variants |
 | Add-ons | Sofas only: this product's add-ons (bed, L-shape, cup holders, center table), one price per quality. No recliners: those are products in the Recliners category |
 
 Rules: publishing needs an active variant; the last active variant of a published product cannot be switched off; slug is unique (`-2`, `-3`… on create) and stays fixed when the name changes; "Last updated" shows the date only (there is no `updated_by` column).

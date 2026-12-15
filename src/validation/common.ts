@@ -37,17 +37,11 @@ function optionalPositiveInt(label: string) {
 export const optionalInchesSchema = optionalPositiveInt("Size");
 export const optionalCountSchema = optionalPositiveInt("Value");
 
-/** Whole rupees, more than 0. */
+/** Whole rupees, more than 0. Used for both selling price and MRP. */
 export const priceSchema = z.coerce
   .number({ error: "Enter a price" })
   .int({ error: "Use whole rupees" })
   .positive({ error: "Price must be more than 0" });
-
-/** Optional MRP: "" -> null. */
-export const optionalMrpSchema = z.preprocess(
-  (value) => (value === "" || value === undefined ? null : value),
-  z.coerce.number().int({ error: "Use whole rupees" }).positive({ error: "MRP must be more than 0" }).nullable(),
-);
 
 export const sortPrioritySchema = z.coerce.number().int().min(0).max(9999).default(0);
 

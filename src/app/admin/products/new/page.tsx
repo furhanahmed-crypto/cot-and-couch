@@ -9,6 +9,8 @@ import { getNewProductChoices } from "@/services/products/filter-options";
 export default async function NewProductPage() {
   await requireStaffPage();
   const choices = await getNewProductChoices();
+  const categoryId = choices.categories[0]?.id ?? "";
+  const nextSort = categoryId ? String(choices.nextSortByCategory[categoryId] ?? 1) : "1";
 
   return (
     <div className="space-y-6">
@@ -16,11 +18,12 @@ export default async function NewProductPage() {
       <AdminPageHeader title="Add product" description="Start with the basics. Variants, prices and images come next." />
       <ProductBasicsForm
         initial={{
-          name: "", categoryId: choices.categories[0]?.id ?? "", brandId: "", description: "",
-          status: "draft", isFeatured: false, sortPriority: "",
+          name: "", categoryId, brandId: "", description: "",
+          status: "draft", isFeatured: false, sortPriority: nextSort,
         }}
         categories={choices.categories}
         brandsByCategory={choices.brandsByCategory}
+        nextSortByCategory={choices.nextSortByCategory}
       />
     </div>
   );

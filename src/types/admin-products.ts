@@ -50,7 +50,7 @@ export type VariantAdminRow = {
   seats: number | null;
   qualityId: string | null;
   colourId: string | null;
-  mrp: number | null;
+  mrp: number;
   price: number;
   isActive: boolean;
 };

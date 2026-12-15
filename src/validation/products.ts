@@ -5,7 +5,6 @@ import {
   optionalCountSchema,
   optionalIdSchema,
   optionalInchesSchema,
-  optionalMrpSchema,
   optionalTextSchema,
   priceSchema,
   requiredText,
@@ -62,17 +61,26 @@ export const variantFormSchema = z
     seats: optionalCountSchema,
     qualityId: optionalIdSchema,
     colourId: optionalIdSchema,
-    mrp: optionalMrpSchema,
+    mrp: priceSchema,
     price: priceSchema,
     isActive: z.boolean().default(true),
   })
-  .refine((variant) => variant.mrp === null || variant.mrp >= variant.price, {
+  .refine((variant) => variant.mrp >= variant.price, {
     error: "MRP cannot be lower than the price",
     path: ["mrp"],
   });
 export type VariantFormInput = z.input<typeof variantFormSchema>;
 
-/** "Add many": every size x quality x colour x thickness combination, one price for all. */
+const qualityPriceSchema = z
+  .object({
+    /** Null when no qualities were selected (one shared price for the batch). */
+    qualityId: optionalIdSchema,
+    mrp: priceSchema,
+    price: priceSchema,
+  })
+  .refine((row) => row.mrp >= row.price, { error: "MRP cannot be lower than the price", path: ["mrp"] });
+
+/** "Add many": every size × quality × colour × thickness; each quality has its own MRP and price. */
 export const bulkVariantsSchema = z
   .object({
     productId: idSchema,
@@ -82,10 +90,23 @@ export const bulkVariantsSchema = z
     qualityIds: z.array(idSchema).default([]),
     colourIds: z.array(idSchema).default([]),
     thicknessIns: z.array(z.coerce.number().int().positive()).default([]),
-    mrp: optionalMrpSchema,
-    price: priceSchema,
+    qualityPrices: z.array(qualityPriceSchema).min(1, { error: "Enter MRP and price for each quality" }),
   })
-  .refine((input) => input.mrp === null || input.mrp >= input.price, { error: "MRP cannot be lower than the price", path: ["mrp"] })
+  .superRefine((input, context) => {
+    if (input.qualityIds.length === 0) {
+      if (input.qualityPrices.length !== 1 || input.qualityPrices[0]?.qualityId !== null) {
+        context.addIssue({ code: "custom", message: "Enter one MRP and price for these variants", path: ["qualityPrices"] });
+      }
+      return;
+    }
+    const priced = new Set(input.qualityPrices.map((row) => row.qualityId));
+    for (const qualityId of input.qualityIds) {
+      if (!priced.has(qualityId)) {
+        context.addIssue({ code: "custom", message: "Enter MRP and price for each selected quality", path: ["qualityPrices"] });
+        return;
+      }
+    }
+  })
   .refine(
     (input) =>
       input.sizes.length * Math.max(1, input.qualityIds.length) * Math.max(1, input.colourIds.length) * Math.max(1, input.thicknessIns.length) <=

@@ -2,7 +2,7 @@ import * as schema from "@/db/schema";
 import { MATTRESS_BRANDS, MATTRESS_MODELS, MATTRESS_PRICES, MATTRESS_SIZES } from "./data/mattresses";
 import { MATTRESS_DESCRIPTIONS } from "./data/descriptions";
 import { db } from "./db";
-import { lowestPriceOf, newId, rankByLowestPrice, toMoney, toMoneyOrNull, toSkuPart } from "./helpers";
+import { lowestPriceOf, newId, rankByLowestPrice, toMoney, toSkuPart } from "./helpers";
 import type { SeededCategory, SeededVariant } from "./types";
 
 type MattressProduct = {
@@ -59,7 +59,7 @@ function toVariantRow(variant: MattressVariant, sortPriority: number) {
     lengthIn: variant.lengthIn,
     widthIn: variant.widthIn,
     thicknessIn: variant.thicknessIn,
-    mrp: toMoneyOrNull(variant.mrp),
+    mrp: toMoney(variant.mrp ?? variant.price),
     price: toMoney(variant.price),
     sortPriority,
   };

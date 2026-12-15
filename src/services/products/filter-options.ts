@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, max } from "drizzle-orm";
 import { db } from "@/db";
 import { brands, categories, products, qualities } from "@/db/schema";
 import type { OptionItem, ProductFilterOptions } from "@/types/admin-products";
@@ -17,21 +17,27 @@ export async function getProductFilterOptions(categoryId: string | null): Promis
   return { categories: categoryRows, brands: brandRows, qualities: qualityRows };
 }
 
-/** Choices for the "Add product" form: categories and their brands. */
+/** Choices for the "Add product" form: categories, brands, and the next sort slot per category. */
 export async function getNewProductChoices() {
-  const [categoryRows, brandRows] = await Promise.all([
+  const [categoryRows, brandRows, sortRows] = await Promise.all([
     db.select({ id: categories.id, name: categories.name }).from(categories).orderBy(asc(categories.sortPriority)),
     db
       .select({ id: brands.id, name: brands.name, categoryId: brands.categoryId })
       .from(brands)
       .where(eq(brands.isActive, true))
       .orderBy(asc(brands.sortPriority)),
+    db.select({ categoryId: products.categoryId, last: max(products.sortPriority) }).from(products).groupBy(products.categoryId),
   ]);
   const brandsByCategory: Record<string, { id: string; name: string }[]> = {};
   for (const brand of brandRows) {
     brandsByCategory[brand.categoryId] = [...(brandsByCategory[brand.categoryId] ?? []), { id: brand.id, name: brand.name }];
   }
-  return { categories: categoryRows, brandsByCategory };
+  const lastByCategory = new Map(sortRows.map((row) => [row.categoryId, row.last ?? 0]));
+  const nextSortByCategory: Record<string, number> = {};
+  for (const category of categoryRows) {
+    nextSortByCategory[category.id] = (lastByCategory.get(category.id) ?? 0) + 1;
+  }
+  return { categories: categoryRows, brandsByCategory, nextSortByCategory };
 }
 
 /** Published products, "Category · Name", for pickers (order items, gallery photos). */

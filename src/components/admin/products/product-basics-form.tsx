@@ -37,11 +37,13 @@ type ProductBasicsFormProps = {
   categories: OptionItem[];
   /** Brands by category id. */
   brandsByCategory: Record<string, OptionItem[]>;
+  /** Create only: next free sort slot per category (max + 1). */
+  nextSortByCategory?: Record<string, number>;
 };
 
 const toOptions = (items: OptionItem[]) => items.map((item) => ({ value: item.id, label: item.name }));
 
-export function ProductBasicsForm({ productId, productSlug = "", initial, categories, brandsByCategory }: ProductBasicsFormProps) {
+export function ProductBasicsForm({ productId, productSlug = "", initial, categories, brandsByCategory, nextSortByCategory }: ProductBasicsFormProps) {
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
   const [form, setForm] = useState(initial);
@@ -100,7 +102,20 @@ export function ProductBasicsForm({ productId, productSlug = "", initial, catego
         <Input id="product-name" value={form.name} aria-invalid={Boolean(errors.name)} onChange={(event) => update({ name: event.target.value })} />
       </FormField>
       <FormField id="product-category" label="Category" help={isNew ? "Cannot be changed later." : "Fixed after the product is created."} error={errors.categoryId}>
-        <OptionSelect id="product-category" value={form.categoryId} disabled={!isNew} options={toOptions(categories)} isInvalid={Boolean(errors.categoryId)} onChange={(categoryId) => update({ categoryId, brandId: "" })} />
+        <OptionSelect
+          id="product-category"
+          value={form.categoryId}
+          disabled={!isNew}
+          options={toOptions(categories)}
+          isInvalid={Boolean(errors.categoryId)}
+          onChange={(categoryId) =>
+            update({
+              categoryId,
+              brandId: "",
+              ...(isNew && nextSortByCategory ? { sortPriority: String(nextSortByCategory[categoryId] ?? 1) } : {}),
+            })
+          }
+        />
       </FormField>
       {brands.length ? (
         <FormField id="product-brand" label="Brand" error={errors.brandId}>
@@ -115,7 +130,16 @@ export function ProductBasicsForm({ productId, productSlug = "", initial, catego
           <OptionSelect id="product-status" value={form.status} options={PRODUCT_STATUSES.map((status) => ({ value: status, label: PRODUCT_STATUS_LABELS[status] }))} onChange={(status) => update({ status: status as ProductStatus })} />
         </FormField>
       )}
-      <FormField id="product-sort-priority" label="Sort priority" help="1 shows first in its category. Leave empty to add it last." error={errors.sortPriority}>
+      <FormField
+        id="product-sort-priority"
+        label="Sort priority"
+        help={
+          isNew
+            ? "Prefills with the next free number in this category. If you pick a number already used, that product moves to the end."
+            : "Lower shows first. If you take another product's number, that product moves to the end."
+        }
+        error={errors.sortPriority}
+      >
         <Input id="product-sort-priority" type="number" min={1} className="w-32" value={form.sortPriority} aria-invalid={Boolean(errors.sortPriority)} onChange={(event) => update({ sortPriority: event.target.value })} />
       </FormField>
       <ActiveSwitchField id="product-featured" label="Featured" help="Shown in the Featured section of the home page." checked={form.isFeatured} onCheckedChange={(isFeatured) => update({ isFeatured })} />

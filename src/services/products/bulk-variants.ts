@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import type { z } from "zod";
 import { db } from "@/db";
 import { productVariants } from "@/db/schema";
-import { toMoney, toMoneyOrNull } from "@/lib/money";
+import { AppError } from "@/lib/action-result";
+import { toMoney } from "@/lib/money";
 import type { bulkVariantsSchema } from "@/validation/products";
 import { buildSku, getChoiceNames, getVariantProduct, listTakenSkus } from "./variant-lookups";
 
@@ -35,7 +36,13 @@ export function listCombos(data: Pick<BulkData, "sizes" | "qualityIds" | "colour
   );
 }
 
-/** "Add many": creates the missing combinations with one price. Existing ones are left alone. */
+function priceFor(data: BulkData, qualityId: string | null) {
+  const row = data.qualityPrices.find((price) => price.qualityId === qualityId);
+  if (!row) throw new AppError("Enter MRP and price for each quality");
+  return row;
+}
+
+/** "Add many": creates the missing combinations. Existing ones are left alone. Prices come from each quality. */
 export async function bulkCreateVariants(data: BulkData): Promise<{ created: number; skipped: number }> {
   const product = await getVariantProduct(data.productId);
   const names = await getChoiceNames(product, data.qualityIds, data.colourIds, true);
@@ -48,13 +55,21 @@ export async function bulkCreateVariants(data: BulkData): Promise<{ created: num
   const takenSkus = await listTakenSkus();
   const nextSortPriority = existing.reduce((highest, variant) => Math.max(highest, variant.sortPriority), 0) + 1;
   const rows = missing.map((combo, index) => {
+    const priced = priceFor(data, combo.qualityId);
     const sku = buildSku(
       product.slug,
       { ...combo, qualitySlug: names.qualitySlug.get(combo.qualityId ?? ""), colourName: names.colourName.get(combo.colourId ?? "") },
       takenSkus,
     );
     takenSkus.push(sku);
-    return { ...combo, productId: product.id, sku, mrp: toMoneyOrNull(data.mrp), price: toMoney(data.price), sortPriority: nextSortPriority + index };
+    return {
+      ...combo,
+      productId: product.id,
+      sku,
+      mrp: toMoney(priced.mrp),
+      price: toMoney(priced.price),
+      sortPriority: nextSortPriority + index,
+    };
   });
   await db.insert(productVariants).values(rows);
   return { created: rows.length, skipped: combos.length - rows.length };

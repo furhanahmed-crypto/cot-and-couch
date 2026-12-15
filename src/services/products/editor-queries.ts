@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { brands, categories, colours, productImages, productSpecs, productVariants, products } from "@/db/schema";
 import { hasProductAddons } from "@/constants/categories";
-import { toRupees, toRupeesOrNull } from "@/lib/money";
+import { toRupees } from "@/lib/money";
 import { listProductAddons } from "@/services/addons/queries";
 import { getCategoryDetail } from "@/services/categories/queries";
 import type { ProductEditorData, VariantAdminRow } from "@/types/admin-products";
@@ -13,7 +13,7 @@ function toVariantAdminRow(row: ProductVariantRow): VariantAdminRow {
   return {
     id: row.id, sku: row.sku, sizeLabel: row.sizeLabel, lengthIn: row.lengthIn, widthIn: row.widthIn,
     thicknessIn: row.thicknessIn, seats: row.seats, qualityId: row.qualityId, colourId: row.colourId,
-    mrp: toRupeesOrNull(row.mrp), price: toRupees(row.price), isActive: row.isActive,
+    mrp: toRupees(row.mrp), price: toRupees(row.price), isActive: row.isActive,
   };
 }
 

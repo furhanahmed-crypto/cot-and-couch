@@ -5,15 +5,19 @@ import { bulkVariantsSchema, imageFileSchema, imageOrderSchema, productSpecsSche
 const productId = "8f8a2a3c-6b7d-4e2f-9a1b-1c2d3e4f5a6b";
 
 describe("variantFormSchema", () => {
-  const base = { productId, sizeLabel: "King", price: "18800" };
+  const base = { productId, sizeLabel: "King", mrp: "20000", price: "18800" };
 
-  test("turns form strings into numbers and empty fields into null", () => {
-    const parsed = variantFormSchema.parse({ ...base, mrp: "", lengthIn: "75", thicknessIn: "" });
-    expect(parsed).toMatchObject({ price: 18800, mrp: null, lengthIn: 75, thicknessIn: null });
+  test("turns form strings into numbers and empty optional fields into null", () => {
+    const parsed = variantFormSchema.parse({ ...base, lengthIn: "75", thicknessIn: "" });
+    expect(parsed).toMatchObject({ price: 18800, mrp: 20000, lengthIn: 75, thicknessIn: null });
   });
 
   test("rejects a price of 0", () => {
     expect(variantFormSchema.safeParse({ ...base, price: "0" }).error?.issues[0].message).toBe("Price must be more than 0");
+  });
+
+  test("requires MRP", () => {
+    expect(variantFormSchema.safeParse({ productId, sizeLabel: "King", price: "18800", mrp: "" }).success).toBe(false);
   });
 
   test("rejects an MRP below the price, on the MRP field", () => {
@@ -27,7 +31,24 @@ describe("bulkVariantsSchema", () => {
   test("caps the number of combinations", () => {
     const sizes = Array.from({ length: 30 }, (_, index) => ({ sizeLabel: `S${index}` }));
     const ids = Array.from({ length: 20 }, () => productId);
-    expect(bulkVariantsSchema.safeParse({ productId, sizes, qualityIds: ids, price: "100" }).success).toBe(false);
+    expect(
+      bulkVariantsSchema.safeParse({
+        productId,
+        sizes,
+        qualityIds: ids,
+        qualityPrices: ids.map((qualityId) => ({ qualityId, mrp: "120", price: "100" })),
+      }).success,
+    ).toBe(false);
+  });
+
+  test("needs a price row per selected quality", () => {
+    const result = bulkVariantsSchema.safeParse({
+      productId,
+      sizes: [{ sizeLabel: "King" }],
+      qualityIds: [productId],
+      qualityPrices: [],
+    });
+    expect(result.success).toBe(false);
   });
 });
 

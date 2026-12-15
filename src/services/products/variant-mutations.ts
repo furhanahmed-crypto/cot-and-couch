@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { productVariants } from "@/db/schema";
 import { AppError } from "@/lib/action-result";
 import { withUniqueMessage } from "@/lib/db-errors";
-import { toMoney, toMoneyOrNull } from "@/lib/money";
+import { toMoney } from "@/lib/money";
 import type { variantFormSchema } from "@/validation/products";
 import { isVariantOrdered } from "./rules";
 import { assertKeepsActiveVariant, buildSku, getChoiceNames, getVariantProduct, listTakenSkus } from "./variant-lookups";
@@ -18,7 +18,7 @@ function toColumns(data: VariantData) {
   return {
     sizeLabel: data.sizeLabel, lengthIn: data.lengthIn, widthIn: data.widthIn, thicknessIn: data.thicknessIn,
     seats: data.seats, qualityId: data.qualityId, colourId: data.colourId,
-    mrp: toMoneyOrNull(data.mrp), price: toMoney(data.price), isActive: data.isActive,
+    mrp: toMoney(data.mrp), price: toMoney(data.price), isActive: data.isActive,
   };
 }
 

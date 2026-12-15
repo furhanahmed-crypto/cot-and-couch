@@ -3,21 +3,22 @@ import type { SeededColour } from "./catalogue";
 import { COT_ADDONS, COT_LONG_LENGTH_IN, COT_QUALITIES, COT_SIZES, type CotQualitySeed, type CotSizePrice } from "./data/cots";
 import { COT_DESCRIPTIONS } from "./data/descriptions";
 import { db } from "./db";
-import { lowestPriceOf, newId, rankByLowestPrice, toMoney, toMoneyOrNull, toSkuPart, toSlug } from "./helpers";
+import { lowestPriceOf, newId, rankByLowestPrice, toMoney, toSkuPart, toSlug } from "./helpers";
 import type { SeededAddon, SeededCategory, SeededVariant } from "./types";
 
 /** One product per range on the client sheets; its quality is that range. */
 type CotRange = CotQualitySeed & { qualityId: string; productId: string; productName: string };
 type CotVariant = SeededVariant & { lengthIn: number | null; widthIn: number | null; colourId: string };
-type LengthOption = { lengthIn: number | null; mrp: number | null; price: number };
+type LengthOption = { lengthIn: number | null; mrp: number; price: number };
 
 /** One size price as 1 or 2 lengths: the base size, plus 78 in when the sheet gives an extra. */
 function toLengthOptions(sizePrice: CotSizePrice): LengthOption[] {
   const base = COT_SIZES[sizePrice.size];
-  const options: LengthOption[] = [{ lengthIn: base.lengthIn, mrp: sizePrice.mrp, price: sizePrice.price }];
+  const options: LengthOption[] = [{ lengthIn: base.lengthIn, mrp: sizePrice.mrp ?? sizePrice.price, price: sizePrice.price }];
   if (sizePrice.extraFor78 === undefined) return options;
-  // The sheets give no MRP for 78 in, so none is stored.
-  options.push({ lengthIn: COT_LONG_LENGTH_IN, mrp: null, price: sizePrice.price + sizePrice.extraFor78 });
+  // Sheets give no MRP for 78 in: store selling price as MRP (no discount shown).
+  const price78 = sizePrice.price + sizePrice.extraFor78;
+  options.push({ lengthIn: COT_LONG_LENGTH_IN, mrp: price78, price: price78 });
   return options;
 }
 
@@ -49,7 +50,7 @@ function toVariantRow(variant: CotVariant, sortPriority: number) {
   return {
     id: variant.id, productId: variant.productId, sku: variant.sku, sizeLabel: variant.sizeLabel,
     lengthIn: variant.lengthIn, widthIn: variant.widthIn, qualityId: variant.qualityId, colourId: variant.colourId,
-    mrp: toMoneyOrNull(variant.mrp), price: toMoney(variant.price), sortPriority,
+    mrp: toMoney(variant.mrp), price: toMoney(variant.price), sortPriority,
   };
 }
 
